@@ -67,11 +67,15 @@
 \usepackage{comment}
 \usepackage{mwe} % à retirer si inutile
 \raggedbottom
+\usepackage{tablefootnote}
 
 %----------------------------------------
 % GRAPHISMES & LIENS
 %----------------------------------------
 \usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{threeparttablex} 
 
 %----------------------------------------
 % BIBLIO
@@ -154,7 +158,7 @@
 
 \mainmatter
 
-\chapter{Introduction}
+\chapter{\textcolor{red}{Introduction}}
 
 %\section*{Introduction générale}
 
@@ -183,7 +187,7 @@ L'objectif principal de cette thèse est triple. Premièrement, elle vise à com
 \import{Relation_usager/}{relation_client.tex}
 
 
-\section{La relation usager : un cas particulier}
+%\section{La relation usager : un cas particulier}
 
 \import{Relation_usager/}{relation_usager.tex}
 

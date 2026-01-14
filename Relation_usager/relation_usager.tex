@@ -70,6 +70,10 @@
 % GRAPHISMES & LIENS
 %----------------------------------------
 \usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{threeparttablex}
+
 
 %----------------------------------------
 % BIBLIO
@@ -126,52 +130,65 @@
 %\paragraph{Arrivée du NPM et ce que c'est} A
 
 
-\section{La relation entre l'Etat et le citoyen}
+\section{La relation entre l'État et le citoyen}
 
 \subsection{Le citoyen : d'administré à usager}
 
 
-\paragraph{L'administration avant son évolution} A
+%\paragraph{L'administration avant son évolution} A
 
 Jusqu'au XX\textsuperscript{e} siècle, les citoyens sont principalement considérés par l'administration comme des administrés, c'est-à-dire comme des individus assujettis aux obligations définies par l'État et redevables envers l'administration et l'État providence \parencite{bizeau97}. L'action administrative s'inscrit alors dans une logique de \textbf{demande}, au sens où le rôle de l'administration consiste avant tout à répondre aux pressions politiques s'exerçant sur les élus. Dans cette perspective, l'administration cherche à améliorer son efficacité en accroissant l'impact de son action sur la société et sur les liens sociaux qui la composent. Sa responsabilité est dès lors pensée principalement à l'égard de la collectivité, non seulement en tant que productrice de normes juridiques, sociales et politiques, mais également comme garante de leur application \parencite{rouban91}. \par
 
 
-\paragraph{L'évolution du rôle de l'administration} B
+%\paragraph{L'évolution du rôle de l'administration} B
 
-Ce rapport entre l'administration et l'administré évolue progressivement au cours du XX\textsuperscript{e} siècle. Avec le développement des activités de prestation, la figure de l'usager tend à se substituer à celle de l'administré. Pour \textcite{bizeau97}, cette transformation marque le passage d'un rapport d'assujettissement à une relation de service, l'usager étant désormais perçu comme le bénéficiaire de l'action administrative. Les attentes à l'égard du service public deviennent ainsi celles de l'usager, et le rôle de l'administration consiste de plus en plus à y répondre. Dans cette perspective, \textcite{rouban91} décrit l'émergence d'une logique d'\textbf{offre}, dans laquelle l'administration se conçoit comme un prestataire de services. Cette logique se caractérise par l'initiative administrative dans l'offre de nouveaux services, là où l'action publique se limitait auparavant à la réponse aux demandes politiques formulées par les instances représentatives. \par
+Ce rapport entre l'administration et l'administré évolue progressivement au cours du XX\textsuperscript{e} siècle. L'État moderne est constamment soumis à une exigence de légitimation et de justification de son action, cette exigence a motivé une succession de réformes et politiques de modernisation menant à l'augmentation des activités de prestation \parencite{strobel93}, la figure de l'usager tend à se substituer à celle de l'administré ; \textcite{thyreau81} explicite les efforts de simplification, d'amélioration du service et d'augmentation de prestations offertes au public qui sont mis en œuvre pour améliorer la relation entre l'administration et ses administrés. Pour \textcite{bizeau97}, cette transformation marque le passage d'un rapport d'assujettissement à une relation de service, l'usager étant désormais perçu comme le bénéficiaire de l'action administrative. Les attentes à l'égard du service public deviennent ainsi celles de l'usager, et le rôle de l'administration consiste de plus en plus à y répondre. Dans cette perspective, \textcite{rouban91} décrit l'émergence d'une logique d'\textbf{offre}, dans laquelle l'administration se conçoit comme un prestataire de services. Cette logique se caractérise par l'initiative administrative dans l'offre de nouveaux services, là où l'action publique se limitait auparavant à la réponse aux demandes politiques formulées par les instances représentatives. \par
 
 
 \subsection{Les causes de l'évolution de la relation usager}
 
 
-\paragraph{Introduction} A
+%\paragraph{Introduction} A
 
-L'évolution de la relation entre l'administration et l'usager en France s'explique par un ensemble de facteurs structurels et contextuels. Elle résulte de transformations internes à l'appareil administratif, renforcées par des dynamiques politiques et institutionnelles plus larges, notamment à l'échelle européenne. \textcite{gerard18, bizeau97, rouban91} identifient ces facteurs regroupés ici en trois grandes catégories : l'affaiblissement des symboles portés par la fonction publique, la politisation croissante de l'action administrative et l'influence de transformations externes affectant l'Europe et le reste de l'Occident. \par
+L'évolution de la relation entre l'administration et l'usager en France s'explique par un ensemble de facteurs structurels et contextuels. Elle résulte de transformations internes à l'appareil administratif, dans un contexte social mouvant et renforcées par des dynamiques politiques et institutionnelles plus larges, notamment à l'échelle européenne. L'évolution de la base sur laquelle repose la légitimité de l'État transforme son champ d'action et le rôle de l'administré dans son fonctionnement. Cette évolution se déroule dans un contexte de perte de statut des fonctionnaires et de politisation de l'administration qui ont pour résultat un alignement progressif des exigences des citoyens du secteur public sur celles du secteur privé. Enfin, les dynamiques traversant l'Europe et le reste de l'Occident telles que l'Union européenne ou la monté du libéralisme avec le New Public Management accélèrent l'évolution de l'usager. \textcite{strobel93, gerard18, bizeau97, rouban91} analysent ces multiples facteurs plus en détails. \par
 
-
-\paragraph{L'érosion du modèle socio-politique de la fonction publique} B
-
-Selon \textcite{rouban91}, une première cause majeure de l'évolution de l'administration française réside dans l'affaiblissement du rôle social et symbolique de la fonction publique. Celui-ci se manifeste notamment par une baisse relative du pouvoir d'achat des fonctionnaires, alors que les rémunérations progressent dans le secteur privé, traduisant une perte de statut. Par ailleurs, la fonction publique ne remplit plus pleinement son rôle d'ascenseur social fondé sur le mérite. La part des agents issus des catégories sociales supérieures dans les grands corps de l'État augmente, tandis que le niveau d'entrée dans la fonction publique devient un critère déterminant de l'avenir professionnel, au détriment de la progression fondée sur le mérite et l'ancienneté. \par
+%\paragraph{Quête de légitimité et de justification} B
 
 
-\paragraph{La politisation croissante de l'action administrative} C
+L'autorité de l'État repose sur sa légitimité : elle est indispensable à son fonctionnement, tout en étant intrinsèquement liée au périmètre de son action. Or, ce périmètre évolue historiquement. \textcite{laufer82} distinguent ainsi trois grandes périodes : avant 1880--1890, de 1890 à 1945, puis l'après-guerre. 
+
+Durant la première période, le rôle de l'État est nettement dissocié de celui du secteur privé. Sa légitimité repose alors essentiellement sur le droit : l'État, communément qualifié « d'État-gendarme », voit ses responsabilités limitées aux fonctions régaliennes. À partir de la fin du XIX\textsuperscript{e} siècle et au début du XX\textsuperscript{e}, l'État intervient de manière croissante dans le champ économique, notamment à travers l'urbanisme, ce qui l'amène à empiéter progressivement sur le droit privé. Dès lors, sa légitimité ne peut plus reposer exclusivement sur le droit, désormais partagé avec d'autres acteurs. Un nouveau fondement émerge : la finalité de l'action publique. L'État devient légitime par le service public qu'il rend, ce qui consacre l'affirmation de la fonction publique. C'est également au cours de cette période que l'État intensifie ses interventions dans le domaine social. \textcite{ewald86} souligne que la législation sur les accidents du travail de 1898 marque le début du rôle assurantiel de l'État. Celui-ci est alors qualifié d'« État-providence », dans la mesure où, selon \textcite[p.~49]{laufer82}, « qu'est-ce qui est au service du public ? La providence. ». 
+
+Après 1945, une nouvelle crise de légitimité émerge, liée à la confusion croissante entre les sphères publique et privée. La frontière entre ces secteurs devient plus floue et la finalité de l'action publique se complexifie, du fait de la multiplication d'interventions parfois contradictoires. La légitimité de l'État ne peut dès lors plus être définie uniquement ni par le droit ni par la finalité. Pour \textcite{laufer82}, elle repose désormais sur les \emph{méthodes de pouvoir}. L'État doit alors répondre à deux critiques majeures : le gaspillage et l'inhumanité. Face à la première, la réponse consiste dans l'adoption de méthodes de gestion managériales, présentées comme plus rationnelles. Face à la seconde, la solution passe par une participation accrue des usagers, afin de leur conférer une place plus centrale dans l'action publique. Ces deux évolutions — l'extension de l'offre de prestations et la recentralisation de l'usager — constituent les principaux moteurs de la transformation de la relation entre l'administration et l'usager. \par
+
+
+
+
+
+
+%\paragraph{L'érosion du modèle socio-politique de la fonction publique} C
+
+Selon \textcite{rouban91}, une première cause majeure de l'évolution de l'administration française réside dans l'affaiblissement du rôle social et symbolique de la fonction publique. Celui-ci se manifeste notamment par une baisse relative du pouvoir d'achat des fonctionnaires, alors que les rémunérations progressent dans le secteur privé, traduisant une perte de statut. Par ailleurs, la fonction publique ne remplit plus pleinement son rôle d'ascenseur social fondé sur le mérite. La part des agents issus des catégories sociales supérieures dans les grands corps de l'État augmente, tandis que le niveau d'entrée dans la fonction publique devient un critère déterminant de l'avenir professionnel, au détriment de la progression fondée sur le mérite et l'ancienneté. La perte de statut des fonctionnaires dans un contexte de secteurs privé et public de plus en plus diffus crée une perception que similarité entre les deux secteurs menant à un alignement des exigences du public sur celles du privé. \par
+
+
+%\paragraph{La politisation croissante de l'action administrative} D
 
 L'évolution de l'administration française s'explique également par une politisation accrue de l'action administrative. \textcite{rouban91} l'illustre par la croissance du taux de renouvellement des directeurs d'administration centrale qui est passé d'environ 14\% entre 1958 et 1974 à près de 40\% entre 1986 et 1987. Cette évolution s'accompagne d'un renforcement de l'influence des cabinets ministériels, au détriment de l'autonomie des cadres administratifs. De plus, les fonctionnaires sont de plus en plus appelés à traiter des dossiers impliquant une prise de position politique explicite, brouillant la frontière entre expertise administrative et engagement militant. L'administration est ainsi davantage chargée de mettre en œuvre des projets gouvernementaux plutôt que de porter un projet de société, ce qui fragilise son rôle de médiation entre l'État et la société. \par
 
 
-\paragraph{Les facteurs d'évolution externes} D
+%\paragraph{Les facteurs d'évolution externes} E
 
-Une troisième série de causes tient à des facteurs externes à l'administration elle-même. D'une part, l'essor de l'Union européenne contribue à une mise en concurrence accrue des services publics \parencite{bizeau97} et promeut des principes tels que la participation citoyenne et le «\;droit à une bonne administration\footnote{Charte des droits fondamentaux de l’Union européenne, art. 41} \;», renforcés par les transformations géopolitiques liées à la libération des pays d'Europe de l'Est \parencite{rouban91, gerard18}. D'autre part, le développement des comparaisons internationales et l'émergence de nouvelles technologies qui incitent un renforcement de la législation portée aux droits des usagers, notamment en matière de protection des données personnelles \parencite{gerard18}. \par
+Une troisième série de causes tient à des facteurs externes à l'administration elle-même. D'une part, l'essor de l'Union européenne contribue à une mise en concurrence accrue des services publics \parencite{bizeau97} et promeut des principes tels que la participation citoyenne et le «\;droit à une bonne administration\footnote{Charte des droits fondamentaux de l'Union européenne, art. 41} \;», renforcés par les transformations géopolitiques liées à la libération des pays d'Europe de l'Est \parencite{rouban91, gerard18}. D'autre part, le développement des comparaisons internationales et l'émergence de nouvelles technologies qui incitent un renforcement de la législation portée aux droits des usagers, notamment en matière de protection des données personnelles \parencite{gerard18}. \par
 
-\paragraph{Conclusion} E
+%\paragraph{Conclusion} F
 
 La dissociation progressive entre la fonction publique et les valeurs de mérite et de réussite sociale qu'elle incarnait, conjuguée à la perte de son rôle de médiation entre les décideurs politiques et les citoyens du fait de la politisation croissante de l'action administrative, contribue à une crise de légitimité de l'action publique. Parallèlement, la diffusion du néolibéralisme et la mise en concurrence accrue entre secteurs public et privé, dans un contexte de construction européenne renforcée, transforment les attentes des citoyens à l'égard de l'administration. Le repositionnement de celle-ci comme fournisseur de prestations, orienté vers la satisfaction des usagers, apparaît alors comme un moyen de recomposer les bases de sa légitimité. L'évolution de la relation entre l'administration et l'usager demeure toutefois marquée par des tensions non résolues. La modernisation administrative, en important des référentiels marchands, tend à fragiliser l'équilibre entre efficacité, équité et légitimité démocratique. Comme le souligne \textcite{bizeau97}, le maintien de la figure de l'usager permet à l'administration de préserver une certaine abstraction dans la relation de service, garante de cohésion sociale et de traitement égalitaire. Ainsi, loin de consacrer un passage linéaire de l'usager au client, l'évolution observée révèle une recomposition inachevée du rôle de l'administration. Celle-ci oscille entre une logique de service individualisé et une logique de régulation collective, sans pouvoir pleinement se résoudre dans l'une ou l'autre sans remettre en cause les fondements du modèle français d'administration publique. \par
 
-\section{La relation usager}
+\section{La relation usager quasi relation client}
 
-\paragraph{Transition vers NPM} A
+%\paragraph{Transition vers NPM} A
 
-Cette évolution du rôle de l'administration française et de sa relation avec le citoyen est accélérée à la fin des années 1970, à la suite d'une récession économique, par un nouveau courant de pratiques de gestion de l'administration : le \textit{New Public Management} (NPM). Ce courant émerge au Royaume-Uni sous Margaret Thatcher, puis localement aux États-Unis, avant de s'étendre à la Nouvelle-Zélande et à l'Australie \parencite{gruening01}. Le NPM emprunte des méthodes et des approches au secteur privé, inspirées des théories économiques des marchés, et les applique au secteur public \parencite{pollitt11}. L'un des principes centraux du NPM est de considérer les citoyens comme des clients, notamment en privilégiant ce qu'ils souhaitent \parencite{aberbach05}. La publication de \textit{Reinventing Government: How the Entrepreneurial Spirit Is Transforming the Public Sector} par \textcite{osborne92} \parencite{thomas13} ainsi, que les premiers succès des politiques inspirées du marché \parencite{bashevkin94} encouragent de nombreux gouvernements à adopter cette perspective, renforçant encore l'influence du NPM \parencite{haque98, kaul96}. \par
+Cette évolution du rôle de l'administration française et de sa relation avec le citoyen est accélérée à la fin des années 1970 par un nouveau courant de pratiques de gestion de l'administration : le \textit{New Public Management} (NPM). Ce courant émerge au Royaume-Uni sous Margaret Thatcher, puis localement aux États-Unis, avant de s'étendre à la Nouvelle-Zélande et à l'Australie \parencite{gruening01}. Le NPM emprunte des méthodes et des approches au secteur privé, inspirées des théories économiques des marchés, et les applique au secteur public \parencite{pollitt11}. L'un des principes centraux du NPM est de considérer les citoyens comme des clients, notamment en privilégiant ce qu'ils souhaitent \parencite{aberbach05}. La publication de \textit{Reinventing Government: How the Entrepreneurial Spirit Is Transforming the Public Sector} par \textcite{osborne92} \parencite{thomas13} ainsi, que les premiers succès des politiques inspirées du marché \parencite{bashevkin94} encouragent de nombreux gouvernements à adopter cette perspective, renforçant encore l'influence du NPM \parencite{haque98, kaul96}. \par
 
 
 %\paragraph{Cependant la relation Etat-citoyen repose sur un contrat social} B
@@ -208,25 +225,111 @@ Cette emprise de l'État empêche ses usagers de recourir à l'option du déseng
 	\item le renouveau du service public par le gouvernement Rocard en 1989
 	\item la circulaire Juppé sur la réforme de l'état et des services publics en 1995
 \end{itemize}
+Ajouter \textcite{thyreau81}
 
 
 
 
-\subsection{La relation de service comme lieu de légitimation politique}
+\section{Devoirs de l'État}
 
-La relation de service ne saurait dès lors être réduite à une transaction économique. Comme le souligne \textcite{rouban91}, elle constitue un espace de reconnaissance mutuelle entre l'administration et l'usager, dans lequel se joue une part essentielle de la légitimité de l'action publique. L'usager n'est pas un simple consommateur, mais un coproducteur du service public, engagé dans une interaction où s'échangent des droits, des obligations et une reconnaissance sociale.
+\clearpage
 
-Dans un contexte de complexification de l'action publique et de multiplication des acteurs, la relation entre l'administration et l'usager tend ainsi à se substituer partiellement aux formes traditionnelles de médiation politique. Le service public apparaît comme l'un des derniers lieux concrets de contact entre les citoyens et l'État, ce qui confère à la qualité de cette relation une dimension éminemment politique.
+\begin{ThreePartTable}
+\begin{TableNotes}[flushleft]
+\footnotesize
+\item[a] D'après le Code des relations entre le public et l'administration (CRPA), mise à jour au 01/01/2026.
+\end{TableNotes}
+
+\begin{longtable}{p{3.5cm} p{10.5cm}}
+\caption{Devoirs de l'État envers les usagers\tnote{a}}\\
+\label{tab:devoirs_etat_long}\\
+\toprule
+\textbf{Devoir de} & \textbf{Exemples} \\
+\endfirsthead
+
+\toprule
+\textbf{Devoir de} & \textbf{Exemples} \\
+\midrule
+\endhead
+
+\bottomrule
+\insertTableNotes
+\endlastfoot
+
+\midrule
+
+\multirow{6}{=}{Transparence}
+& -- Droit de connaître le nom de son chargé d'instruction (L.111-2) \\
+& -- Toute demande doit faire l'objet d'un accusé de réception (L.112-3) \\
+& -- Obligation de rendre publique la synthèse des consultations ouvertes (R.~*132-6)\\
+& -- Obligation d'informer les personnes des motifs des décisions défavorables les concernant (L.211-2), selon un format réglementé (L.211-5)\\
+& -- Obligation d'autoriser l'accès du public aux documents administratifs (L.311-1)\\
+& -- Obligation de mentionner explicitement l'utilisation d'algorithmes dans une décision individuelle\\
+\midrule
+
+\multirow{4}{=}{Accessibilité}
+& -- Correspondances adressées aux personnes concernées (pas de courrier générique) (L.111-3)\\
+& -- Droit de saisine par voie électronique (L.112-8) \\ 
+& -- Choix du canal de contact par l'usager et droit de refuser certains canaux (L.112-14, 2°)\\ 
+& -- Obligation de transférer toute demande mal adressée à l'administration compétente (L.114-2)\\
+\midrule
+
+\multirow{4}{=}{Protection}
+& -- Durée maximale de conservation des données personnelles plus réduite que dans le secteur privé (R.114-9-7) \\
+& -- Droit au recours, notamment gracieux et hiérarchique (L.411-2)\\
+& -- Droit à la médiation (L.421-1)\\
+& -- Droit de saisine du Défenseur des droits\\
+\midrule
+
+\multirow{3}{=}{Bonne foi}
+& -- Droit à l'erreur des usagers (L.123-1)\\
+& -- Principe du silence valant acceptation (L.231-1)\\
+& -- Restrictions à l'abrogation des décisions créatrices de droits (L.242-1)\\
+\midrule
+
+Efficacité
+& -- Obligation de vérification de l'absence de redondance des commissions (R.~*133-2)\\
+\midrule
+
+\pagebreak
+
+\multirow{4}{=}{Prise en compte du public}
+& -- Obligation d'examen des demandes au moyen de formulaires disponibles (D.113-3) \\
+& -- Obligation de procédure contradictoire préalable à certaines décisions (L.121-1)\\
+& -- Obligation de consultation du public avant certaines décisions (L.131-1)\\
+& -- Encadrement réglementaire des consultations pour protéger le public (L.132-2, L.132-3, R.~*132-4…)\\
+
+\end{longtable}
+\end{ThreePartTable}
+
+\footnotetext{D'après le Code des relations entre le public et l'administration (CRPA), mise à jour au 01/01/2026.}
+
+\clearpage
 
 
-
-
-
-
-
-
-\paragraph{Perception de la qualité de services}
-Différence entre attentes et résultat
+%distinguer entre devoirs et principes par exemple simplicité de langage qui n'est pas un devoir légal
+%
+%metayer
+%
+%michel le clainche 
+%
+%management public de laufer 
+%
+%bouckart
+%
+%Oriou  versus duguit
+%
+%
+%Regarder la CNIL pour droit au recours et médiateur
+%
+%Regarder par types de services, spécifier entre plus ou moins régalien, marchand et non marchand
+%
+%Gérome bon
+%
+%
+%
+%\paragraph{Perception de la qualité de services}
+%Différence entre attentes et résultat
 
 
 
@@ -257,7 +360,7 @@ Différence entre attentes et résultat
 
 
 
-
+%\clearpage
 %\printbibliography
 
 
