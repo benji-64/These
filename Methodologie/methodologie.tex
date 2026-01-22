@@ -58,7 +58,10 @@
 \usepackage{placeins}
 \usepackage{tikz}
 \usepackage{tikz-3dplot}
-\usetikzlibrary{positioning,arrows.meta}
+\usetikzlibrary{positioning, arrows.meta, shapes,
+shapes.geometric, calc}
+
+
 \usepackage{xurl}
 \usepackage{epigraph}
 \usepackage{enumitem}
@@ -252,6 +255,31 @@ En utilisant le score de valence de chaque modèle et en créant des règles nou
 
 
 Les modèles D-SM et ZSL nous donnent tous deux une probabilité que chaque commentaire soit positif, négatif ou neutre. Ces six probabilités nous permettent de comparer les résultats. À première vue, la matrice de corrélation (figure~\ref{corr}) nous indique que les scores de sentiment positif sont corrélés entre les deux modèles (r = 0,53).  Cependant, le test de Kolmogorov-Smirnov montre que la distribution de ces deux scores de positivité sont significativement différentes (p-values = 0,0). Il en va de même pour les distributions de scores négatifs et de scores neutres. \par
+
+
+
+\break
+
+
+
+\begin{table}
+
+\caption{\label{tab:tab:esem-gof}Goodness-of-fit indices for the confirmatory ESEM model}
+\centering
+\begin{tabular}[t]{lr}
+\toprule
+Index & Value\\
+\midrule
+chisq & 708190.710\\
+df & 189.000\\
+cfi & 0.956\\
+tli & 0.892\\
+rmsea & 0.099\\
+\addlinespace
+srmr & 0.011\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 
 

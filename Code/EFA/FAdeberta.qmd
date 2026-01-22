@@ -1,0 +1,230 @@
+---
+title: "EFA"
+author: "Benjamin Levy"
+format: html
+editor: visual
+---
+
+## EFA
+
+### Installation des packages
+
+```{r}
+install.packages(c("psych", "GPArotation", "lavaan", "semTools", "readr", "openxlsx", "dplyr", "laavanPlot", "semPlot"))
+library(psych)
+library(GPArotation)
+library(lavaan)
+library(semTools)
+library(openxlsx)
+library(readxl)
+library(dplyr)
+library(lavaanPlot)
+library(semPlot)
+```
+
+### Préparation des données
+
+```{r}
+setwd("/Users/blevy/Documents/Dauphine/Ecrits/Thèse/Code")
+df <- read_excel("deberta.xlsx")
+foo <- df %>%
+  select(-`ID expérience`, -Description) %>% # Seulement les émotions
+  select(-Fierté, -Amour)
+
+View(foo)
+
+```
+
+Séparation des données en deux pour EFA puis CFA
+
+```{r}
+n <- nrow(foo)
+idx_efa <- sample(seq_len(n), size = floor(n/2))
+
+efa <- foo[idx_efa, ]
+cfa <- foo[-idx_efa, ]
+```
+
+efa et cfa ont tous deux 65550 obs pour 49 variables
+
+### Choix du nombre de facteurs
+
+#### Scree plot
+
+```{r}
+
+fa.parallel(
+  efa,
+  fa = "fa",
+  n.iter = 100,
+  main = "Parallel analysis (raw)"
+)
+
+```
+
+##### Sans le premier facteur pour lecture
+
+```{r}
+eig <- eigen(cor(efa, use = "pairwise.complete.obs"))$values
+
+plot(
+  eig[-1],
+  type = "b",
+  pch = 19,
+  xlab = "Factor number (excluding Factor 1)",
+  ylab = "Eigenvalue",
+  main = "Scree plot (First factor removed)"
+)
+abline(h = 1, col = "red", lty = 2)
+
+
+```
+
+#### Analyse parallèle
+
+```{r}
+fa.parallel(efa, fa = "fa", fm = "minres")
+```
+
+### EFA
+
+#### 4 facteurs
+
+```{r}
+efa4 <- fa(
+  efa,
+  nfactors = 4,
+  fm = "minres",      # extraction
+  rotate = "oblimin"  # oblique rotation
+)
+
+print(efa4$loadings, cutoff = .30, sort = TRUE)
+efa4$Phi
+efa4$Vaccounted
+```
+
+#### 5 facteurs
+
+```{r}
+efa5 <- fa(
+  efa,
+  nfactors = 5,
+  fm = "minres",      # extraction
+  rotate = "oblimin"  # oblique rotation
+)
+
+print(efa5$loadings, cutoff = .30, sort = TRUE)
+efa5$Phi
+efa5$Vaccounted
+```
+
+### CFA
+
+#### 4 facteurs
+
+```{r}
+vars <- paste(colnames(efa), collapse = " + ")
+
+cfa4 <- '
+  valence =~ Acceptation + Bonheur + Enthousiasme + Excitation + Gratitude + Maîtrise + Optimisme + Plaisir + Réjouissance + Satisfaction + Soulagement + Amusement + Calme + Espérance + Espoir + Frustration + Insatisfaction + Joie
+  colère =~ Colère + Dégoût + Dépit + Expression + Honte + Indignation + Mépris + Détresse + Intensité + Déception + Dignité + Frustration + Humiliation + Insatisfaction + Revendication
+  dépression =~ Angoisse + Anxiété + Désespoir + Détresse + Intensité + Peur + Pessimisme + Tristesse + Inquiétude + Revendication
+  incertitude =~ Appréhension + Confusion + Doute + Étonnement + Inquiétude + Surprise + Déception + Frustration + Revendication
+'
+```
+
+```{r}
+fit <- cfa(cfa4, data = cfa)
+
+# display summary output
+summary(fit, fit.measures = TRUE)
+
+# Load libraries:
+library(lavaanPlot)
+
+# Plot model, specifying coefficient labels:
+lavaanPlot(model = fit, coefs = TRUE)
+
+
+```
+
+### ESEM
+
+#### 4 facteurs
+
+```{r}
+vars <- paste(colnames(efa), collapse = " + ")
+
+model_esem4 <- '
+  efa("block1")*F1 +
+  efa("block1")*F2 +
+  efa("block1")*F3 +
+  efa("block1")*F4 =~ Acceptation + Affection + Amusement + Angoisse + Anxiété + Appréhension + Appartenance + Bonheur + Calme + Colère + Confusion + Déception + Dégoût + Dépit + Désespoir + Désir + Détresse + Dignité + Doute + Enthousiasme + Espérance + Espoir + Étonnement + Excitation + Expression + Frustration + Gratitude + Honte + Humiliation + Indignation + Inquiétude + Insatisfaction + Intensité + Joie + Maîtrise + Mépris + Optimisme + Peur + Pessimisme + Plaisir + Regret + Réjouissance + Renoncement + Respect + Revendication + Satisfaction + Soulagement + Surprise + Tristesse
+'
+```
+
+```{r}
+fit_esem4 <- sem(
+  model = model_esem4,
+  data = efa,
+  estimator = "DWLS",      
+  rotation  = "oblimin"   
+)
+
+summary(fit_esem4, fit.measures = TRUE, standardized = TRUE)
+fitMeasures(fit_esem4, c("cfi","tli","rmsea","srmr"))
+
+```
+
+```{r}
+pe <- parameterEstimates(fit_esem4, standardized = TRUE)
+
+load_esem4 <- subset(pe, op == "=~",
+                     select = c(lhs, rhs, est, se, z, pvalue, std.all))
+
+#write.xlsx(load_esem4, "ESEM_4f_loadings.xlsx", rowNames = FALSE)
+
+```
+
+#### 5 facteurs
+
+```{r}
+vars <- colnames(efa)
+
+model_esem5 <- paste0(
+  'efa("block1")*F1 =~ ', paste(vars, collapse = " + "), "\n",
+  'efa("block1")*F2 =~ ', paste(vars, collapse = " + "), "\n",
+  'efa("block1")*F3 =~ ', paste(vars, collapse = " + "), "\n",
+  'efa("block1")*F4 =~ ', paste(vars, collapse = " + "), "\n",
+  'efa("block1")*F5 =~ ', paste(vars, collapse = " + ")
+)
+cat(model_esem5)
+```
+
+```{r}
+fit_esem5 <- cfa(
+  model_esem5,
+  data = efa,
+  estimator = "MLR",      
+  rotation  = "oblimin"   
+)
+
+summary(fit_esem5, fit.measures = TRUE, standardized = TRUE)
+fitMeasures(fit_esem5, c("cfi","tli","rmsea","srmr"))
+
+```
+
+```{r}
+Rres <- residuals(fit_esem5, type="cor")$cov
+# Get top residuals (off-diagonal)
+Rres[lower.tri(Rres, diag=TRUE)] <- NA
+ord <- order(abs(Rres), decreasing=TRUE, na.last=NA)
+idx <- arrayInd(ord[1:30], dim(Rres))
+data.frame(
+  item1 = colnames(efa)[idx[,1]],
+  item2 = colnames(efa)[idx[,2]],
+  resid = Rres[idx]
+)
+
+
+```

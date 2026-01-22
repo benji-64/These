@@ -1,0 +1,1503 @@
+---
+title: "EFA"
+author: "Benjamin Levy"
+format: html
+editor: visual
+---
+
+# EFA
+
+## Préparation des données
+
+```{r}
+install.packages(c("psych", "GPArotation", "lavaan", "semTools", "readr", "openxlsx", "dplyr", "laavanPlot", "semPlot"))
+library(psych)
+library(GPArotation)
+library(lavaan)
+library(semTools)
+library(openxlsx)
+library(readxl)
+library(dplyr)
+library(lavaanPlot)
+library(semPlot)
+library(caret)
+library(corrplot)
+```
+
+```{r}
+setwd("/Users/blevy/Documents/Dauphine/Ecrits/Thèse/Code")
+camembert <- read_excel("camembert.xlsx")%>%
+  select(-`ID expérience`, -Description) %>% # Seulement les émotions
+  select(-Fierté, -Amour)
+
+deberta <- read_excel("deberta.xlsx")%>%
+  select(-`ID expérience`, -Description) %>% # Seulement les émotions
+  select(-Fierté, -Amour)
+
+roberta <- read_excel("roberta.xlsx")%>%
+  select(-`ID expérience`, -Description) %>% # Seulement les émotions
+  select(-Fierté, -Amour)
+
+
+zsl <- bind_rows(
+  deberta   %>% mutate(deberta = 1, camembert = 0, roberta = 0),
+  camembert %>% mutate(deberta = 0, camembert = 1, roberta = 0),
+  roberta   %>% mutate(deberta = 0, camembert = 0, roberta = 1)
+)
+
+zsl$model <- factor(
+  ifelse(zsl$deberta == 1, "deberta",
+         ifelse(zsl$roberta == 1, "roberta", "camembert"))
+)
+
+str(zsl)
+summary(zsl)
+
+
+```
+
+## Pre test
+
+### exploration
+
+```{r}
+
+set.seed(123) 
+
+n <- nrow(zsl)
+idx <- sample(seq_len(n), size = floor(n / 2))
+
+zsl_efa <- zsl[idx, ]
+zsl_esem  <- zsl[-idx, ]
+
+
+emotions <- zsl_efa[,1:49]
+
+cor_matrix <- cor(zsl_efa[,1:49])
+cor_matrix <- cor(zsl_efa[,1:49], use = "complete.obs")
+corrplot(cor_matrix, method = "color", type = "upper", 
+         tl.cex = 0.5, tl.col = "black")
+```
+
+```{r}
+fa.parallel(cor_matrix, n.obs = nrow(emotions), fa = "fa")
+
+
+```
+
+```{r}
+
+n_factors <- 9
+efa3 <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(emotions),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa3, cut=0.35, sort = TRUE)  
+
+```
+
+```{r}
+emotions <- emotions[, -c(7, 18, 45)]
+cor_matrix <- cor(emotions)
+
+
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(emotions),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut=0.35, sort = TRUE) 
+
+
+
+
+```
+
+```{r}
+emotions <- emotions[,-c(42)]
+cor_matrix <- cor(emotions)
+
+
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(emotions),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut=0.35, sort = TRUE) 
+
+
+
+
+```
+
+```{r}
+emotions <- emotions[,-c(3, 41)]
+cor_matrix <- cor(emotions)
+
+
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut=0.35, sort = TRUE) 
+
+
+
+
+```
+
+```{r}
+emotions <- emotions[,-c(21, 27, 20)]
+cor_matrix <- cor(emotions)
+
+
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut=0.3, sort = TRUE) 
+
+
+
+
+```
+```{r}
+
+target_matrix <- matrix(0, nrow = 33, ncol = 8)
+rownames(target_matrix) <- colnames(emotions)
+colnames(target_matrix) <- c("Bien-être", "Tristesse", "Confusion", 
+                             "Colère", "Désir", "Appréhension", 
+                             "Insatisfaction", "Joie_Intense")
+
+# MR2: Bien-être (21% variance)
+target_matrix[c("Soulagement", "Satisfaction", "Réjouissance", 
+                "Enthousiasme", "Bonheur", "Acceptation", "Joie", 
+                "Calme", "Plaisir"), "Bien-être"] <- 1
+
+# MR1: Tristesse/Désespoir (18% variance)
+target_matrix[c("Pessimisme", "Tristesse", "Angoisse", "Désespoir", 
+                "Anxiété", "Peur", "Dégoût", "Inquiétude", 
+                "Détresse"), "Tristesse"] <- 1
+
+# MR6: Confusion/Incertitude (12% variance)
+target_matrix[c("Étonnement", "Confusion", "Surprise", "Doute"), 
+              "Confusion"] <- 1
+
+# MR3: Colère/Hostilité (11% variance)
+target_matrix[c("Indignation", "Colère", "Dépit", "Insatisfaction"), 
+              "Colère"] <- 1
+
+# MR5: Désire/Espoir (10% variance)
+target_matrix[c("Désir", "Espoir", "Maîtrise", "Affection"), 
+              "Désir"] <- 1
+
+# MR4: Appréhension/Regret (6% variance)
+target_matrix[c("Appréhension", "Regret"), "Appréhension"] <- 1
+
+# MR8: Insatisfaction (4% variance)
+target_matrix[c("Déception"), "Insatisfaction"] <- 1
+
+# MR7: Joie intense (3% variance) - merged with MR2 or separate
+# For now, letting it emerge naturally
+
+
+target_matrix["Plaisir", c("Désir", "Joie_Intense")] <- NA
+target_matrix["Inquiétude", c("Tristesse", "Confusion")] <- NA
+target_matrix["Dégoût", c("Tristesse", "Colère")] <- NA
+target_matrix["Détresse", c("Tristesse", "Insatisfaction")] <- NA
+target_matrix["Espoir", c("Bien-être", "Désir")] <- NA
+target_matrix["Maîtrise", c("Désir", "Joie_Intense")] <- NA
+target_matrix["Affection", c("Confusion", "Désir")] <- NA
+target_matrix["Insatisfaction", c("Colère", "Insatisfaction")] <- NA
+
+
+
+
+```
+
+
+
+
+```{r}
+cor_matrix <- cor(emotions, use = "complete.obs")
+
+esem_confirmatory <- fa(
+  cor_matrix,
+  nfactors = 8,
+  n.obs = nrow(emotions),
+  rotate = "TargetQ",  # Target oblique rotation
+  Target = list(target_matrix),
+  fm = "minres"
+)
+
+print(esem_confirmatory, cut = 0.35, sort = TRUE)
+
+```
+```{r}
+efa_8 <- efa_result
+
+cat("\n========================================\n")
+cat("MODEL COMPARISON: EFA vs Confirmatory ESEM\n")
+cat("========================================\n\n")
+
+comparison_table <- data.frame(
+  Model = c("Exploratory EFA", "Confirmatory ESEM"),
+  Chi_Square = c(
+    format(efa_8$chi, big.mark = ",", scientific = FALSE),
+    format(esem_confirmatory$chi, big.mark = ",", scientific = FALSE)
+  ),
+  df = c(efa_8$dof, esem_confirmatory$dof),
+  RMSEA = c(
+    round(efa_8$RMSEA[1], 3),
+    round(esem_confirmatory$RMSEA[1], 3)
+  ),
+  RMSEA_CI = c(
+    paste0("[", round(efa_8$RMSEA[2], 3), ", ", 
+           round(efa_8$RMSEA[3], 3), "]"),
+    paste0("[", round(esem_confirmatory$RMSEA[2], 3), ", ", 
+           round(esem_confirmatory$RMSEA[3], 3), "]")
+  ),
+  TLI = c(round(efa_8$TLI, 3), round(esem_confirmatory$TLI, 3)),
+  RMSR = c(round(efa_8$rms, 3), round(esem_confirmatory$rms, 3)),
+  BIC = c(
+    format(efa_8$BIC, big.mark = ",", scientific = FALSE),
+    format(esem_confirmatory$BIC, big.mark = ",", scientific = FALSE)
+  ),
+  Var_Explained = c("84%", 
+                    paste0(round(sum(esem_confirmatory$Vaccounted[2,]) * 100), "%"))
+)
+
+print(comparison_table, row.names = FALSE)
+
+# 7. FACTOR CONGRUENCE (Tucker's Phi Coefficient)
+cat("\n========================================\n")
+cat("FACTOR CONGRUENCE (Tucker's Phi)\n")
+cat("========================================\n")
+cat("Values > .95 = excellent replication\n")
+cat("Values > .85 = good replication\n\n")
+
+congruence <- factor.congruence(efa_8, esem_confirmatory)
+print(round(congruence, 3))
+
+# Diagonal values (same factor across models)
+congruence_diag <- diag(congruence)
+cat("\nDiagonal congruence coefficients:\n")
+for(i in 1:8) {
+  cat(sprintf("Factor %d: %.3f %s\n", i, congruence_diag[i],
+              ifelse(congruence_diag[i] > 0.95, "✓✓ Excellent",
+                     ifelse(congruence_diag[i] > 0.85, "✓ Good", "⚠ Poor"))))
+}
+
+# 8. RESIDUAL ANALYSIS
+cat("\n========================================\n")
+cat("RESIDUAL ANALYSIS\n")
+cat("========================================\n\n")
+
+# Calculate residual correlation matrices
+residuals_efa <- cor_matrix - fitted(efa_8)
+residuals_esem <- cor_matrix - fitted(esem_confirmatory)
+
+# Summary statistics
+cat("Mean absolute residual:\n")
+cat(sprintf("  EFA:  %.4f\n", 
+            mean(abs(residuals_efa[lower.tri(residuals_efa)]))))
+cat(sprintf("  ESEM: %.4f\n", 
+            mean(abs(residuals_esem[lower.tri(residuals_esem)]))))
+
+cat("\nMax absolute residual:\n")
+cat(sprintf("  EFA:  %.4f\n", 
+            max(abs(residuals_efa[lower.tri(residuals_efa)]))))
+cat(sprintf("  ESEM: %.4f\n", 
+            max(abs(residuals_esem[lower.tri(residuals_esem)]))))
+
+# Proportion of large residuals (> 0.05)
+large_res_efa <- sum(abs(residuals_efa[lower.tri(residuals_efa)]) > 0.05)
+large_res_esem <- sum(abs(residuals_esem[lower.tri(residuals_esem)]) > 0.05)
+total_correlations <- length(residuals_efa[lower.tri(residuals_efa)])
+
+cat("\nProportion of residuals > |0.05|:\n")
+cat(sprintf("  EFA:  %.1f%% (%d/%d)\n", 
+            100 * large_res_efa / total_correlations,
+            large_res_efa, total_correlations))
+cat(sprintf("  ESEM: %.1f%% (%d/%d)\n", 
+            100 * large_res_esem / total_correlations,
+            large_res_esem, total_correlations))
+
+# 9. VISUALIZE BOTH MODELS
+library(semPlot)
+
+par(mfrow = c(1, 2))
+fa.diagram(efa_8, simple = TRUE, cut = 0.35, 
+           main = "Exploratory EFA\n8 Factors",
+           cex = 0.7)
+fa.diagram(esem_confirmatory, simple = TRUE, cut = 0.35,
+           main = "Confirmatory ESEM\n8 Factors",
+           cex = 0.7)
+
+
+
+```
+
+```{r}
+model_8f <- '
+# --- Positive satisfaction / well-being (MR2)
+PosSat =~ Soulagement + Satisfaction + Réjouissance + Enthousiasme + Bonheur + Acceptation + Joie + Calme + Plaisir
+
+# --- Internalizing negative affect (MR1)
+NegInt =~ Pessimisme + Tristesse + Angoisse + Désespoir + Anxiété + Peur + Inquiétude + Détresse
+
+# --- Uncertainty / cognitive disruption (MR6)
+Incert =~ Étonnement + Confusion + Surprise + Doute
+
+# --- Anger / frustration (MR3)
+ColFrus =~ Indignation + Colère + Dépit + Insatisfaction + Déception
+
+# --- Desire / projection (MR5)
+ProjPos =~ Désir + Espoir + Affection
+
+# --- Fear / apprehension (MR8)
+Appreh =~ Appréhension + Regret
+
+# NOTE:
+# Your EFA had an additional small/residual factor (MR7) and a weak "agency" factor.
+# In CFA, start clean: fit this 6-factor core first, then add extras only if needed.
+'
+
+fit_8f <- cfa(
+  model_8f,
+  data = emotions,
+  estimator = "MLR",          # robust ML
+  std.lv = TRUE,              # latent variances = 1
+  missing = "fiml"
+)
+
+summary(fit_8f, fit.measures = TRUE, standardized = TRUE)
+modindices(fit_8f, sort. = TRUE, minimum.value = 50)
+
+
+
+
+
+```
+
+
+```{r}
+
+
+```
+
+```{r}
+items <- c(
+  # Satisfaction positive
+  "Soulagement","Satisfaction","Réjouissance","Enthousiasme","Bonheur",
+  "Acceptation","Joie","Calme","Plaisir",
+
+  # Négatives internalisées
+  "Pessimisme","Tristesse","Angoisse","Désespoir","Anxiété",
+  "Peur","Inquiétude","Détresse",
+
+  # Incertitude
+  "Étonnement","Confusion","Surprise","Doute",
+
+  # Colère / frustration
+  "Indignation","Colère","Dépit","Insatisfaction","Déception",
+
+  # Projection / desire
+  "Désir","Espoir","Affection",
+
+  # Appréhension
+  "Appréhension","Regret"
+)
+
+
+```
+
+```{r}
+model_esem8 <- paste0(
+'
+efa("ESEM")*F1 + F2 + F3 + F4 + F5 + F6 + F7 + F8 =~ ',
+paste(items, collapse = " + "),
+'
+'
+)
+
+fit_esem8 <- sem(
+  model_esem8,
+  data      = emotions,
+  estimator = "MLR",
+  missing   = "fiml",
+  rotation  = "oblimin",
+  std.lv    = TRUE
+)
+
+summary(fit_esem8, fit.measures = TRUE, standardized = TRUE)
+
+```
+
+
+
+
+
+```{r}
+fit_esem8_ml <- sem(
+  model_esem8,
+  data      = emotions,
+  estimator = "ML",
+  missing   = "fiml",
+  rotation  = "oblimin",
+  std.lv    = TRUE
+)
+```
+
+```{r}
+Lambda <- inspect(fit_esem8_ml, "std")$lambda
+
+Lambda_filt <- Lambda
+Lambda_filt[abs(Lambda_filt) < 0.20] <- 0
+
+library(pheatmap)
+
+pheatmap(
+  Lambda_filt,
+  color = colorRampPalette(c("blue", "white", "red"))(100),
+  cluster_rows = TRUE,
+  cluster_cols = TRUE,
+  display_numbers = FALSE,
+  fontsize_row = 8,
+  fontsize_col = 10,
+  main = "Confirmatory ESEM loadings (|λ| ≥ .20)"
+)
+
+```
+```{r} 
+library(tidyverse)
+
+loadings_long <- as.data.frame(Lambda) |>
+  rownames_to_column("Emotion") |>
+  pivot_longer(-Emotion, names_to = "Factor", values_to = "Loading") |>
+  filter(abs(Loading) >= 0.30)
+
+
+
+library(ggraph)
+library(igraph)
+
+g <- graph_from_data_frame(loadings_long, directed = FALSE)
+
+ggraph(g, layout = "fr") +
+  geom_edge_link(aes(width = abs(Loading), color = Loading > 0), alpha = .7) +
+  geom_node_point(size = 5) +
+  geom_node_text(aes(label = name), repel = TRUE, size = 3) +
+  scale_edge_color_manual(values = c("blue", "red")) +
+  theme_void() +
+  ggtitle("ESEM structure: emotions × latent dimensions")
+
+
+
+```
+```{r}
+factor_labels <- c(
+  F1 = "Détresse / Incertitude",
+  F2 = "Colère – Frustration",
+  F3 = "Activation positive",
+  F4 = "Engagement affectif",
+  F5 = "Satisfaction",
+  F6 = "Bien-être",
+  F7 = "Régulation",
+  F8 = "Ambivalence"
+)
+
+filter(abs(Loading) >= 0.40)
+
+
+ggraph(g, layout = "bipartite")
+
+```
+
+
+```{r}
+gof <- fitMeasures(
+  fit_esem8_ml,
+  c("chisq", "df", "cfi", "tli", "rmsea", "srmr")
+)
+
+gof
+
+
+```
+
+
+```{r}
+cor_matrix <- cor(zsl[,1:49])
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+
+```
+
+#### EFA
+
+##### Générale
+
+```{r}
+
+#9 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut=0.3, sort = TRUE)  
+
+
+```
+
+#### Refinement avec différents nombres de facteurs (8, 10 et 11)
+
+```{r}
+#8 facteurs
+
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.4, sort = TRUE) 
+
+# 10 facteurs
+
+n_factors <- 10
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.4, sort = TRUE) 
+
+# 11 facteurs
+
+n_factors <- 11
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.4, sort = TRUE) 
+
+
+#### Best is 9
+
+
+```
+
+Le meilleur modèle contient 9 facteurs (interprétabilité et significativité)
+
+#### Refinement des items
+
+```{r}
+
+# sans appartenance car pas loadbearing
+emotions_reduit1 <- items[-7]
+
+zsl_reduit <- zsl[, emotions_reduit1]
+cor_matrix <- cor(zsl_reduit)
+
+```
+
+```{r}
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+```
+
+```{r}
+
+#8 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans respect car trop complexe (5)
+emotions_reduit2 <- emotions_reduit1[-43]
+
+zsl_reduit <- zsl[, emotions_reduit2]
+cor_matrix <- cor(zsl_reduit)
+
+```
+
+```{r}
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans dignité car trop complexe (5.5)
+emotions_reduit3 <- emotions_reduit2[-17]
+
+zsl_reduit <- zsl[, emotions_reduit3]
+cor_matrix <- cor(zsl_reduit)
+
+```
+
+```{r}
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans peur car trop complexe (3.9)
+emotions_reduit4 <- emotions_reduit3[-36]
+
+zsl_reduit <- zsl[, emotions_reduit4]
+cor_matrix <- cor(zsl_reduit)
+
+```
+
+```{r}
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans renoncement car trop complexe (3.6)
+emotions_reduit5 <- emotions_reduit4[-40]
+
+zsl_reduit <- zsl[, emotions_reduit5]
+cor_matrix <- cor(zsl_reduit)
+
+```
+
+```{r}
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans revendication car trop complexe (3.6)
+emotions_reduit6 <- emotions_reduit5[-40]
+
+zsl_reduit <- zsl[, emotions_reduit6]
+cor_matrix <- cor(zsl_reduit)
+
+```
+
+```{r}
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans expression et intensité car HS
+emotions_reduit7 <- emotions_reduit6[-c(23, 31)]
+
+zsl_reduit <- zsl[, emotions_reduit7]
+cor_matrix <- cor(zsl_reduit)
+
+```
+
+```{r}
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans humiliation car trop complexe (4)
+emotions_reduit8 <- emotions_reduit7[-26]
+
+zsl_reduit <- zsl[, emotions_reduit8]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 9 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 9
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans esperance car trop complexe (3.9) et cross loading sur 3 facteurs
+emotions_reduit9 <- emotions_reduit8[-19]
+
+zsl_reduit <- zsl[, emotions_reduit9]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 8 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans dégoût car cross loading sur 3 facteurs
+emotions_reduit10 <- emotions_reduit9[-12]
+
+zsl_reduit <- zsl[, emotions_reduit10]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 8 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans honte car trop complexe (5,2) et haut cross loading sur 2 facteurs
+emotions_reduit11 <- emotions_reduit10[-23]
+
+zsl_reduit <- zsl[, emotions_reduit11]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 8 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans mépris car trop complexe (5,2)
+emotions_reduit12 <- emotions_reduit11[-28]
+
+zsl_reduit <- zsl[, emotions_reduit12]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 7 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans affection car trop complexe (3,3)
+emotions_reduit13 <- emotions_reduit12[-2]
+
+zsl_reduit <- zsl[, emotions_reduit13]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 7 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans amusement car trop complexe (4,5)
+emotions_reduit14 <- emotions_reduit13[-2]
+
+zsl_reduit <- zsl[, emotions_reduit14]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 7 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans excitation car trop complexe (3,2) et haut cross loading sur 3 facteurs
+emotions_reduit15 <- emotions_reduit14[-18]
+
+zsl_reduit <- zsl[, emotions_reduit15]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 7 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans detresse car trop complexe (3)
+emotions_reduit16 <- emotions_reduit15[-13]
+
+zsl_reduit <- zsl[, emotions_reduit16]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 7 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans calme car trop complexe (3)
+emotions_reduit17 <- emotions_reduit16[-6]
+
+zsl_reduit <- zsl[, emotions_reduit17]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 6 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans plaisir car trop complexe (3)
+emotions_reduit18 <- emotions_reduit17[-25]
+
+zsl_reduit <- zsl[, emotions_reduit18]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 6 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans joie car trop complexe (3)
+emotions_reduit19 <- emotions_reduit18[-21]
+
+zsl_reduit <- zsl[, emotions_reduit19]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 6 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+```{r}
+
+# sans espoir car trop complexe (3)
+emotions_reduit20 <- emotions_reduit19[-14]
+
+zsl_reduit <- zsl[, emotions_reduit20]
+cor_matrix <- cor(zsl_reduit)
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl), fa = "fa")
+# 6 factors
+
+```
+
+```{r}
+
+#9 facteurs
+n_factors <- 8
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+#### CFA
+
+```{r}
+
+
+# ============================================
+# Hierarchical Model: 8 first-order → 3 second-order
+# ============================================
+
+hierarchical_8to3 <- '
+  # ===== FIRST-ORDER FACTORS =====
+  
+  F1_Positive =~ Optimisme + Réjouissance + Enthousiasme + Joie + 
+                 Soulagement + Satisfaction + Gratitude + Bonheur + 
+                 Acceptation + Calme
+  
+  F2_Sadness =~ Pessimisme + Tristesse + Désespoir + Angoisse + 
+                Anxiété + Détresse + Inquiétude
+  
+  F3_Surprise =~ Étonnement + Confusion + Surprise + Doute
+  
+  F4_Agency =~ Maîtrise + Désir + Plaisir + Espoir
+  
+  F5_Anger =~ Indignation + Colère + Dépit
+  
+  F6_Frustration =~ Frustration + Insatisfaction + Déception
+  
+  F7_Apprehension =~ Appréhension + Regret
+  
+  # ===== SECOND-ORDER FACTORS =====
+  
+  # Positive valence
+  Positive_2nd =~ F1_Positive
+  
+  # Negative valence (high intercorrelations: MR1-MR3-MR8)
+  Negative_2nd =~ F2_Sadness + F5_Anger + F6_Frustration
+  
+  # Uncertainty (MR6 and MR5)
+  Uncertainty_2nd =~ F3_Surprise + F7_Apprehension
+'
+
+fit_hier <- cfa(hierarchical_8to3, data = zsl_reduit, estimator = "ULS")
+summary(fit_hier, fit.measures = TRUE)
+
+
+```
+
+### Positif seulement
+
+```{r}
+emotions_pos <- c(
+  "Acceptation", "Bonheur", "Calme", "Désir", "Enthousiasme", "Espoir", "Excitation", "Gratitude",
+  "Joie", "Maîtrise", "Optimisme", "Plaisir", "Réjouissance", "Satisfaction", "Soulagement"
+)
+
+zsl_pos <- zsl[, emotions_pos]
+
+cor_matrix <- cor(zsl_pos)
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl_pos))
+#KMO > 0,9
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl_pos), fa = "fa")
+# 5 factors
+
+n_factors <- 5
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.4, sort = TRUE)  
+
+
+n_factors <- 4
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+
+```
+
+#### Refinement sans plaisir car haut cross loading sur 3 facteurs et trop complexes (com=2,8)
+
+```{r}
+pos_reduit <- c(
+  "Acceptation", "Bonheur", "Calme", "Désir", "Enthousiasme", "Espoir", "Excitation", "Gratitude",
+  "Joie", "Optimisme", "Réjouissance", "Satisfaction", "Soulagement"
+)
+zsl_pos_reduit <- zsl[, pos_reduit]
+
+cor_matrix <- cor(zsl_pos_reduit)
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl_pos_reduit))
+#KMO >= 0,9 / désir = 0,83 et maitrise = 0,84
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl_pos_reduit), fa = "fa")
+# 5 factors
+
+n_factors <- 5
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl_pos_reduit),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.2, sort = TRUE)  
+
+```
+
+Bon modèle mais MR4 n'a que peu d'items
+
+#### 3 facteurs
+
+```{r}
+
+n_factors <- 3
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl_pos_reduit),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.3, sort = TRUE)  
+
+```
+
+### Négatif seulement
+
+```{r}
+emotions_neg <- c(
+  "Angoisse", "Anxiété", "Appréhension", "Colère", "Déception", "Dégoût", "Dépit",
+  "Désespoir", "Détresse", "Frustration", "Honte", "Humiliation", "Indignation","Inquiétude", "Insatisfaction","Mépris", "Peur", "Pessimisme", "Regret", "Renoncement","Revendication", "Tristesse")
+zsl_neg <- zsl[, emotions_neg]
+
+cor_matrix <- cor(zsl_neg)
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl_pos))
+#KMO > 0,9 / Appréhension = 0,87
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl_pos), fa = "fa")
+# 6 factors
+
+n_factors <- 6
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.4, sort = TRUE)  
+
+
+
+```
+
+#### 5 facteurs seulement
+
+```{r}
+n_factors <- 5
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.4, sort = TRUE)
+
+```
+
+#### Refinement sans variables trop complexes (com\>3)
+
+```{r}
+neg_reduit <- c(
+    "Anxiété", "Appréhension", "Colère", "Déception", "Dégoût", "Désespoir", "Détresse", "Frustration", "Honte", "Humiliation", "Indignation", "Insatisfaction","Mépris", "Peur", "Pessimisme", "Regret", "Renoncement","Revendication", "Tristesse"
+)
+zsl_neg_reduit <- zsl[, neg_reduit]
+
+cor_matrix <- cor(zsl_neg_reduit)
+
+KMO(cor_matrix)
+cortest.bartlett(cor_matrix, n = nrow(zsl_pos_reduit))
+#KMO >= 0,9 / Appréhension = 0.86
+#bartlett p_value = 0
+
+fa.parallel(cor_matrix, n.obs = nrow(zsl_pos_reduit), fa = "fa")
+# 5 factors
+
+n_factors <- 5
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl_pos_reduit),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.4, sort = TRUE)  
+
+```
+
+#### 4 facteurs
+
+```{r}
+
+n_factors <- 4
+
+efa_result <- fa(cor_matrix, 
+                 nfactors = n_factors,
+                 n.obs = nrow(zsl_pos_reduit),
+                 rotate = "oblimin",  
+                 fm = "minres")
+
+print(efa_result, cut = 0.4, sort = TRUE)  
+
+```
