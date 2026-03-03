@@ -60,6 +60,7 @@
 \usepackage{tikz-3dplot}
 \usetikzlibrary{positioning, arrows.meta, shapes,
 shapes.geometric, calc}
+\usepackage{pdflscape}
 
 
 \usepackage{xurl}
@@ -124,39 +125,34 @@ shapes.geometric, calc}
 \begin{document}
 
 
-\section{Analyse du sentiment}
+\section{Analyse des émotions}
 
-\subsection{Définition et périmètre de l'analyse du sentiment}
 
-Qu'entend-on par analyse du sentiment ? Il s'agit de l'étude des opinions, sentiments, jugements ou attitudes exprimés à l'égard d'une entité tierce, telle qu'un produit, un service ou une organisation \parencite{liu12}. Cette analyse peut être menée à différents niveaux de granularité, allant du texte complet — par exemple un commentaire publié en ligne — à des unités plus fines comme la phrase ou le mot. Ainsi, au sein d'un commentaire exprimant une forte colère à l'encontre de la qualité d'un produit, un consommateur peut simultanément manifester de la gratitude envers les employés impliqués dans sa vente. Le sentiment global d'un texte ne correspond donc pas nécessairement à l'agrégation mécanique des sentiments exprimés dans chacune de ses composantes. \par 
+Cette section présente la méthodologie mobilisée pour identifier, structurer et interpréter les émotions exprimées par les usagers dans leurs interactions avec l’administration. L’analyse des émotions constitue un volet central de cette recherche, dans la mesure où elle permet de dépasser une approche strictement évaluative de la satisfaction des services publics pour appréhender plus finement les dimensions affectives, cognitives et motivationnelles de l’expérience usager.
 
-Les travaux fondateurs de \textcite{pang02} ont contribué de manière décisive à structurer ce champ de recherche en proposant l'analyse automatique des revues de films à partir des notes qui leur étaient associées. Pour la première fois, l'attention des chercheurs s'est déplacée des thématiques abordées vers la polarité des sentiments exprimés (positifs ou négatifs). Depuis, l'analyse du sentiment s'est constituée comme un domaine à part entière, structuré autour de plusieurs tâches, approches méthodologiques et échelles d'analyse, résumées dans la figure~\ref{fig:SA_apercu}. \par
+\subsection{Objectifs de l’analyse émotionnelle}
 
-\begin{figure}[h]
-   \caption{\makebox[6pt]{ }Aperçu du concept d'analyse de sentiments (inspiré de \textcite{ligthart21}).}
-\includegraphics[width=\linewidth]{Images/sentiment_analysis_components}
-    \label{fig:SA_apercu}
-\end{figure}
+L’objectif principal de cette analyse est double. D’une part, il s’agit de détecter et de quantifier les émotions présentes dans les verbatims des usagers à partir de modèles de traitement automatique du langage naturel. D’autre part, l’analyse vise à structurer ces émotions latentes afin d’identifier des dimensions émotionnelles sous-jacentes, susceptibles d’éclairer les mécanismes d’évaluation, d’engagement et de désengagement vis-à-vis du service public.
 
-\subsection{Les tâches de l'analyse du sentiment}
+Contrairement aux approches fondées exclusivement sur des indicateurs globaux de satisfaction, l’analyse émotionnelle permet de rendre compte de la coexistence d’émotions positives et négatives, ainsi que de formes d’incertitude ou d’ambivalence souvent observées dans les interactions administratives.
 
-La détection de polarité, souvent confondue avec l'analyse du sentiment dans son ensemble, ne constitue pourtant qu'une des tâches possibles de ce domaine \parencite{cambria17}. Elle relève plus précisément de la classification des sentiments et est traditionnellement définie comme la catégorisation d'un texte selon une polarité positive ou négative \parencite{wang14}. À l'origine, cette tâche reposait sur une approche strictement binaire. Plus récemment, elle a évolué vers des mesures continues permettant d'évaluer l'intensité du sentiment exprimé, c'est-à-dire le degré de positivité ou de négativité d'un texte \parencite{cambria17}. \par 
+\subsection{Mesure des émotions}
 
-\subsection{Les échelles d'analyse du sentiment}
+Les émotions sont mesurées à partir de scores de probabilité produits par des modèles de classification sémantique appliqués aux verbatims des usagers. Chaque observation est associée à un ensemble de variables continues correspondant à différentes émotions (par exemple, \emph{joie}, \emph{anxiété}, \emph{déception}, \emph{indignation}, \emph{engagement}), traduisant l’intensité relative avec laquelle ces émotions sont exprimées dans le texte.
 
-Un second axe structurant de l'analyse du sentiment concerne le choix de l'échelle d'analyse \parencite{liu12}. Trois niveaux principaux sont généralement distingués. L'analyse au niveau du \textbf{document entier} \parencites{li13, li10, rui13, zhan09} vise à estimer un sentiment global. L'analyse \textbf{locale}, menée au niveau du mot, de la phrase ou du paragraphe \parencites{nguyen18, wilson05, narayanan09, liujun13, yu13}, permet de rendre compte des variations internes du sentiment au sein d'un même texte. Enfin, l'analyse \textbf{par aspect} associe un sentiment spécifique à chaque entité ou thème mentionné. 
+Ces scores, compris entre 0 et 1, ne doivent pas être interprétés comme des mesures directes de l’intensité émotionnelle, mais comme des indicateurs probabilistes de la présence sémantique des émotions dans le discours. Ils constituent néanmoins une base exploitable pour l’analyse statistique des structures émotionnelles.
 
-L'analyse à l'échelle du document suppose implicitement une cohérence émotionnelle du début à la fin du texte \parencites{pang02, hu11}. À l'inverse, l'analyse par aspect repose sur une succession de deux étapes : l'identification des aspects ou entités pertinents, puis l'extraction des segments textuels qui leur sont associés, avant l'analyse du sentiment exprimé dans ces segments \parencite{liuzhang12}. Ces différentes échelles répondent à des objectifs distincts et doivent être envisagées comme complémentaires. \par
+\subsection{Approche factorielle}
 
-\subsection{Approches méthodologiques de l'analyse du sentiment}
+Afin de réduire la dimensionnalité de l’espace émotionnel et d’identifier des structures latentes, une analyse factorielle exploratoire (EFA) est conduite sur les matrices de corrélations entre les émotions. Cette approche permet de regrouper les émotions fortement corrélées et de mettre en évidence des facteurs émotionnels interprétables, tels que la valence émotionnelle, l’anxiété anticipatoire, l’incertitude cognitive ou la régulation de l’engagement.
 
-Une fois la tâche et l'échelle d'analyse définies, il convient de choisir l'approche méthodologique à adopter. Deux grandes familles peuvent être distinguées : les approches lexicales et les approches fondées sur l'apprentissage automatique. Il existe aussi les approches hybrides combinant ces deux logiques. 
+Les analyses factorielles sont réalisées séparément sur plusieurs sous-échantillons et modèles linguistiques afin de tester la robustesse des structures identifiées. Les solutions factorielles sont comparées à l’aide de critères classiques (valeurs propres, analyse parallèle, indices d’ajustement) et interprétées à partir des charges factorielles.
 
-Les approches lexicales, historiquement les plus anciennes, reposent sur l'utilisation d'un lexique associant à chaque mot une polarité positive ou négative. La construction de ce lexique constitue l'étape la plus coûteuse du processus. Une fois celui-ci établi, l'algorithme consiste essentiellement à agréger les valeurs associées aux mots du texte \parencite{hemmatian19}. La performance de ces méthodes dépend fortement de l'adéquation du lexique au contexte d'analyse, ce qui limite leur transférabilité et rend leur adaptation chronophage \parencite{ligthart21}. En contrepartie, ces approches ne nécessitent pas de données d'entraînement annotées. \par
+\subsection{Vers une modélisation hiérarchique des émotions}
 
-Les approches par apprentissage automatique — relevant du Traitement Automatique du Langage Naturel (TALN)\footnote{Traitement Automatique du Langage Naturel} — sont plus récentes et aujourd'hui largement répandues. Leur principe général consiste à entraîner un modèle sur des données labellisées, puis à l'appliquer à de nouveaux textes afin de leur attribuer une catégorie de sentiment. Ces méthodes se distinguent principalement par leur paradigme d'apprentissage : supervisé, non supervisé ou hybride \parencite{ligthart21}. Les approches supervisées offrent généralement de meilleures performances, au prix d'un coût élevé en données annotées et en ressources computationnelles \parencite{hemmatian19}. 
+Enfin, les facteurs émotionnels de premier ordre sont utilisés comme variables d’entrée pour une analyse factorielle de second ordre, visant à identifier des dimensions émotionnelles plus générales. Cette approche hiérarchique permet de proposer une représentation synthétique de l’expérience émotionnelle des usagers, articulant émotions spécifiques, dimensions intermédiaires et grands pôles affectifs.
 
-À l'inverse, les méthodes non supervisées connaissent des progrès rapides, notamment grâce aux avancées en Inférence en Langage Naturel et aux techniques d'apprentissage sans entraînement (\emph{zero-shot learning}), qui permettent d'estimer la proximité sémantique entre un texte et un label inédit. Enfin, les méthodes d'apprentissage profond, fondées sur les réseaux de neurones, occupent aujourd'hui une place centrale dans ce champ de recherche. \par
+L’ensemble de cette démarche vise à fournir un cadre analytique rigoureux pour comprendre le rôle des émotions dans la relation entre l’usager et l’administration, et à ouvrir la voie à des analyses ultérieures sur leurs déterminants et leurs effets.
 
 
 
@@ -283,6 +279,123 @@ srmr & 0.011\\
 
 
 
+
+\break
+a
+\break
+
+\newpage
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\large,
+  latent/.style={ellipse, draw, thick, align=center, inner sep=5pt,
+                 minimum width=58mm, minimum height=22mm},
+  manifest/.style={rectangle, draw, rounded corners=2pt, align=center,
+                   inner sep=4pt, minimum width=55mm, minimum height=9mm},
+  path/.style={-Latex, thick},
+  cov/.style={Latex-Latex, thick},
+  lab/.style={fill=white, inner sep=1.5pt}
+]
+
+% Wider canvas helpers (invisible anchors)
+\coordinate (TOP) at (15,9);
+\coordinate (BOT) at (15,-6);
+
+% =========================
+% Title (higher)
+% =========================
+\node[font=\Huge\bfseries] at (15,8.3) {Modèle hiérarchique (5 facteurs)};
+
+% =========================
+% LATENTS (spread more)
+% =========================
+\node[latent] (MR1) at (10.0,6.1) {MR1\\Valence\\émotionnelle};
+\node[latent] (MR4) at (22.5,6.1) {MR4\\Anxiété\\anticipatoire};
+
+\node[latent] (MR3) at (10.0,2.1) {MR3\\Incertitude\\cognitive};
+\node[latent] (MR2) at (22.5,2.1) {MR2\\Évaluation\\normative\\du service};
+
+\node[latent, minimum width=70mm, minimum height=24mm] (MR5) at (16.2,-2.2)
+{MR5\\Régulation\\de l’engagement};
+
+% =========================
+% MANIFESTS (left column aligned + more vertical spacing)
+% =========================
+\node[manifest, anchor=west] (hedo)  at (0.8,7.1) {Hédonique};
+\node[manifest, anchor=west] (desil) at (0.8,5.8) {Désillusion};
+\node[manifest, anchor=west] (indig) at (0.8,4.5) {$-$ Indignation morale};
+\node[manifest, anchor=west] (fatig) at (0.8,3.2) {$-$ Fatigue administrative};
+\node[manifest, anchor=west] (incert) at (0.8,1.3) {Incertitude};
+\node[manifest, anchor=west] (proj)   at (0.8,-0.1) {Projection positive\\\normalsize (faible charge)};
+
+% Bottom manifests (spread + no overlap)
+\node[manifest] (deseng) at (12.2,-5.0) {Désengagement};
+\node[manifest] (ctrl)   at (20.2,-5.0) {Sentiment de contrôle\\\normalsize (charge modérée)};
+
+% =========================
+% LOADINGS
+% =========================
+\draw[path] (MR1.west) -- (hedo.east);
+\draw[path] (MR1.west) -- (desil.east);
+\draw[path] (MR1.west) -- (indig.east);
+\draw[path] (MR1.west) -- (fatig.east);
+
+\draw[path] (MR3.west) -- (incert.east);
+\draw[path] (MR3.west) -- (proj.east);
+
+\draw[path] (MR5.south west) -- (deseng.north);
+\draw[path] (MR5.south east) -- (ctrl.north);
+
+% =========================
+% COVARIANCES (explicit routing to avoid overlaps)
+% =========================
+
+% MR1 <-> MR4 (top arc)
+\draw[cov] (MR1) to[bend left=10]
+  node[lab, midway, yshift=3pt] {$-0.59$} (MR4);
+
+% MR1 <-> MR3 (left vertical arc)
+\draw[cov] (MR1) to[bend left=14]
+  node[lab, midway, xshift=-12pt] {$+0.27$} (MR3);
+
+% MR3 <-> MR2 (middle horizontal arc, label above)
+\draw[cov] (MR3) to[bend left=10]
+  node[lab, midway, yshift=4pt] {$+0.25$} (MR2);
+
+% MR4 <-> MR2 (right vertical arc)
+\draw[cov] (MR4) to[bend left=14]
+  node[lab, midway, xshift=12pt] {$+0.20$} (MR2);
+
+% MR4 <-> MR3 (diagonal routed HIGH, label above)
+\draw[cov] (MR4) to[out=235,in=25]
+  node[lab, midway, yshift=10pt] {$-0.25$} (MR3);
+
+% MR1 <-> MR2 (diagonal routed LOW, label below)
+\draw[cov] (MR1) to[out=330,in=150]
+  node[lab, midway, yshift=-10pt] {$-0.13$} (MR2);
+
+% MR2 <-> MR5 (down-right)
+\draw[cov] (MR2) to[out=255,in=25]
+  node[lab, midway, xshift=10pt, yshift=-6pt] {$+0.33$} (MR5);
+
+% MR3 <-> MR5 (down-left)
+\draw[cov] (MR3) to[out=285,in=155]
+  node[lab, midway, xshift=-10pt, yshift=-6pt] {$+0.04$} (MR5);
+
+% MR1 <-> MR5 (long curve down, keep center clean)
+\draw[cov] (MR1) to[out=285,in=110]
+  node[lab, midway, xshift=-12pt, yshift=-10pt] {$-0.29$} (MR5);
+
+\end{tikzpicture}
+}
+\caption{Modèle hiérarchique (5 facteurs).}
+\end{figure}
+\end{landscape}
 
 
 
