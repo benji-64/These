@@ -1,0 +1,191 @@
+\documentclass[a4paper,12pt]{article}
+%\usepackage[subpreambles=true]{standalone}
+
+%-
+% LANGUE & TYPO
+%-
+%\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{microtype}
+
+
+\setlength{\parindent}{20pt}
+\setlength{\parskip}{0.8em}
+
+% Couleurs (si besoin)
+\usepackage{xcolor}
+
+%-
+% POLICES
+%-
+%\setmainfont{Times New Roman}
+%\setmathfont{STIX Two Math}
+
+% Désactive toutes les small caps (évite les warnings TU/.../sc)
+%\makeatletter
+%\DeclareRobustCommand{\textsc}[1]{#1}
+%\renewcommand{\scshape}{\upshape}
+%\makeatother
+
+%-
+% MISE EN PAGE
+%-
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\usepackage{setspace}
+\onehalfspacing % (si tu veux simple interligne : commente cette ligne)
+
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{ragged2e}
+\justifying
+\usepackage{indentfirst}
+\usepackage{rotating}
+\usepackage{tablefootnote}
+\usepackage{booktabs, array, multirow, tablefootnote}
+\usepackage{caption}
+\captionsetup{
+  labelfont={bf},      
+  textfont={normal},
+  format=hang,
+  margin=12pt
+}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{placeins}
+\usepackage{tikz}
+\usepackage{tikz-3dplot}
+\usetikzlibrary{positioning, arrows.meta, shapes,
+shapes.geometric, calc, positioning, fit, backgrounds, shadows, arrows.meta, positioning, bending}
+\usepackage{pdflscape}
+
+
+
+\usepackage{xurl}
+\usepackage{epigraph}
+\usepackage{enumitem}
+\usepackage{comment}
+\usepackage{mwe} % à retirer si inutile
+
+
+%\usepackage{showframe}
+
+%-
+% GRAPHISMES & LIENS
+%-
+\usepackage{graphicx}
+
+%-
+% BIBLIO
+%-
+\usepackage[
+  backend=biber,
+  style=apa
+]{biblatex}
+\addbibresource{../../ref.bib}
+
+% Mise en forme biblio
+\renewcommand*{\bibfont}{\normalsize}
+\setlength\bibhang{1cm}
+\setlength\bibitemsep{6pt}
+\defbibheading{bibliography}{\raggedright \textbf{Références} \vspace{12pt}}
+
+% Neutralise l'usage potentiel des small caps par biblatex (selon styles)
+\AtBeginDocument{%
+  \providecommand*{\mkbibnamefamily}[1]{#1}%
+  \renewcommand*{\mkbibnamefamily}[1]{#1}% noms d'auteurs sans \textsc
+}
+
+%-
+% DATE
+%-
+%\usepackage[french]{datetime2}
+
+%-
+% HYPERREF EN DERNIER
+%-
+\usepackage[hidelinks]{hyperref}
+
+%-
+% PIEDS DE PAGE
+%-
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Veuves/orphelines
+\clubpenalty=100000
+\widowpenalty=100000
+\displaywidowpenalty=100000
+\brokenpenalty=100000
+
+\title{Construction of a model to measure emotions in French public sector complaints}
+
+%\author{Benjamin Levy \thanks{Corresponding author: email@university.edu}\\}
+
+\date{February 2026}
+
+\begin{document}
+
+\maketitle
+
+
+\section{Introduction}
+
+\subsection{The importance of public service satisfaction}
+
+
+In the last century, the status of French citizens evolved from administered to beneficiaries of the public administration \parencite{bizeau97}. The evolution of this relation between the state and its citizens questions the very role of the state and with it its legitimacy. Since democratic governments rely on their legitimacy to be sustainable \parencite{weber78}, they must continuously justify their actions and their existence. \par 
+
+The need to justify its legitimacy led governments to enact successive reforms that generated an increase in service provision \parencite{strobel93}. \textcite{thyreau81} explain the efforts implemented to simplify and improve service quality and service provision to the public, for instance through deleting processes considered unnecessary, improving access to information, adapting office hours and infrastructures, etc. \par 
+
+
+The improvement of user relations becomes a higher priority. As user satisfaction becomes gradually the new basis for government legitimacy \parencite{rouban91}, which is the key to the government's authority. The focus on user satisfaction of the French administration accelerates at the end of the 70s through the emergence of the New Public Management (NPM). This approach to public service provision relies on applying private sector methods to the public sector \parencite{pollitt11}, mainly focusing on satisfaction \parencite{aberbach05}. \par 
+
+The service quality literature considers two main paradigms \parencite{carvalho12}: the expectation-disconfirmation paradigm \parencite{oliver80} and the performance paradigm. The expectation-disconfirmation paradigm considers service quality as the difference between expectations and perceived performance while the performance paradigm only considers objectively measured performance. \par 
+
+
+\subsection{The role of emotions in the public sector}
+
+\textcite{kim24} find the expectation-disconfirmation model to be the most common approach to public service quality and their literature review recognises that in spite of the many different definitions of satisfaction, there is a consensus on the notion that satisfaction is an evaluation of one's experience. Additionally, emotions are key in assessing service experience \parencites{carvalho12, vigoda2000}. \textcite{martin08} found that emotional components of satisfaction are better predictors than cognitive ones for instance. \par 
+
+satisfaction = perception - attente 
+
+emotion —> perception
+
+emotion —> attente
+
+Emotions are felt before the processes and affect our decision making.cf anticipated emotions those predicted and taken into account in the decision and anticipatory emotions felt during the decision making process.
+
+Page 4
+\paragraph{Research question}
+
+\section{methodology} 1 page
+
+Page 5
+\section{Results} 1/2 page
+
+\paragraph{Possible applications} 1/2 page
+
+
+
+
+
+
+
+
+
+
+\newpage
+\printbibliography
+
+
+\end{document}
