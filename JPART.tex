@@ -1,0 +1,865 @@
+\documentclass[a4paper,12pt]{article}
+%\usepackage[subpreambles=true]{standalone}
+
+%-
+% LANGUE & TYPO
+%-
+%\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{microtype}
+
+
+\setlength{\parindent}{20pt}
+\setlength{\parskip}{0.8em}
+
+% Couleurs (si besoin)
+\usepackage{xcolor}
+
+%-
+% POLICES
+%-
+%\setmainfont{Times New Roman}
+%\setmathfont{STIX Two Math}
+
+% Désactive toutes les small caps (évite les warnings TU/.../sc)
+%\makeatletter
+%\DeclareRobustCommand{\textsc}[1]{#1}
+%\renewcommand{\scshape}{\upshape}
+%\makeatother
+
+%-
+% MISE EN PAGE
+%-
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\usepackage{setspace}
+\onehalfspacing % (si tu veux simple interligne : commente cette ligne)
+
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{ragged2e}
+\justifying
+\usepackage{indentfirst}
+\usepackage{rotating}
+\usepackage{tablefootnote}
+\usepackage{booktabs, array, multirow, tablefootnote}
+\usepackage{caption}
+\captionsetup{
+  labelfont={bf},      
+  textfont={normal},
+  format=hang,
+  margin=12pt
+}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{placeins}
+\usepackage{tikz}
+\usepackage{tikz-3dplot}
+\usetikzlibrary{positioning, arrows.meta, shapes,
+shapes.geometric, calc, positioning, fit, backgrounds, shadows, arrows.meta, positioning, bending}
+\usepackage{pdflscape}
+
+
+
+\usepackage{xurl}
+\usepackage{epigraph}
+\usepackage{enumitem}
+\usepackage{comment}
+\usepackage{mwe} % à retirer si inutile
+
+% Maximum fraction of page occupied by floats
+\renewcommand{\topfraction}{0.9}      % default: 0.7
+\renewcommand{\bottomfraction}{0.9}   % default: 0.3
+\renewcommand{\textfraction}{0.1}     % default: 0.2
+\renewcommand{\floatpagefraction}{0.8} % default: 0.5
+
+% Max number of floats at top/bottom of page
+\setcounter{topnumber}{4}      % default: 2
+\setcounter{bottomnumber}{4}   % default: 1
+\setcounter{totalnumber}{6}    % default: 3
+
+
+%\usepackage{showframe}
+
+%-
+% GRAPHISMES & LIENS
+%-
+\usepackage{graphicx}
+
+%-
+% BIBLIO
+%-
+\usepackage[
+  backend=biber,
+  style=apa
+]{biblatex}
+\addbibresource{../ref.bib}
+
+% Mise en forme biblio
+\renewcommand*{\bibfont}{\normalsize}
+\setlength\bibhang{1cm}
+\setlength\bibitemsep{6pt}
+\defbibheading{bibliography}{\raggedright \textbf{Références} \vspace{12pt}}
+
+% Neutralise l'usage potentiel des small caps par biblatex (selon styles)
+\AtBeginDocument{%
+  \providecommand*{\mkbibnamefamily}[1]{#1}%
+  \renewcommand*{\mkbibnamefamily}[1]{#1}% noms d'auteurs sans \textsc
+}
+
+%-
+% DATE
+%-
+%\usepackage[french]{datetime2}
+
+%-
+% HYPERREF EN DERNIER
+%-
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+    colorlinks  = true,
+    linkcolor   = black,
+    citecolor   = black,
+    urlcolor    = blue     % only URLs in blue
+}
+
+%-
+% PIEDS DE PAGE
+%-
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Veuves/orphelines
+\clubpenalty=100000
+\widowpenalty=100000
+\displaywidowpenalty=100000
+\brokenpenalty=100000
+% Suppress low-badness underfull warnings globally
+\hbadness=10000   % in preamble, ignores badness below 10000
+\vbadness=10000   % same for vertical
+\raggedbottom
+
+\title{Construction of a model to measure emotions in French public sector complaints}
+
+%\author{Benjamin Levy \thanks{Corresponding author: email@university.edu}\\}
+
+\date{March 2026}
+
+\begin{document}
+
+%\twocolumn[
+	\maketitle
+%	\begin{@twocolumnfalse}
+    	\begin{abstract}
+To be written
+
+INCIVILITE VOIR alexis spire
+
+BLAME GAME VOIR Martine lodge et christopher hood
+
+		\end{abstract}
+    	\vspace{1cm}
+%  	\end{@twocolumnfalse}
+%]
+
+
+\section*{Introduction}
+
+
+\subsection*{The importance of public \\ service satisfaction}
+
+Over the past century, the relationship between the French state and its citizens has undergone a fundamental transformation. Citizens have evolved from passive subjects of administrative authority to active beneficiaries of public services \parencite{bizeau97}, a shift that raises enduring questions about the role and legitimacy of the state. Because democratic governments depend on legitimacy to sustain their authority \parencite{weber78}, they must continuously demonstrate that their actions serve the public interest. \par 
+
+This imperative has driven successive reform waves aimed at improving service quality and access \parencite{strobel93}. \textcite{thyreau81} document early efforts to streamline procedures, reduce administrative burden, and adapt service delivery to citizen needs. With the diffusion of New Public Management in the late 1970s and 1980s, user satisfaction became an explicit performance criterion for public organisations \parencite{aberbach05}, transplanting private-sector logics into the public sphere \parencite{pollitt11}. Under this framework, satisfaction functions as a proxy for legitimacy: a satisfied citizen is, by extension, a citizen who consents to the state's authority \parencite{rouban91}. \par 
+
+The service quality literature has developed two main paradigms for understanding satisfaction \parencite{carvalho12}. The expectation-disconfirmation paradigm \parencite{oliver80} defines satisfaction as the gap between prior expectations and perceived performance, whereas the performance paradigm focuses solely on objective service outcomes. In a recent systematic review, \textcite{kim24} confirm that the expectation-disconfirmation model remains dominant in public administration research, and identify broad consensus that satisfaction is an evaluative response to experience — one in which emotions play a constitutive, not merely peripheral, role. \par 
+
+
+
+\subsection*{The Role of Emotions in Public Service Encounters}
+
+The emotional dimension of citizen-state interactions has received growing scholarly attention. Research consistently shows that affective responses to public service encounters influence satisfaction judgements more strongly than purely cognitive evaluations \parencite{martin08}. This recognition is part of a broader ``affective turn'' in public administration \parencite{maor23}, which has challenged the long-standing assumption that citizen behaviour is primarily rational and deliberative \parencites{carvalho12, vigoda2000}. \par 
+
+From an appraisal theory perspective, emotions in public service contexts arise from citizens' evaluations of their interactions relative to their goals and expectations \parencite{lazarus91}. Much progress has been made to identify the different types of appraisals occurring in administration-user relations and to determine their emotional consequences. To simplify theoretical models, many researchers used either a valence only approach or a piecemeal approach \parencite{bell22}. The valence approach consists in only considering emotions according to their valence, positive or negative. Hence, negative affects in public service encounters were treated as a single undifferentiated dimension \parencite{vanryzin04, vanryzin06, morgeson13, carvalho12, dai20, feeney11, moynihan15, thomassen17, vogel20}. The piecemeal approach consists in studying one specific emotion at a time \parencite{choi21, herzog97, jung20}. \par 
+
+
+
+However, there is evidence that emotions, their causes and consequences are better understood when considered discreetly. \textcite{haidt02, roseman96} find moral indignation --- a compound of anger, disgust, and perceived injustice --- to emerge when citizens appraise a service interaction as procedurally unfair or institutionally illegitimate. While \textcite{moors13, lazarus91} find anxiety and apprehension, to arise from appraisals of uncertainty and low coping potential, and \textcite{ortony88, vandijk02} find disappointment and regret to be specifically tied to the disconfirmation of positive expectations. \par 
+
+These distinctions carry practical significance: The behavioural responses to emotions differ depending on the discreet emotions. For instance, \textcite{lerner2000} show that fear and anger produce systematically different effects on risk perception, and thus on decision-making, even though they both have negative valence. \textcite{bell22} find that where anger leads to more hostile behaviours (e.g. complaining or contacting the media), shame leads to the opposite behaviours and fear leads to more information-seeking behaviours. \par 
+
+This evidence has two strong implications for practice. Firstly, it may be possible to use emotions expressed as a diagnostic tool to understand the issues faced by public service users. This could provide a better tool than satisfaction surveys that often assume a conscious and objective evaluation of cost and benefits \parencite{soss99}. Whereas this evaluation is very much influenced by unconscious and cognitive biases \parencite{shafir13}. For instance, following the conclusions of \textcite{moors13}, strong expression of anxiety may signify that the main problem is a lack of information and that the conclusion it creates leads to dissatisfaction. Secondly, the emotions expressed may be directly used by public employees to understand the best response to de-escalate conflicts, reassures beneficiaries and provide better services overall. \par 
+
+Using emotions as a diagnostic tool requires understanding what situations may lead to what emotion. Specifically, what appraisal mechanisms can be attributed to an emotion. Practically, this cannot be done for all emotions; whether some affects are emotions or not remains controversial, and the sometimes-thin nuance between two emotions may make any analysis too complex to allow useful generalisation. Hence, this article has two goals: identifying the main latent dimensions characterizing the different emotions and affect present in public service complaints, and identifying the possible appraisals related to these latent dimensions. \par 
+
+
+
+
+
+
+\subsection*{Measuring Emotions at Scale: The NLP Opportunity}
+
+
+Despite the recognised importance of emotions, measuring them in public administration research remains methodologically challenging. Survey-based self-report measures are the dominant approach but are costly, require dedicated data collection efforts, and cannot be applied retrospectively to the large volumes of unsolicited citizen feedback now available through complaint platforms, social media, and administrative review sites. Furthermore, survey instruments capture emotions as respondents recall them, rather than as they are expressed in the moment, raising concerns about ecological validity. \par 
+
+Advances in natural language processing have created a viable alternative. NLP methods can automatically extract emotional content from verbatim text, enabling the analysis of emotional expression at a scale and ecological validity that surveys cannot match \parencite{kjell19}. Rather than asking citizens to rate their emotions on predefined scales, this approach leverages the words citizens spontaneously use to describe their experiences --- a richer and arguably more authentic source of affective information. \textcite{kjell19} demonstrate that open-ended semantic responses analysed through NLP yield measures that are at least as valid as traditional rating scales across a range of psychological constructs, while capturing nuance that closed-ended instruments necessarily suppress. \par 
+
+The use of NLP to identify emotions began with Sentiment analysis which \textcite{liu12} defines as aiming to determine the polarity --- positive, negative, or neutral --- of opinions, judgements, or attitudes expressed in text. This analysis can be conducted at varying levels of granularity, from the full document to the sentence or word level. A single comment may simultaneously express frustration at an administrative procedure and gratitude toward a helpful agent; the overall sentiment of a text therefore does not reduce to a simple aggregation of its components. \par 
+
+
+Emotion analysis extends this logic by identifying not merely the valence of expression but its specific emotional character --- distinguishing, for example, between fear and anger even when both carry negative polarity. The foundational contribution of \textcite{pang02}, which introduced the automatic classification of film reviews based on their expressed polarity, marked a decisive step in establishing sentiment analysis as an autonomous research field, rather than focusing on the topic of the review, and laid the groundwork for the more fine-grained approaches developed subsequently. \par
+
+Recent advances in transformer-based language models have substantially extended these possibilities. Multilingual architectures such as mDeBERTa \parencite{laurer22mdeberta} are now capable of performing zero-shot emotion classification across a wide range of languages --- including French --- without requiring labelled training data in the target domain. This removes a major obstacle to the application of NLP-based emotion measurement in non-English administrative contexts, and opens new possibilities for the systematic, large-scale analysis of citizen emotions from administrative feedback data. \par 
+
+
+\subsection*{Contribution and Structure}
+
+This article contributes to this emerging literature by developing and validating a psychometric measurement model of citizen emotions derived from NLP outputs. Using a large corpus of verbatim comments from the French public feedback platform \textit{Je Donne Mon Avis} ($N > 125{,}000$), we apply zero-shot classification via the multilingual mDeBERTa model \parencite{laurer22mdeberta} to generate continuous probability scores across a broad set of emotional labels. These scores are then subjected to a rigorous two-stage psychometric validation strategy combining exploratory factor analysis (EFA) and exploratory structural equation modelling (ESEM), following the approach recommended by \textcite{guenoun16}. \par 
+
+The analysis yields a four-factor structure comprising positive emotions, moral indignation, anxiety, and disappointment, with strong reliability coefficients ($\alpha$ ranging from $.79$ to $.95$) and acceptable model fit. This structure is theoretically grounded in the appraisal theory of emotions \parencite{lazarus91, roseman96, moors13} and empirically stable across independent subsamples. Beyond its methodological contribution, the validated scale provides a substantive instrument for investigating the emotional determinants of satisfaction in the French public sector. \par 
+
+The article proceeds as follows. Section~Data describes the \textit{Je Donne Mon Avis} dataset and the NLP processing pipeline. Section~Methodology presents the exploratory and confirmatory factor analyses. Section~Discussion discusses the theoretical implications of the four-factor structure and its potential applications for public administration research.
+
+\section*{Data}
+
+\subsection*{The \textit{Je Donne Mon Avis} Platform}
+
+The data analysed in this article derive from the application of natural language processing to user comments collected by \textit{Je Donne Mon Avis}\footnote{\href{https://www.plus.transformation.gouv.fr}{https://www.plus.transformation.gouv.fr}}(JDMA), a French public initiative for gathering citizen feedback on administrative services. The platform is managed by the Interministerial Directorate for Public Transformation (DITP) and was established with the goal of continuous improvement of public action. JDMA enables citizens to evaluate their administrative procedures, describe their experiences following an interaction with a public administration and report the sentiment they felt because of this experience (positive, neutral or negative). All submissions are made under conditions of full anonymity and are publicly visible once published. \par 
+
+Publication is subject to a moderation phase in which external human moderators verify that submissions comply with platform rules: comments must describe a genuine experience with the administration, must be free of insults and personal data, and must be written in French. Submissions may be published as submitted, published following an editorial suggestion accepted by the author, or rejected. A small proportion of sensitive cases are forwarded to the DITP for review. Following publication, the targeted administration may respond to the user, who can then rate the response as helpful or otherwise. Visitors to the site can independently indicate whether they have had a similar experience and rate the administration's response. \par 
+
+At the time of data collection (frozen on 21\textsuperscript{st} October 2025), 127,095 experiences had been published since 22\textsuperscript{nd} March 2019, targeting 508 different agencies. Consistent with the literature on unsolicited feedback, the corpus, as reported by the users, is predominantly negative: 72\% of experiences express negative sentiment, 22\% positive, and 7\% neutral (Figure~\ref{fig:distrib_ressenti}). While the platform covers agencies including consulates and embassies --- meaning experiences may originate from anywhere in the world --- 89\% originate from France. The DITP guarantees a response to all users. \par 
+
+
+
+\begin{figure}[ht]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+\caption{Distribution of user sentiments as declared.}        
+        \includegraphics[width=\linewidth]{Methodologie/Images/Distributions_sentiment}
+        \label{fig:distrib_ressenti}
+    \end{minipage}
+\end{figure}
+
+\subsection*{NLP-Based data transformation}
+
+Using NLP methods, for each experience and for each selected emotional label, the specific model used produced a probability score between 0 and 1 that the label corresponds to the text. \par 
+
+
+\subsubsection*{Choice of Method and Model}
+
+NLP methods for emotion analysis fall broadly into two families: lexicon-based approaches and machine-learning-based approaches. Lexicon-based methods rely on a predefined vocabulary associating words with emotions; once constructed, the lexicon allows emotional content to be estimated by aggregating word-level scores across the text \parencite{hemmatian19}. Their performance depends heavily on how well the lexicon matches the analysis context, which limits transferability and makes domain adaptation costly \parencite{ligthart21}. They do not, however, require annotated training data. Machine-learning approaches --- and in particular deep learning methods based on neural networks --- have become dominant in recent years. They rely on training an algorithm on labelled data before applying it to new unlabelled data. Machine-learning approaches can be distinguished over their learning paradigm: supervised, unsupervised or hybrid  \parencite{ligthart21}. Supervised methods offer strong performance but require large volumes of annotated data and substantial computational resources \parencite{hemmatian19}. Unsupervised and zero-shot methods have advanced considerably with the development of natural language inference (NLI) techniques, which allow a model to estimate the semantic proximity between a text and a candidate label without having been trained on labelled examples of that label. \par 
+
+This article adopts a zero-shot learning (ZSL) approach, which eliminates the need for labelled training data in the target domain. Specifically, we use the multilingual \textit{mDeBERTa-v3-base-mnli-xnli} model \parencite{laurer22mdeberta}, which supports zero-shot inference across 100 languages including French. The model was pre-trained by Microsoft on the CC100 multilingual corpus and subsequently fine-tuned on the MNLI and XNLI datasets.  For each emotional label, the model produces a probability score between 0 and 1 indicating the estimated likelihood that the label characterises the corresponding text.
+
+\subsubsection*{Label Selection}
+
+An initial set of 76 emotion-related labels was constructed to be as comprehensive as possible, drawing on three sources: (1) names of discrete emotions or feelings listed in reference lexical databases such as the Centre National de Ressources Textuelles et Lexicales (CNRTL); (2) appraisal-related constructs referenced in the emotions literature, such as \textit{mastery} --- for dominance --- and \textit{uncertainty}; and (3) concepts related to the sense of injustice, which figures prominently in research on public service users, such as \textit{equity}. The list was subsequently reduced in two steps. First, labels whose probability exceeded $.30$ in fewer than 5\% of experiences were eliminated. Second, for each remaining label, a random sample of the 1,000 highest-scoring comments was reviewed; labels that were semantically inconsistent with the associated comments were discarded. The 41 labels retained for analysis are listed in Table~\ref{tab:label_selec}, and the distribution of their scores are shown in Figure~\ref{fig:dis_labels}. \par 
+
+
+
+\begin{table*}[htbp]
+\caption{Labels retained and removed at each step}
+\label{tab:label_selec}
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+\multicolumn{4}{c}{Selected labels for analysis (41)}\\
+\midrule
+Anguish & Anxiety & Appeasement & Apprehension\\
+Happiness & Calm & Anger & Confusion\\
+Trust & Discouragement & Disappointment & Disgust\\
+Resentment & Determination & Despair & Distress\\
+Doubt & Enthusiasm & Astonishment & Frustration\\
+Gratitude & Shame & Powerlessness & Uncertainty \\
+Indignation & Incomprehension & Worry & Dissatisfaction\\
+Weariness & Perseverance & Pleasure & Reassurance\\
+Regret & Delight & Renunciation & Resignation\\
+Satisfaction & Sense of abandonment & Sense of injustice & Surprise\\
+Tranquility & & &\\
+\midrule
+\multicolumn{4}{c}{Labels eliminated for low frequency (20)}\\
+\midrule
+Abandonment & Affection & Love & Amusement\\
+Belonging & Arbitrariness & Desire & Detachment\\
+Dignity & Equality & Equity & Hope (espérance)\\
+Hope (espoir) & Excitement & Humiliation & Joy\\
+Contempt & Motivation & Fear & Respect\\
+
+\midrule
+\multicolumn{4}{c}{Labels eliminated for lack of consistency with experience content (15)}\\
+\midrule
+Acceptance & Apathy & Consideration & Commitment\\
+Indifference & Administrative fatigue & Pride & Mastery\\
+Optimism & Passivity & Pessimism & Assertion\\
+Security & Relief & Sadness &\\
+\bottomrule
+
+\end{tabular}
+
+\end{table*} 
+
+
+
+\begin{figure*}[htbp]
+  \centering
+  \caption{Probability distributions by label}
+  \includegraphics[scale=0.67]{Code/images/distributions_deberta.png}
+  \label{fig:dis_labels}
+\end{figure*}
+
+\section*{Methodology}
+
+The analysis in this article is twofold. First, the construction of a model of emotions in French public sector user complaints in order to identify the different emotional profiles that occur. Second, the exploitation of this model to understand what determines these emotions and how to best address them. \par 
+
+\subsection*{Constructing a model of emotions}
+
+Factor analysis was applied to the NLP-generated probability scores with the aim of identifying the latent dimensions structuring emotional expression in JDMA comments. Rather than analysing individual emotion labels in isolation, this approach seeks a parsimonious, theoretically interpretable representation of the major underlying emotional components. The strategy follows the two-stage approach recommended by \textcite{guenoun16}: an exploratory phase to identify the factor structure using exploratory factorial analyses (EFA), followed by a confirmatory phase to evaluate and consolidate it using  exploratory structural equation modelling (ESEM). \par 
+
+
+
+\subsubsection*{Exploratory Factor Analysis}
+
+The exploratory factorial analyses (EFA) aim to identify the underlying factor structure of the emotional scores generated by the NLP model. They enable iterative selection of labels to retain based on criteria of explanatory importance and specificity. \par
+
+A label's explanatory importance is deemed present if it has a factor loading---that is, an influence on the analysis---and null if it is entirely uncorrelated with the subject. A label is considered specific if it explains a particular dimension, and complex if it influences several. During factor analysis labels are traditionally referred to as items.\par 
+
+\paragraph{Appropriateness of Factor Analysis}
+
+The Kaiser--Meyer--Olkin test yields an overall measure of sampling adequacy of $.97$, indicating that the labels share substantial common variance. Bartlett's test of sphericity is significant ($\chi^{2}(820) = 4{,}781{,}321$, $p < .001$), rejecting the hypothesis of an identity correlation matrix. Both tests confirm that factor analysis is appropriate for these data. \par 
+
+\paragraph{Parameter Choices}
+
+The full parameter specification is reported in Table~\ref{tab:efa_params}. Briefly: Spearman correlations were used as input given the bounded, asymmetric distributions of the probability scores; the minimum residuals (MINRES) extraction method was selected for its robustness in large samples and its freedom from normality assumptions \parencite{fabrigar99}; oblimin rotation was applied to allow for correlated factors, consistent with theoretical expectations \parencite{barrett98, watson88}; and the number of factors was determined by parallel analysis, which provides better protection against factor over-extraction than the Kaiser criterion or visual inspection of the scree plot alone \parencite{zwick86}. The analysis was conducted on a random subsample of half the available data ($n = 63{,}524$) to permit internal cross-validation on the remaining half. \par 
+
+\begin{table*}[htbp]
+\centering
+\caption{Parameters of the exploratory factor analysis (EFA)}
+\label{tab:efa_params}
+\begin{tabular}{p{3.5cm} p{3cm} p{7.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Choice} & \textbf{Justification} \\
+\midrule
+Input matrix & Correlation matrix (Spearman) &
+The variables correspond to probabilities bounded between 0 and 1, exhibiting asymmetric distributions; Spearman's correlation is more robust than Pearson's in this context. \\
+
+Extraction method & Minimum Residuals (MINRES) &
+Method suited to large samples and does not assume multivariate normality, unlike maximum likelihood \parencite{fabrigar99}. \\
+
+Rotation & Oblimin (oblique) &
+Emotional dimensions are theoretically and empirically correlated; an oblique rotation allows estimation of these inter-factor correlations \parencite{barrett98, watson88}. \\
+
+Number of factors & Determined by parallel analysis &
+Parallel analysis is preferred over Kaiser's criterion or the scree plot alone, as it provides better protection against over-extraction of factors \parencite{zwick86}. \\
+
+Sample size & $n = 63{,}524$ &
+To allow internal validation, the analysis was conducted on a random sample containing half of the data. \\
+
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Item Refinement}
+
+Items, or selected labels, were retained according to the ``0.40--0.30--0.20'' rule proposed by \textcite{howard16}, which requires a primary loading above $.40$, a secondary loading below $.30$, and a difference of at least $.20$ between the two largest loadings. This rule guards against cross-loading problems and promotes a clean, interpretable factor structure. The final solution was reached after 15 iterative steps, during which 59 items were progressively eliminated. \par 
+
+
+
+
+\subsubsection*{Confirmatory Analysis: ESEM}
+
+Two methods are available for confirmatory purposes: confirmatory factor analysis (CFA) and exploratory structural equation modelling (ESEM). CFA imposes strict simple-structure constraints, requiring each item to load on exactly one factor --- a restriction that is too stringent for emotional constructs, which are theoretically expected to exhibit some degree of overlap \parencite{asparouhov09}. ESEM relaxes this constraint by permitting small cross-loadings while preserving the overall factor structure and was therefore preferred as the confirmatory method. \par 
+
+%\paragraph{Cross-Validation}
+
+Before proceeding to ESEM, the EFA was re-run on the holdout subsample ($n = 63{,}524$) to verify replicability. The results were successfully reproduced, confirming the stability of the solution across independent subsamples. \par 
+
+
+\subsection*{Identification of different antecedents distinguishing the different emotional dimensions}
+
+In order to determine the antecedents that can explain the presence of an emotional dimension rather than another, one must first identify the potential antecedents present in the corpus. A sample of the feedbacks from JDMA\footnote{sample size still undetermined} was recoded in a list of binary variables presented in table~\ref{tab:dummies} which is based on the findings from the literature shown in table~\ref{tab:appraisals}. This was done in a qualitative fashion.
+
+Table~\ref{tab:appraisals} presents the cognitive antecedents of emotional response investigated in this article, along with examples of how they may be expressed in citizen feedback. The antecedents are organised following Moynihan et al.'s \parencite*{moynihan15} typology of administrative burden costs, which distinguishes between psychological, learning, and compliance costs borne by citizens when interacting with public services. \par 
+
+
+Psychological costs refer to the stigma attached to a certain procedure, the negative perception and the sentiment of powerlessness. They include the sentiment of powerlessness when facing the state, the perception that a procedure is unjust, and the feeling that a procedure is pointless or wasteful. Learning costs encompass the time and effort required to find and understand relevant information, whether this concerns the difficulty of understanding information once obtained, or the difficulty of locating it in the first place. Compliance costs arise from the efforts required to meet procedural requirements, including the complexity of administrative procedures, the length of delays, and the overall administrative burden placed on citizens. \par
+
+
+Two antecedents do not map cleanly onto this typology and are grouped separately. The presence of a priori expectations, drawn from expectancy-disconfirmation theory \parencite{carvalho12, james07}, operates as a cognitive appraisal mechanism that cuts across all three cost categories rather than belonging to any one of them. Similarly, whether the interaction between citizen and administration occurred online introduces a contextual dimension that may amplify or attenuate costs across categories depending on the citizen's digital literacy. \par 
+
+
+
+\begin{table*}[htbp]
+\caption{Potential causes for affect according to the literature, sorted according to Moynihan et al.'s classification \parencite*{moynihan15}}
+\label{tab:appraisals}
+\centering
+\begin{tabular}{p{0.3\textwidth} p{0.39\textwidth} p{0.19\textwidth}}
+
+\toprule
+
+\textbf{Antecedent of emotional response} & \textbf{Possible manifestations in citizen feedback} & \textbf{Source}\\
+
+\midrule
+\noalign{\smallskip}
+\multicolumn{3}{c}{\emph{Psychological costs}} \\
+\noalign{\smallskip}
+\midrule
+
+Sentiment of powerlessness & Expressing a lack of recourse, running out of options & \textcite{dehart05, vanengen17}\\
+\midrule
+
+Injustice & Complaining about the process specifically and blaming others & \textcite{weiss99, murphy08}\\
+\midrule
+
+Uselessness of procedure & Expressing confusion about the purpose of different procedures & \textcite{bozeman93}\\
+
+\midrule
+\noalign{\smallskip}
+\multicolumn{3}{c}{\emph{Learning costs}} \\
+\noalign{\smallskip}
+\midrule
+
+Complexity of information & Struggling to understand the information provided & \multirow{2}{0.19\textwidth}[-3ex]{ \textcite{bhargava15}}\\
+\cline{1-2}
+
+Lack of information & Not knowing where to find a piece of information like delay, or recipient of the procedure \\
+
+\midrule
+\noalign{\smallskip}
+\multicolumn{3}{c}{\emph{Compliance costs}} \\
+\noalign{\smallskip}
+\midrule
+
+Delay & Complaining about the delay & \multirow{2}{0.19\textwidth}[-0.5ex]{\textcite{hattke20}}\\
+\cline{1-2}
+Administrative burden & Expressing general frustration with the overall demands of the procedure \\
+\midrule
+Complexity of administrative procedures & Complaining about quantity of forms or documents to provide, difficulties to comply & \textcite{baekgaard21}\\
+
+\midrule
+\noalign{\smallskip}
+\multicolumn{3}{c}{\emph{Others}} \\
+\noalign{\smallskip}
+\midrule
+
+Presence of a priori expectations & Comparing received service with prior beliefs & \textcite{carvalho12, james07}\\
+\midrule
+
+
+Contact via internet & Mentioning the digital aspect of the procedure & \textcite{chadwick03,thomas03}\\
+
+
+
+
+
+
+\bottomrule
+
+\end{tabular}
+
+\end{table*}
+
+
+
+This list is not exhaustive. Other antecedents identified in the literature, such as the previously held image of the service \parencite{vanslyke04}, were excluded as they were deemed unlikely to manifest in the feedback data used here. Finally, while some categories in table~\ref{tab:appraisals} may appear similar — notably administrative burden and complexity of administrative procedures — they are retained as distinct entries, as the former is a broader construct that includes the latter alongside other dimensions. \par
+
+
+
+Each text in the corpus was assigned four dimensional scores, one for each dimension found. Their distribution is presented in figure~\ref{fig:dis_scores}. These scores were calculated by computing an unweighted average of the scores of the emotional label grouped in each dimension. Three options for the weight in the average were considered. (1) Unweighted, which assumes that all labels in the dimension have the same impact on the dimensional score. (2) Using the weights found in the EFA. (3) Using the weights found in the ESEM. Since there is no known objective criterion to arbitrate between the weights of the EFA and the ESEM, any choice would add bias. Moreover, the purpose of this tool is to assign a binary tag for each dimension to each experience and not to rank them. Yet, the more accurate the tool is the more complex it becomes without providing much benefit to the agents. Thus, the selected option was unweighted for the sake of simplification of a tool meant for direct application and use by public employees. Finally, the analysis was done using logit regressions using each of the dimensional score as the dependent variable and the coded binary variables as the independent. \par 
+
+\begin{table*}
+\caption{List of binary variables coded and the antecedent it measures}
+\label{tab:dummies}
+
+\centering
+\begin{tabular}{p{0.3\textwidth} p{0.19\textwidth} p{0.39\textwidth}}
+
+\toprule
+
+\textbf{Antecedent measured} & \textbf{Variable name} & \textbf{Example of manifestation}\\
+
+\midrule
+
+Sentiment of powerlessness & Powerless & Expressing a lack of recourse, running out of options, the procedure seems impossible \\
+\midrule
+
+Lack of answer* & Ignore & Complaining about not hearing back from the administration\\
+\midrule
+
+Perceived injustice & Injustice & Complaining about the process specifically and blaming others\\
+\midrule
+
+Uselessness of procedure & Useless & Expressing confusion about the purpose of different procedures\\
+\midrule
+
+Complexity of information & Info\_complex & Struggling to understand the information provided\\
+\midrule
+
+Lack of information & Info\_missing & Not knowing where to find a piece of information like delay, or recipient of the procedure \\
+\midrule
+
+Lack of information about length of procedure* & Info\_time & Not knowing when there be will be progress or how long to expect it\\
+\midrule
+
+Lack of information about whom to contact* & Info\_dest & Not knowing whom to contact or how\\
+\midrule
+
+Delay & Delay & Complaining about the delay\\
+\midrule
+
+Administrative burden & Burden & Expressing general frustration with the overall demands of the procedure \\
+\midrule
+
+Complexity of administrative procedures & Proce\_complex & Complaining about quantity of forms or documents to provide, difficulties to comply\\
+\midrule
+
+Presence of a priori expectations & Expectation & Comparing received service with prior beliefs\\
+\midrule
+
+
+Contact via internet & Internet & Mentioning the digital aspect of the procedure\\
+\midrule
+
+The procedure is terminated* & Ended & Stating the presence of more steps or reporting after the fact\\
+
+
+\bottomrule
+
+\end{tabular}
+\begin{tablenotes}
+\small
+\item * Variables that come from exploratory readings of the feedback rather than the literature.
+\end{tablenotes}
+
+\end{table*}
+
+
+\section*{Results (en cours)}
+
+\subsection*{The model of emotions}
+
+\subsubsection*{The model identified in the EFA}
+
+The retained 17 items load on four factors that together explain 89\% of total variance (Table~\ref{tab:efa_results}; Figure~\ref{fig:path_efa4}). Mean item complexity is $1.1$, indicating that each item loads primarily on a single factor. The factors were named by interpretation of the labels they incorporate. \par 
+
+
+The root mean square of residuals (RMSR $= .01$) is excellent. The Tucker--Lewis Index (TLI $= .889$) falls slightly below the conventional $.90$ threshold, and the RMSEA ($.156$, 90\% CI $[.155, .157]$) substantially exceeds the $.08$ threshold. This discrepancy is attributable to the very large sample size ($N = 63{,}524$), which renders chi-square-based fit statistics hypersensitive to trivial model deviations \parencite{maccallum96}. The RMSR and TLI are therefore more informative in this context. \par 
+
+
+\begin{table*}[htbp]
+\centering
+\caption{Exploratory Factor Analysis}
+\label{tab:efa_results}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Item} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{$h^2$} & \textbf{com} \\
+\midrule
+\multicolumn{7}{l}{\textit{Factor 1: Positive Emotions}} \\
+Happiness & 1.02 & & & & 0.97 & 1.0 \\
+Delight & 1.00 & & & & 0.96 & 1.0 \\
+Enthusiasm & 0.96 & & & & 0.90 & 1.0 \\
+Pleasure & 0.90 & & & & 0.93 & 1.1 \\
+Gratitude & 0.86 & & & & 0.83 & 1.0 \\
+Tranquility & 0.76 & & & & 0.80 & 1.1 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Factor 2: Moral Indignation}} \\
+Indignation & & 1.05 & & & 0.99 & 1.0 \\
+Anger & & 0.99 & & & 0.96 & 1.0 \\
+Disgust & & 0.84 & & & 0.89 & 1.1 \\
+Sense of injustice & & 0.74 & & & 0.78 & 1.1 \\
+Resentment & & 0.73 & & & 0.93 & 1.2 \\
+Dissatisfaction & & 0.72 & & & 0.90 & 1.3 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Factor 3: Anxiety}} \\
+Anxiety & & & 1.01 & & 0.94 & 1.0 \\
+Anguish & & & 0.86 & & 0.93 & 1.1 \\
+Worry & & & 0.86 & & 0.81 & 1.1 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Factor 4: Disappointment}} \\
+Disappointment & & & & 0.82 & 0.90 & 1.1 \\
+Regret & & & & 0.74 & 0.76 & 1.1 \\
+\midrule
+SS loadings & 5.55 & 5.03 & 2.74 & 1.85 & & \\
+Proportion of variance & 0.33 & 0.30 & 0.16 & 0.11 & & \\
+Cumulative variance & 0.33 & 0.62 & 0.78 & 0.89 & & \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item \textit{Note.} EFA, $N = 63{,}524$. Factor loadings $> 0.40$ only. $h^2$ = communality; com = complexity. Mean item complexity = 1.1. RMSR = 0.01; TLI = 0.889; RMSEA = 0.156 [0.155, 0.157].
+\end{tablenotes}
+\end{table*}
+
+
+
+
+\paragraph{Factor 1 --- Positive Emotions (33\% of variance).} Six items reflect high-valence positive affect: Happiness ($\lambda = 1.02$), Delight ($\lambda = 1.00$), Enthusiasm ($\lambda = 0.96$), Pleasure ($\lambda = 0.90$), Gratitude ($\lambda = 0.86$), and Tranquillity ($\lambda = 0.76$). All loadings are high ($\lambda > .75$) and communalities excellent ($h^{2} > .80$). \par 
+
+\paragraph{Factor 2 --- Moral Indignation (30\% of variance).} Six items capture anger oriented toward perceived injustice: Indignation ($\lambda = 1.05$), Anger ($\lambda = 0.99$), Disgust ($\lambda = 0.84$), Sense of injustice ($\lambda = 0.74$), Resentment ($\lambda = 0.73$), and Dissatisfaction ($\lambda = 0.72$). This factor is distinguished from sadness-based emotions by its active, protest-oriented character. \par 
+
+\paragraph{Factor 3 --- Anxiety (16\% of variance).} Three items reflect apprehension and worry in the face of uncertainty: Anxiety ($\lambda = 1.01$), Anguish ($\lambda = 0.86$), and Worry ($\lambda = 0.86$). Loadings are high and homogeneous, attesting to strong internal consistency. \par 
+
+\paragraph{Factor 4 --- Disappointment (11\% of variance).} Two items capture reactions to unmet expectations: Disappointment ($\lambda = 0.82$) and Regret ($\lambda = 0.74$). Despite its minimal composition, the conceptual coherence and substantial loadings of these items justify retaining this factor as a distinct dimension. \par 
+
+\paragraph{Inter-Factor Correlations}
+
+Table~\ref{tab:factor_correlations} reports the correlations among the four factors under oblique rotation. As expected, positive emotions show substantial negative correlations with the three negative affect factors: moral indignation ($r = -.72$), disappointment ($r = -.56$), and anxiety ($r = -.38$). The three negative factors are positively and moderately correlated with one another --- moral indignation and disappointment ($r = .59$), anxiety and disappointment ($r = .52$), moral indignation and anxiety ($r = .41$) --- suggesting a higher-order negative affect structure while still supporting the retention of distinct first-order factors. \par 
+
+\begin{table*}[htbp]
+\centering
+\caption{Inter-factor correlations}
+\label{tab:factor_correlations}
+\begin{tabular}{lcccc}
+\toprule
+ & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} \\
+\midrule
+F1: Positive Emotions & 1.00 & & & \\
+F2: Moral Indignation & $-0.72$ & 1.00 & & \\
+F3: Anxiety & $-0.38$ & 0.41 & 1.00 & \\
+F4: Disappointment & $-0.56$ & 0.59 & 0.52 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Internal Consistency}
+
+Cronbach's alpha coefficients for the four subscales range from $.79$ to $.95$ (Table~\ref{tab:reliability}). The Positive Emotions factor ($\alpha = .95$) and the Moral Indignation factor ($\alpha = .91$) both achieve excellent consistency. The Anxiety factor ($\alpha = .79$), though marginally below the $.80$ threshold, is satisfactory given its three-item composition \parencite{cortina93}, and is supported by a high mean inter-item correlation ($\bar{r} = .64$). The Disappointment factor ($\alpha = .80$) achieves good consistency despite comprising only two items ($\bar{r} = .67$). Confidence intervals are exceptionally narrow throughout, reflecting the precision afforded by the large sample. \par 
+
+
+\begin{table*}[htbp]
+\centering
+\caption{Internal consistency indices of the factor scales}
+\label{tab:reliability}
+\begin{tabular}{lccccl}
+\toprule
+\textbf{Factor} & \textbf{Items} & \textbf{$\alpha$} & \textbf{$\bar{r}$} & \textbf{95\% CI} & \textbf{Assessment} \\
+\midrule
+F1: Positive Emotions  & 6 & .95 & .76 & [.95, .95] & Excellent \\
+F2: Moral Indignation  & 6 & .91 & .62 & [.91, .91] & Excellent \\
+F3: Anxiety            & 3 & .79 & .64 & [.79, .79] & Acceptable \\
+F4: Disappointment     & 2 & .80 & .67 & [.80, .80] & Good \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item \textit{Note.} $N = 63{,}524$. $\alpha$ = Cronbach's alpha; $\bar{r}$ = mean inter-item correlation; CI = 95\% confidence interval (Feldt, 1965 method). Assessment criteria: $\alpha \geq .90$ = excellent; $\alpha \geq .80$ = good; $\alpha \geq .70$ = acceptable. The very narrow confidence intervals reflect the precision afforded by the sample size.
+\end{tablenotes}
+\end{table*}
+
+\subsubsection*{Model confirmation through ESEM}
+
+The ESEM broadly validates the structure identified in the EFA. The four factors are stable, and fit indices are acceptable (CFI $= .938$, RMSR $= .025$, TLI $= .887$). Factor loadings are reported in Table~\ref{tab:esem}. Some instability is observed for dissatisfaction. It loads substantially on three factors (complexity $= 3.0$) and is therefore, excluded from the scale. The remaining items display simple structure, with primary loadings broadly consistent with the EFA solution. \par 
+
+
+
+\begin{table*}[htbp]
+\centering
+\caption{Standardized ESEM factor loadings}
+\label{tab:esem}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Item} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{$h^2$} & \textbf{com} \\
+\midrule
+\multicolumn{7}{l}{\textit{Positive Emotions}} \\
+Happiness & \textbf{1.00} & & & & .976 & 1.0 \\
+Delight & \textbf{.93} & & & & .820 & 1.0 \\
+Pleasure & \textbf{.93} & & & & .926 & 1.0 \\
+Gratitude & \textbf{.85} & & & & .757 & 1.0 \\
+Enthusiasm & \textbf{.78} & & & & .563 & 1.0 \\
+Tranquility & \textbf{.72} & & & & .608 & 1.1 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Moral Indignation}} \\
+Anger & & \textbf{.96} & & & .942 & 1.0 \\
+Indignation & & \textbf{.95} & & & .929 & 1.0 \\
+Resentment & & \textbf{.76} & & & .797 & 1.1 \\
+Sense of injustice & & \textbf{.72} & & & .543 & 1.0 \\
+Disgust & & \textbf{.52} & & & .252 & 1.0 \\
+Dissatisfaction\textsuperscript{a} & $-.38$ & .34 & & .35 & .737 & 3.0 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Anxiety}} \\
+Anguish & & & \textbf{.98} & & 1.00 & 1.1 \\
+Anxiety & & & \textbf{.79} & & .610 & 1.0 \\
+Worry & & & \textbf{.54} & & .500 & 1.3 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Disappointment}} \\
+Disappointment & & & & \textbf{.93} & .902 & 1.0 \\
+Regret & & & & \textbf{.71} & .513 & 1.0 \\
+\midrule
+\multicolumn{7}{l}{\textit{Factor statistics}} \\
+SS loadings & 5.52 & 4.85 & 2.61 & 1.85 & & \\
+Proportion Var & .32 & .29 & .15 & .11 & & \\
+Cumulative Var & .32 & .61 & .76 & .87 & & \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item \textit{Note.} $N = 63{,}524$. Only loadings $\geq |.30|$ are displayed. Primary (expected) loadings in bold. $h^2$ = communality (item variance explained); com = Hofmann complexity (1.0 = perfect simple structure). Oblique geomin rotation. MLR estimator. The four factors explain 87\% of total variance. \item \textsuperscript{a}High-complexity item (loads substantially on 3 factors).
+\end{tablenotes}
+\end{table*}
+
+\break
+
+
+
+
+\begin{figure*}[htbp]
+\caption{Path diagram for the 4-factor ESEM solution ($|r| \geq .30$ only, $N = 63{,}524$)}
+\label{fig:path_efa4}
+\centering
+\resizebox{!}{\textwidth}{%
+\begin{tikzpicture}[
+  factor/.style={
+    draw, rectangle, rounded corners=4pt,
+    text centered, align=center,
+    minimum width=3.2cm, minimum height=0.9cm,
+    font=\small\bfseries, line width=1.2pt
+  },
+  item/.style={
+    draw, rectangle,
+    fill=white, text centered, align=center,
+    minimum width=3.5cm, minimum height=0.55cm,
+    font=\footnotesize, line width=0.6pt
+  },
+  correlation/.style={
+    <->, dashed, darkgray!80, line width=0.8pt
+  }
+]
+
+%% ============================================================
+%% COLOURS BY FACTOR
+%% ============================================================
+\definecolor{colF1}{RGB}{52,  168, 83}   % green  — positive emotions
+\definecolor{colF2}{RGB}{220, 50,  47}   % red    — anger/indignation
+\definecolor{colF3}{RGB}{70,  130, 180}  % blue   — anxiety
+\definecolor{colF4}{RGB}{230, 159, 0}    % orange — sadness/disappointment
+
+%% ============================================================
+%% FACTORS (left column)
+%% ============================================================
+\node[factor, fill=colF1!25, draw=colF1, anchor=west] (F1) at (-2,  -0.2)    {F1\\Positive Emotions};
+\node[factor, fill=colF2!25, draw=colF2, anchor=west] (F2) at (-2, -5.2)    {F2\\Moral Indignation};
+\node[factor, fill=colF3!25, draw=colF3, anchor=west] (F3) at (-2, -9.5)   {F3\\Anxiety};
+\node[factor, fill=colF4!25, draw=colF4, anchor=west] (F4) at (-2, -12.2)  {F4\\Disappointment};
+
+%% ============================================================
+%% ITEMS F1
+%% ============================================================
+\node[item] (bonheur)      at (6,  0.0)  {Happiness (1.00)};
+\node[item] (rejouissance)  at (6, -0.7)  {Delight (0.93)};
+\node[item] (plaisir)  at (6, -1.4)  {Pleasure (0.93)};
+\node[item] (gratitude)       at (6, -2.1)  {Gratitude (0.85)};
+\node[item] (enthousiasme)     at (6, -2.8)  {Enthusiasm (0.78)};
+\node[item] (tranquillite)  at (6, -3.5)  {Tranquility (0.72)};
+
+\draw[->, >=stealth, colF1, line width=3.0pt] (F1) -- (bonheur.west);
+\draw[->, >=stealth, colF1, line width=3.0pt] (F1) -- (rejouissance.west);
+\draw[->, >=stealth, colF1, line width=2.7pt] (F1) -- (enthousiasme.west);
+\draw[->, >=stealth, colF1, line width=2.4pt] (F1) -- (plaisir.west);
+\draw[->, >=stealth, colF1, line width=2.2pt] (F1) -- (gratitude.west);
+\draw[->, >=stealth, colF1, line width=1.9pt] (F1) -- (tranquillite.west);
+
+%% ============================================================
+%% ITEMS F2
+%% ============================================================
+\node[item] (colere)        at (6, -5)   {Anger (0.96)};
+\node[item] (indignation)        at (6, -5.7)  {Indignation (0.95)};
+\node[item] (depit)        at (6, -6.4)  {Resentment (0.76)};
+\node[item] (injustice)     at (6, -7.1)  {Sense of injustice (0.72)};
+\node[item] (degout)         at (6, -7.8)  {Disgust (0.52)};
+%\node[item] (insatisf)      at (6, -8.1)  {Dissatisfaction (0.72)};
+
+\draw[->, >=stealth, colF2, line width=3.0pt] (F2) -- (indignation.west);
+\draw[->, >=stealth, colF2, line width=2.9pt] (F2) -- (colere.west);
+\draw[->, >=stealth, colF2, line width=2.2pt] (F2) -- (degout.west);
+\draw[->, >=stealth, colF2, line width=1.9pt] (F2) -- (injustice.west);
+\draw[->, >=stealth, colF2, line width=1.9pt] (F2) -- (depit.west);
+%\draw[->, >=stealth, colF2, line width=1.8pt] (F2) -- (insatisf.west);
+
+%% ============================================================
+%% ITEMS F3
+%% ============================================================
+\node[item] (angoisse)       at (6, -9.4)  {Anguish (0.98)};
+\node[item] (anxiete)      at (6, -10.1) {Anxiety (0.79)};
+\node[item] (inquietude)    at (6, -10.8) {Worry (0.54)};
+
+\draw[->, >=stealth, colF3, line width=3.0pt] (F3) -- (anxiete.west);
+\draw[->, >=stealth, colF3, line width=2.2pt] (F3) -- (angoisse.west);
+\draw[->, >=stealth, colF3, line width=2.2pt] (F3) -- (inquietude.west);
+
+%% ============================================================
+%% ITEMS F4
+%% ============================================================
+\node[item] (deception)     at (6, -12.2) {Disappointment (0.93)};
+\node[item] (regret)        at (6, -12.9) {Regret (0.71)};
+
+\draw[->, >=stealth, colF4, line width=2.1pt] (F4) -- (deception.west);
+\draw[->, >=stealth, colF4, line width=1.9pt] (F4) -- (regret.west);
+
+%% ============================================================
+%% INTER-FACTOR CORRELATIONS (|r| >= .30 only)
+%% ============================================================
+\draw[correlation, bend left=0]
+  (F1.west) to node[right, font=\tiny\bfseries] {$-.72$} (F2.west);
+
+\draw[correlation, bend right=25]
+  (F1.west) to node[left, font=\tiny\bfseries] {$-.38$} (F3.west);
+
+\draw[correlation, bend right=35]
+  (F1.west) to node[left, font=\tiny\bfseries] {$-.56$} (F4.west);
+
+\draw[correlation, bend right=0]
+  (F2.west) to node[right, font=\tiny\bfseries] {$.41$} (F3.west);
+
+\draw[correlation, bend right=25]
+  (F2.west) to node[left, font=\tiny\bfseries] {$.59$} (F4.west);
+
+\draw[correlation, bend right=0]
+  (F3.west) to node[right, font=\tiny\bfseries] {$.52$} (F4.west);
+
+\end{tikzpicture}
+}
+
+\end{figure*}
+
+
+
+\subsection*{Exploitation of the proposed model}
+
+\begin{figure*}[htbp]
+  \centering
+  \caption{Distributions of factor scores unweighted}
+  \includegraphics[scale=0.6]{Code/images/distributions_scores_factoriels.png}
+  \label{fig:dis_scores}
+\end{figure*}
+
+
+
+
+
+\FloatBarrier
+\section*{Discussion} \label{sec:discussion}
+
+
+
+
+
+\FloatBarrier
+
+
+\printbibliography
+
+
+\end{document}

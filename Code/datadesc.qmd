@@ -1,0 +1,84 @@
+---
+title: "Description data"
+format: html
+editor: visual
+---
+
+# Description des données
+
+## Data
+
+```{r}
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(lavaanPlot)
+library(semPlot)
+library(caret)
+library(corrplot)
+library(ggplot2)
+library(reshape2)
+library(pheatmap)
+library(moments)
+library(grid)
+```
+
+```{r}
+ditp <- read_delim("2025_10_21_DITP.csv", delim = ";", escape_double = FALSE, trim_ws = TRUE)
+```
+
+```{r}
+
+pb <- problems(ditp)
+```
+
+```{r}
+ditp[duplicated(ditp[[1]]),]
+```
+
+```{r}
+ditp <- ditp[!duplicated(ditp[[1]]), ]
+```
+
+### Histogramme
+
+```{r}
+sentiment_counts <- as.data.frame(table(ditp$`Ressenti usager`))
+colnames(sentiment_counts) <- c("sentiment", "count")
+
+# Translate labels
+sentiment_counts$sentiment <- recode(sentiment_counts$sentiment,
+  "Négatif" = "Negative",
+  "Positif" = "Positive",
+  "Neutre"  = "Neutral"
+)
+
+# Reorder to match the original figure
+sentiment_counts$sentiment <- factor(sentiment_counts$sentiment,
+  levels = c("Negative", "Positive", "Neutral")
+)
+
+# Compute percentages
+sentiment_counts$pct <- sentiment_counts$count / sum(sentiment_counts$count) * 100
+
+# Plot
+ggplot(sentiment_counts, aes(x = sentiment, y = count, fill = sentiment)) +
+  geom_bar(stat = "identity") +
+  geom_text(aes(label = sprintf("%.2f%%", pct)),
+            vjust = -0.5, size = 5) +
+  scale_fill_manual(values = c(
+    "Negative" = "#8B0000",
+    "Positive" = "#006400",
+    "Neutral"  = "#00008B"
+  )) +
+  labs(
+    x = "User sentiment",
+    y = "Count"
+  ) +
+  theme_classic() +
+  theme(legend.position = "none",
+        axis.title  = element_text(size = 14),  # x and y axis titles
+        axis.text   = element_text(size = 13)
+        )
+ggsave("../Methodologie/Images/Distributions_sentiment.png", width = 8, height = 6, dpi = 300)
+```
