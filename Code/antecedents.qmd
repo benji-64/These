@@ -1,0 +1,145 @@
+---
+title: "Analyse post fa"
+author: "Benjamin Levy"
+format: html
+editor: visual
+---
+
+## Quarto
+
+## Préparation
+
+```{r}
+
+setwd("/Users/blevy/Documents/Dauphine/Ecrits/Thèse/Code")
+library(psych)
+library(GPArotation)
+library(lavaan)
+library(semTools)
+library(openxlsx)
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(lavaanPlot)
+library(semPlot)
+library(caret)
+library(corrplot)
+library(esem)
+library(ggplot2)
+library(reshape2)
+library(pheatmap)
+library(moments)
+library(grid)
+
+
+```
+
+### Données
+
+```{r}
+foo <- read_excel("deberta.xlsx")
+
+foo1 <- read_excel("deberta3.xlsx") %>% select(-Description, - Résignation...17)
+
+df <- foo %>%
+  left_join(foo1, by = "ID expérience") %>%
+  select(-c(Expression, Intensité)) %>%
+  distinct()
+
+
+colnames(df)[colnames(df) == "Résignation...6"] <- "Résignation"
+colnames(df)
+```
+
+```{r}
+df1 <- df[,c("ID expérience", "Description", "Bonheur", "Réjouissance", "Plaisir", "Gratitude", "Enthousiasme", "Tranquillité", "Colère", "Indignation", "Dépit", "Sentiment d'injustice", "Dégoût", "Angoisse", "Anxiété", "Inquiétude", "Déception", "Regret")]
+```
+
+```{r}
+
+
+df1$score_positif <- rowMeans(df1[, c("Bonheur", "Réjouissance", "Plaisir", 
+                                             "Gratitude", "Enthousiasme", "Tranquillité")], 
+                                  na.rm = TRUE)
+
+df1$score_indignation <- rowMeans(df1[, c("Colère", "Indignation", "Dépit",
+                                            "Sentiment d'injustice", "Dégoût")], 
+                                  na.rm = TRUE)
+
+df1$score_anxiete <- rowMeans(df1[, c("Angoisse", "Anxiété", "Inquiétude")], 
+                                  na.rm = TRUE)
+
+df1$score_deception <- rowMeans(df1[, c("Déception", "Regret")], 
+                                  na.rm = TRUE)
+
+
+
+df1$nchar <- nchar(df1$Description)
+```
+
+```{r}
+score_cols <- c("score_positif", "score_indignation", "score_anxiete", "score_deception")
+df1$tag <- score_cols[apply(df1[, score_cols], 1, which.max)]
+
+df1$tag <- dplyr::recode(df1$tag,
+  score_positif    = "positif",
+  score_indignation = "indignation",
+  score_anxiete    = "anxiete",
+  score_deception  = "deception"
+)
+
+df1 %>%
+  group_by(tag) %>%
+  summarise(avg_nchar = round(mean(nchar, na.rm = TRUE), 1)) %>%
+  arrange(desc(avg_nchar))
+```
+
+```{r}
+df1 %>%
+  summarise(
+    across(c(score_positif, score_indignation, score_anxiete, score_deception), 
+           ~ round(mean(.x, na.rm = TRUE), 3))
+  )
+```
+
+```{r}
+df1 %>%
+  pivot_longer(cols = c(score_positif, score_indignation, score_anxiete, score_deception),
+               names_to = "score_type",
+               values_to = "score") %>%
+  ggplot(aes(x = score_type, y = score, fill = score_type)) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(x = "Score", y = "Value", title = "Distribution of emotion scores") +
+  theme(legend.position = "none")
+```
+
+## Antecedents
+
+```{r}
+df2 <- bind_rows(
+  df1 %>% arrange(desc(score_positif))     %>% slice_head(n = 2000) %>% mutate(source_score = "score_positif"),
+  df1 %>% arrange(desc(score_indignation)) %>% slice_head(n = 2000) %>% mutate(source_score = "score_indignation"),
+  df1 %>% arrange(desc(score_anxiete))     %>% slice_head(n = 2000) %>% mutate(source_score = "score_anxiete"),
+  df1 %>% arrange(desc(score_deception))   %>% slice_head(n = 2000) %>% mutate(source_score = "score_deception")
+)
+
+table(df2$tag, df2$source_score)
+```
+
+```{r}
+set.seed(42)
+sample <- df2 %>% slice_sample(n = 400)
+table(sample$tag)
+```
+
+```{r}
+sample <- sample %>%
+  relocate("ID expérience", Description, .after = source_score)
+
+colnames(sample)
+```
+
+```{r}
+write.xlsx(sample, "base_antecedents.xlsx")
+```
