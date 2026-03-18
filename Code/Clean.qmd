@@ -737,6 +737,281 @@ efa_final <- efa
 print(efa_final, cut=0.3, sort=TRUE)
 ```
 
+## Raccourci EFA & ESEM
+
+```{r}
+fin <- df[,c("Bonheur", "Réjouissance", "Plaisir", "Gratitude", "Enthousiasme", "Tranquillité", "Colère", "Indignation", "Dépit", "Sentiment d'injustice", "Dégoût", "Angoisse", "Anxiété", "Inquiétude", "Déception", "Regret")]
+
+esem <- fin
+colnames(esem) <- gsub(" ", "_", colnames(esem))
+colnames(esem) <- gsub("'", "", colnames(esem))
+colnames(esem) <- gsub("é", "e", colnames(esem))
+colnames(esem) <- gsub("è", "e", colnames(esem))
+colnames(esem) <- gsub("ô", "o", colnames(esem))
+colnames(esem) <- gsub("û", "u", colnames(esem))
+colnames(esem) <- gsub("î", "i", colnames(esem))
+colnames(esem) <- gsub("à", "a", colnames(esem))
+colnames(esem) <- gsub("ù", "u", colnames(esem))
+fin1 <- esem
+
+cor_fin <- cor(fin1, method = "spearman", use = "pairwise.complete.obs")
+
+efa <- fa(cor_fin, nfactors = 4, n.obs = nrow(fin),
+            rotate = "oblimin", fm = "minres")
+
+# Print each with clean display
+print(efa, cut = 0.29, sort = TRUE)
+
+```
+
+```{r}
+esem <- fin
+colnames(esem) <- gsub(" ", "_", colnames(esem))
+colnames(esem) <- gsub("'", "", colnames(esem))
+colnames(esem) <- gsub("é", "e", colnames(esem))
+colnames(esem) <- gsub("è", "e", colnames(esem))
+colnames(esem) <- gsub("ô", "o", colnames(esem))
+colnames(esem) <- gsub("û", "u", colnames(esem))
+colnames(esem) <- gsub("î", "i", colnames(esem))
+colnames(esem) <- gsub("à", "a", colnames(esem))
+colnames(esem) <- gsub("ù", "u", colnames(esem))
+
+cat("Nouveaux noms de colonnes:\n")
+print(colnames(esem))
+
+
+esem_syntax <- '
+efa("block1")*F1 + 
+  efa("block1")*F2 + 
+  efa("block1")*F3 + 
+  efa("block1")*F4 =~ 
+  Bonheur + Rejouissance + Enthousiasme + Plaisir + Gratitude + Tranquillite + 
+  Indignation + Colere + Degout + Sentiment_dinjustice + Depit + Anxiete + 
+  Angoisse + Inquietude + Deception + Regret
+'
+
+
+
+# Estimer le modèle ESEM
+esem_fit <- sem(esem_syntax,
+                data = esem,
+                rotation = "geomin",
+                #rotation.args = list(target = target_matrix),
+                information = "observed",
+                estimator = "MLR")
+
+# Voir les résultats
+summary(esem_fit, fit.measures = TRUE, standardized = TRUE, cut=0.29)
+```
+
+```{r}
+# ===== EXTRAIRE SATURATIONS =====
+std_solution <- standardizedSolution(esem_fit)
+
+# RENOMMER en "esem_loadings" au lieu de "loadings"
+esem_loadings <- std_solution[std_solution$op == "=~", ]
+
+# Vérifier que c'est bien un dataframe maintenant
+cat("Classe:", class(esem_loadings), "\n")
+cat("Nombre de lignes:", nrow(esem_loadings), "\n")
+
+# ===== CRÉER MATRICE =====
+loadings_matrix <- esem_loadings %>%
+  dplyr::select(lhs, rhs, est.std) %>%
+  tidyr::pivot_wider(
+    names_from = lhs,
+    values_from = est.std,
+    id_cols = rhs
+  )
+
+# Renommer
+colnames(loadings_matrix)[1] <- "Item"
+
+# Arrondir
+loadings_matrix[, -1] <- round(loadings_matrix[, -1], 3)
+
+# Afficher
+print(loadings_matrix, cut=0.29)
+```
+
+#### New alphas
+
+```{r}
+# Définir les items par facteur
+items_f1 <- c("Bonheur", "Réjouissance", "Enthousiasme", 
+              "Plaisir", "Gratitude", "Tranquillité")
+
+items_f2 <- c("Indignation", "Colère", "Dégoût", 
+              "Sentiment d'injustice", "Dépit")
+
+items_f3 <- c("Anxiété", "Angoisse", "Inquiétude")
+
+items_f4 <- c("Déception", "Regret")
+
+# Calculer les alphas
+alpha_f1 <- psych::alpha(fin[, items_f1])
+alpha_f2 <- psych::alpha(fin[, items_f2])
+alpha_f3 <- psych::alpha(fin[, items_f3])
+alpha_f4 <- psych::alpha(fin[, items_f4])
+
+# Créer le tableau avec accès correct : feldt$lower.ci$raw_alpha
+alphas_summary <- data.frame(
+  Facteur = c("F1: Émotions positives", 
+              "F2: Indignation", 
+              "F3: Anxiété", 
+              "F4: Déception"),
+  n_items = c(6, 6, 3, 2),
+  alpha = round(c(
+    alpha_f1$total$raw_alpha,
+    alpha_f2$total$raw_alpha,
+    alpha_f3$total$raw_alpha,
+    alpha_f4$total$raw_alpha
+  ), 2),
+  avg_r = round(c(
+    alpha_f1$total$average_r,
+    alpha_f2$total$average_r,
+    alpha_f3$total$average_r,
+    alpha_f4$total$average_r
+  ), 2),
+  IC_inf = round(c(
+    alpha_f1$feldt$lower.ci$raw_alpha,
+    alpha_f2$feldt$lower.ci$raw_alpha,
+    alpha_f3$feldt$lower.ci$raw_alpha,
+    alpha_f4$feldt$lower.ci$raw_alpha
+  ), 2),
+  IC_sup = round(c(
+    alpha_f1$feldt$upper.ci$raw_alpha,
+    alpha_f2$feldt$upper.ci$raw_alpha,
+    alpha_f3$feldt$upper.ci$raw_alpha,
+    alpha_f4$feldt$upper.ci$raw_alpha
+  ), 2)
+)
+
+print(alphas_summary)
+
+# Afficher les détails
+cat("\n=== RÉSULTATS PAR FACTEUR ===\n\n")
+
+cat("F1 - Émotions positives\n")
+cat("  α =", round(alpha_f1$total$raw_alpha, 2), 
+    ", IC 95% [", round(alpha_f1$feldt$lower.ci$raw_alpha, 2), ",", 
+    round(alpha_f1$feldt$upper.ci$raw_alpha, 2), "]\n")
+cat("  r̄ =", round(alpha_f1$total$average_r, 2), "\n\n")
+
+cat("F2 - Indignation\n")
+cat("  α =", round(alpha_f2$total$raw_alpha, 2), 
+    ", IC 95% [", round(alpha_f2$feldt$lower.ci$raw_alpha, 2), ",", 
+    round(alpha_f2$feldt$upper.ci$raw_alpha, 2), "]\n")
+cat("  r̄ =", round(alpha_f2$total$average_r, 2), "\n\n")
+
+cat("F3 - Anxiété\n")
+cat("  α =", round(alpha_f3$total$raw_alpha, 2), 
+    ", IC 95% [", round(alpha_f3$feldt$lower.ci$raw_alpha, 2), ",", 
+    round(alpha_f3$feldt$upper.ci$raw_alpha, 2), "]\n")
+cat("  r̄ =", round(alpha_f3$total$average_r, 2), "\n\n")
+
+cat("F4 - Déception\n")
+cat("  α =", round(alpha_f4$total$raw_alpha, 2), 
+    ", IC 95% [", round(alpha_f4$feldt$lower.ci$raw_alpha, 2), ",", 
+    round(alpha_f4$feldt$upper.ci$raw_alpha, 2), "]\n")
+cat("  r̄ =", round(alpha_f4$total$average_r, 2), "\n\n")
+
+
+# Format LaTeX
+cat("=== TABLEAU LATEX ===\n\n")
+for(i in 1:nrow(alphas_summary)) {
+  a <- sub("0\\.", ".", format(alphas_summary$alpha[i], nsmall = 2))
+  r <- sub("0\\.", ".", format(alphas_summary$avg_r[i], nsmall = 2))
+  ic_inf <- sub("0\\.", ".", format(alphas_summary$IC_inf[i], nsmall = 2))
+  ic_sup <- sub("0\\.", ".", format(alphas_summary$IC_sup[i], nsmall = 2))
+  
+  cat(alphas_summary$Facteur[i], " & ",
+      alphas_summary$n_items[i], " & ",
+      a, " & ",
+      r, " & [",
+      ic_inf, ", ",
+      ic_sup, "] \\\\\n", 
+      sep = "")
+}
+```
+
+#### Pondération du modèle
+
+```{r}
+
+# EFA loadings (from psych::fa or similar)
+loadings_efa <- as.matrix(unclass(efa$loadings))
+
+# ESEM loadings (from lavaan)
+loadings_esem <- lavaan::inspect(esem_fit, "std")$lambda
+
+
+# Reorder loadings_efa to match the row order of loadings_esem
+loadings_efa <- loadings_efa[rownames(loadings_esem), ]
+
+# Verify they now match
+all(rownames(loadings_efa) == rownames(loadings_esem))
+```
+
+```{r}
+# Your item matrix (rows = observations, columns = items)
+items <- as.matrix(fin)
+
+# Scores using EFA loadings
+scores_efa <- items %*% loadings_efa
+
+# Scores using ESEM loadings
+scores_esem <- items %*% loadings_esem
+
+#Scores unweighted
+factor_items <- list(
+  F1 = as.character(c("Bonheur", "Rejouissance", "Plaisir", "Gratitude", "Enthousiasme", "Tranquillite")),
+  F2 = as.character(c("Colere", "Indignation", "Depit", "Sentiment_dinjustice", "Degout")),
+  F3 = as.character(c("Angoisse", "Anxiete", "Inquietude")),
+  F4 = as.character(c("Deception", "Regret"))
+)
+
+scores_unweighted <- sapply(factor_items, function(items) {
+  rowMeans(fin1[, items], na.rm = TRUE)
+})
+```
+
+```{r}
+# Correlation between EFA and ESEM scores for each factor
+for(i in 1:ncol(scores_efa)){
+  cat("Factor", i, "— r =", 
+      round(cor(scores_efa[,i], scores_esem[,i], use="complete.obs"), 3), "\n")
+}
+
+# Mean absolute difference
+for(i in 1:ncol(scores_efa)){
+  cat("Factor", i, "— MAD =", 
+      round(mean(abs(scores_efa[,i] - scores_esem[,i]), na.rm=TRUE), 3), "\n")
+}
+```
+
+```{r}
+# Example for factor 1
+data.frame(
+  EFA  = scores_efa[,1],
+  ESEM = scores_esem[,1]
+) |>
+  ggplot(aes(x = EFA, y = ESEM)) +
+  geom_point(alpha = 0.3) +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "dashed") +
+  labs(title = "Factor 1: EFA vs ESEM scores") +
+  theme_minimal()
+```
+
+```{r}
+for(i in 1:4){
+  r_efa  <- cor(scores_unweighted[,i], scores_efa[,i],  use = "complete.obs")
+  r_esem <- cor(scores_unweighted[,i], scores_esem[,i], use = "complete.obs")
+  cat("Factor", i, "— r vs EFA:", round(r_efa, 3), 
+                   "| r vs ESEM:", round(r_esem, 3), "\n")
+}
+```
+
 ## Alphas de chronbach
 
 ```{r}
