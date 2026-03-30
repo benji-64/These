@@ -10,15 +10,20 @@ from sklearn.metrics import classification_report
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from sklearn.preprocessing import LabelEncoder
+from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 #%% Données
-df = pd.read_excel("Code/base_antecedents.xlsx")
+df = pd.read_excel("base_antecedents.xlsx", engine='openpyxl')
 print(df.head())
 print(df.shape)
 print(df.columns)
 
-predictors = [ 'Powerless', 'Ignore', 'Injustice', 'Useless', 'Info_complex', 'Info_missing', 'Info_time',
-              'Info_dest', 'Delay', 'Burden', 'Proce_complex', 'Expectation', 'Internet', 'Ended', 'Agent_pos',
+# predictors = [ 'Powerless', 'Ignore', 'Injustice', 'Absurde', 'Info_complex', 'Info_missing', 'Info_time',
+#               'Info_dest', 'Delay', 'Burden', 'Proce_complex', 'Expectation', 'Internet', 'Ended', 'Agent_pos',
+#               'Agent_neg', 'Blame_autrui']
+
+predictors = [ 'Powerless', 'Ignore', 'Injustice', 'Absurde', 'Info_complex', 'Info_missing',
+              'Delay', 'Proce_complex', 'Expectation', 'Internet', 'Ended', 'Agent_pos',
               'Agent_neg', 'Blame_autrui']
 
 use_col = ['score_positif', 'score_indignation', 'score_anxiete', 'score_deception', 'tag'] + predictors
@@ -26,6 +31,68 @@ use_col = ['score_positif', 'score_indignation', 'score_anxiete', 'score_decepti
 df[predictors] = df[predictors].apply(pd.to_numeric, errors='coerce')
 
 print(df[predictors].sum().sort_values())
+
+#%% Vérif données
+
+# Rows where Info_time=1 but Info_missing=0
+violation_time = df[(df['Info_time'] == 1) & (df['Info_missing'] == 0)]
+print(f"Info_time=1 but Info_missing=0: {len(violation_time)} rows")
+print(violation_time.index.tolist())
+
+# Rows where Info_dest=1 but Info_missing=0
+violation_dest = df[(df['Info_dest'] == 1) & (df['Info_missing'] == 0)]
+print(f"Info_dest=1 but Info_missing=0: {len(violation_dest)} rows")
+print(violation_dest.index.tolist())
+
+# Rows where Delay=1 but Burden=0
+violation_delay = df[(df['Delay'] == 1) & (df['Burden'] == 0)]
+print(f"Delay=1 but Burden=0: {len(violation_delay)} rows")
+print(violation_delay.index.tolist())
+
+# Rows where Proce_complex=1 but Burden=0
+violation_proce = df[(df['Proce_complex'] == 1) & (df['Burden'] == 0)]
+print(f"Proce_complex=1 but Burden=0: {len(violation_proce)} rows")
+print(violation_proce.index.tolist())
+
+
+X = df[predictors].assign(const=1)
+
+vif_df = pd.DataFrame({
+    'variable': predictors,
+    'VIF': [variance_inflation_factor(X.values, i) for i in range(len(predictors))]
+}).sort_values('VIF', ascending=False)
+
+print(vif_df)
+#%% Multicollinearity test
+
+corr = df[predictors].corr()
+
+# Deviation from identity matrix
+deviation = corr - np.eye(len(predictors))
+
+# Summary of off-diagonal correlations
+off_diag = deviation.abs().values[np.triu_indices(len(predictors), k=1)]
+print(f"Max off-diagonal correlation: {off_diag.max():.3f}")
+print(f"Mean off-diagonal correlation: {off_diag.mean():.3f}")
+
+# Flag pairs above a threshold
+threshold = 0.3
+high_corr = []
+for i in range(len(predictors)):
+    for j in range(i+1, len(predictors)):
+        val = corr.iloc[i, j]
+        if abs(val) > threshold:
+            high_corr.append((predictors[i], predictors[j], round(val, 3)))
+
+if high_corr:
+    print(f"\nPairs with |r| > {threshold}:")
+    for p1, p2, v in sorted(high_corr, key=lambda x: abs(x[2]), reverse=True):
+        print(f"  {p1} — {p2}: {v}")
+else:
+    print(f"\nNo pairs exceed |r| > {threshold}")
+
+det = np.linalg.det(corr)
+print(f"Determinant of correlation matrix: {det:.6f}")
 
 #%% pretests
 outcomes = ['score_positif', 'score_indignation', 'score_anxiete', 'score_deception']
