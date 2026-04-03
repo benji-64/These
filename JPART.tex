@@ -29,6 +29,8 @@
 %\renewcommand{\scshape}{\upshape}
 %\makeatother
 
+\usepackage{siunitx}
+
 %-
 % MISE EN PAGE
 %-
@@ -388,7 +390,7 @@ Before proceeding to ESEM, the EFA was re-run on the holdout subsample ($n = 63{
 
 \subsection*{Identification of different antecedents distinguishing the different emotional dimensions}
 
-In order to determine the antecedents that can explain the presence of an emotional dimension rather than another, one must first identify the potential antecedents present in the corpus. A sample of the feedbacks from JDMA\footnote{sample size still undetermined} was recoded in a list of binary variables presented in table~\ref{tab:dummies} which is based on the findings from the literature shown in table~\ref{tab:appraisals}. This was done in a qualitative fashion.
+In order to determine the antecedents that can explain the presence of an emotional dimension rather than another, one must first identify the potential antecedents present in the corpus. A sample of 399 feedbacks from JDMA was recoded in a list of binary variables presented in table~\ref{tab:dummies} which is based on the findings from the literature shown in table~\ref{tab:appraisals}. This was done in a qualitative fashion.
 
 Table~\ref{tab:appraisals} presents the cognitive antecedents of emotional response investigated in this article, along with examples of how they may be expressed in citizen feedback. The antecedents are organised following Moynihan et al.'s \parencite*{moynihan15} typology of administrative burden costs, which distinguishes between psychological, learning, and compliance costs borne by citizens when interacting with public services. \par 
 
@@ -472,11 +474,11 @@ Contact via internet & Mentioning the digital aspect of the procedure & \textcit
 
 
 
-This list is not exhaustive. Other antecedents identified in the literature, such as the previously held image of the service \parencite{vanslyke04}, were excluded as they were deemed unlikely to manifest in the feedback data used here. Finally, while some categories in table~\ref{tab:appraisals} may appear similar — notably administrative burden and complexity of administrative procedures — they are retained as distinct entries, as the former is a broader construct that includes the latter alongside other dimensions. \par
+This list is not exhaustive. Other antecedents identified in the literature, such as the previously held image of the service \parencite{vanslyke04}, were excluded as they were deemed unlikely to manifest in the feedback data used here. \par
 
 
 
-Each text in the corpus was assigned four dimensional scores, one for each dimension found. Their distribution is presented in figure~\ref{fig:dis_scores}. These scores were calculated by computing an unweighted average of the scores of the emotional label grouped in each dimension. Three options for the weight in the average were considered. (1) Unweighted, which assumes that all labels in the dimension have the same impact on the dimensional score. (2) Using the weights found in the EFA. (3) Using the weights found in the ESEM. Since there is no known objective criterion to arbitrate between the weights of the EFA and the ESEM, any choice would add bias. Moreover, the purpose of this tool is to assign a binary tag for each dimension to each experience and not to rank them. Yet, the more accurate the tool is the more complex it becomes without providing much benefit to the agents. Thus, the selected option was unweighted for the sake of simplification of a tool meant for direct application and use by public employees. Finally, the analysis was done using logit regressions using each of the dimensional score as the dependent variable and the coded binary variables as the independent. \par 
+Each text in the corpus was assigned four dimensional scores, one for each dimension found. Their distribution is presented in figure~\ref{fig:dis_scores}. These scores were calculated by computing an unweighted average of the scores of the emotional label grouped in each dimension. Three options for the weight in the average were considered. (1) Unweighted, which assumes that all labels in the dimension have the same impact on the dimensional score. (2) Using the weights found in the EFA. (3) Using the weights found in the ESEM. Since there is no known objective criterion to arbitrate between the weights of the EFA and the ESEM, any choice would add bias. Moreover, the purpose of this tool is to assign a binary tag for each dimension to each experience and not to rank them. Yet, the more accurate the tool is the more complex it becomes without providing much benefit to the agents. Thus, the selected option was unweighted for the sake of simplification of a tool meant for direct application and use by public employees. Furthermore, subsequent analysis showed a correlation of 0.98 between the three different scoring methods pointing to a marginal impact, if any. Finally, the analysis was done using regressions with each of the dimensional score as the dependent variable and the coded binary variables as the independent. The chosen model for regression is fractional logit to account for the dependent variable being continuous on the interval ]0,1[ without assuming a specific distribution. \par 
 
 \begin{table*}
 \caption{List of binary variables coded and the antecedent it measures}
@@ -500,7 +502,7 @@ Lack of answer* & Ignore & Complaining about not hearing back from the administr
 Perceived injustice & Injustice & Complaining about the situation being unfair, unequal, undeserved\\
 \midrule
 
-Uselessness of procedure & Useless & Expressing confusion about the purpose of different procedures\\
+Uselessness or absurdity of procedure & Absurd & Expressing confusion about the purpose of different procedures\\
 \midrule
 
 Complexity of information & Info\_complex & Struggling to understand the information provided\\
@@ -509,17 +511,9 @@ Complexity of information & Info\_complex & Struggling to understand the informa
 Lack of information & Info\_missing & Not knowing where to find a piece of information like delay, or recipient of the procedure \\
 \midrule
 
-Lack of information about delays* & Info\_time & Missing specifically the information of how much delay to expect\\
-\midrule
-
-Lack of information about whom to contact* & Info\_dest & Missing specifically the information of whom to contact or how\\
-\midrule
-
 Delay & Delay & Complaining about the delay\\
 \midrule
 
-Administrative burden & Burden & Expressing general frustration with the overall demands of the procedure \\
-\midrule
 
 Complexity of procedures & Proce\_complex & Complaining about quantity of documents to provide, difficulties to comply\\
 \midrule
@@ -851,16 +845,139 @@ Cumulative Var & .32 & .61 & .76 & .87 & & \\
 \begin{figure*}[htbp]
   \centering
   \caption{Distributions of factor scores unweighted}
-  \includegraphics[scale=0.5]{Code/images/distributions_scores_factoriels.png}
+  \includegraphics[scale=0.7]{Images/distribution_scores_factoriels.png}
   \label{fig:dis_scores}
 \end{figure*}
+
+
+Figure~\ref{fig:dis_scores} presents the distribution of the four weighted factorial scores across the~\num{127095} verbatim comments in the corpus. Several notable patterns emerge. First, the distribution of positive emotions (F1) is strongly right-skewed, with a pronounced mass near zero, reflecting the predominance of negative or neutral affective content in citizen feedback on public services --- a finding consistent with the complaint-driven nature of the JDMA platform. Second, the remaining three dimensions (indignation, anxiety, and disappointment) display multimodal distributions, suggesting the existence of distinct subpopulations of citizens who experience these emotions at varying intensities. In particular, indignation (F2) and disappointment (F4) exhibit a secondary mode near the upper range of the scale, indicating that a non-negligible share of respondents express these emotions at high intensity. Third, the systematic divergence between the mean (green dashed line) and median (orange dotted line) across all four dimensions confirms the non-normal, asymmetric nature of these distributions, further justifying the use of fractional logit models rather than OLS for subsequent regression analyses, as the latter assumes normally distributed residuals and does not constrain predictions to the unit interval.
+
+Table~\ref{tab:ame_results} shows the results of the regression run on each dimensional score.
+ (McFadden's pseudo-$R^2 = 0.811$) 
+
+Turning to individual predictors, several antecedents exert consistent and theoretically 
+coherent effects across multiple dimensions. Perceived powerlessness (\textit{Powerless}) 
+significantly reduces positive emotions ($\text{AME} = -0.153$, $p < .01$) and increases 
+anxiety ($\text{AME} = 0.117$, $p < .01$), consistent with appraisal theory's prediction 
+that low coping potential appraisals suppress positive affect and amplify threat-related 
+emotions~\parencite{lerner2000}. Similarly, the perception that administrative rules are 
+absurd (\textit{Absurde}) constitutes the strongest suppressor of positive emotions 
+($\text{AME} = -0.195$, $p < .01$) while simultaneously increasing indignation 
+($\text{AME} = 0.118$, $p < .01$) and disappointment ($\text{AME} = 0.089$, $p < .1$), 
+suggesting that perceived arbitrariness activates both moral outrage and confusion concurrently.
+
+Information-related burdens exhibit a differentiated emotional signature. Informational 
+complexity (\textit{Info\_complex}) and missing information (\textit{Info\_missing}) both 
+significantly reduce positive emotions ($\text{AME} = -0.176$ and $-0.138$ respectively, 
+$p < .01$), yet diverge in their effects on other dimensions: \textit{Info\_missing} 
+primarily amplifies anxiety ($\text{AME} = 0.169$, $p < .01$), while \textit{Info\_complex} 
+increases disappointment ($\text{AME} = 0.103$, $p < .05$). This distinction aligns with 
+the theoretical expectation that uncertainty induced by missing information generates 
+threat appraisals, whereas complexity triggers expectation violations.
+
+The role of frontline agents emerges as particularly noteworthy. Positive agent interactions 
+(\textit{Agent\_pos}) constitute the sole predictor that simultaneously increases positive 
+emotions ($\text{AME} = 0.038$, $p < .05$) and reduces both indignation 
+($\text{AME} = -0.256$, $p < .01$) and disappointment ($\text{AME} = -0.254$, $p < .01$), 
+underscoring the buffering role of street-level bureaucrats in mediating the emotional 
+consequences of administrative burden~\parencite{moynihan15}. Conversely, negative agent 
+interactions (\textit{Agent\_neg}) amplify indignation ($\text{AME} = 0.114$, $p < .05$) 
+and reduce anxiety ($\text{AME} = -0.166$, $p < .05$), suggesting that interpersonal 
+mistreatment shifts the emotional register from inward-directed distress toward 
+outward-directed moral outrage.
+
+Finally, the attribution of blame to external actors (\textit{Blame\_autrui}) emerges. It strongly increases indignation ($\text{AME} = 0.245$, $p < .01$) and disappointment 
+($\text{AME} = 0.149$, $p < .01$), while reducing anxiety 
+($\text{AME} = -0.294$, $p < .01$) and positive emotions ($\text{AME} = -0.137$, $p < .01$). 
+This pattern is consistent with the emotion-regulatory function of external attribution: 
+externalizing responsibility may relieve the subjective experience of threat and uncertainty 
+while simultaneously intensifying moral appraisals directed at the responsible party \textbf{Needs reference}.
+
+
+\begin{table*}[htbp]
+    \centering
+    \caption{Average Marginal Effects — Fractional Logit}
+    \label{tab:ame_results}
+    \begin{tabular}{lcccc}
+        \toprule
+         & score\_positif & score\_indignation & score\_anxiete & score\_deception \\
+        \midrule
+        Powerless & -0.153*** & 0.018 & 0.117*** & 0.047 \\
+         & (0.021) & (0.032) & (0.044) & (0.043) \\
+         \addlinespace[4pt]
+        Ignore & -0.051 & 0.034 & -0.003 & 0.050 \\
+         & (0.031) & (0.036) & (0.045) & (0.046) \\
+         \addlinespace[4pt]
+        Injustice & -0.094*** & 0.164*** & 0.006 & -0.071 \\
+         & (0.032) & (0.033) & (0.045) & (0.044) \\
+         \addlinespace[4pt]
+        Absurde & -0.195*** & 0.118*** & 0.025 & 0.089* \\
+         & (0.024) & (0.038) & (0.050) & (0.048) \\
+         \addlinespace[4pt]
+        Info\_complex & -0.176*** & -0.009 & 0.060 & 0.103** \\
+         & (0.029) & (0.039) & (0.056) & (0.052) \\
+         \addlinespace[4pt]
+        Info\_missing & -0.138*** & -0.034 & 0.169*** & -0.007 \\
+         & (0.024) & (0.033) & (0.044) & (0.042) \\
+         \addlinespace[4pt]
+        Delay & -0.152*** & 0.054 & 0.075 & 0.073 \\
+         & (0.023) & (0.042) & (0.048) & (0.049) \\
+         \addlinespace[4pt]
+        Proce\_complex & -0.106*** & 0.013 & 0.128*** & 0.113*** \\
+         & (0.027) & (0.032) & (0.042) & (0.043) \\
+         \addlinespace[4pt]
+        Expectation & 0.000 & -0.034 & 0.082** & 0.084** \\
+         & (0.013) & (0.032) & (0.041) & (0.040) \\
+         \addlinespace[4pt]
+        Internet & 0.016 & -0.002 & -0.008 & 0.092** \\
+         & (0.014) & (0.030) & (0.042) & (0.040) \\
+         \addlinespace[4pt]
+        Ended & -0.005 & -0.037 & -0.104** & -0.078 \\
+         & (0.018) & (0.038) & (0.046) & (0.048) \\
+         \addlinespace[4pt]
+        Agent\_pos & 0.038** & -0.256*** & -0.086 & -0.254*** \\
+         & (0.017) & (0.057) & (0.062) & (0.066) \\
+         \addlinespace[4pt]
+        Agent\_neg & -0.059 & 0.114** & -0.166** & -0.089 \\
+         & (0.088) & (0.055) & (0.067) & (0.063) \\
+         \addlinespace[4pt]
+        Blame\_autrui & -0.137*** & 0.245*** & -0.294*** & 0.149*** \\
+         & (0.043) & (0.031) & (0.047) & (0.044) \\
+        \midrule
+        Pseudo-$R^2$ & 0.811 & 0.317 & 0.220 & 0.173 \\
+%        Log-likelihood & -39.2 & -163.6 & -188.8 & -205.7 \\
+%        AIC & 108.3 & 357.3 & 407.6 & 441.4 \\
+        $N$ & 399 & 399 & 399 & 399 \\
+        \bottomrule
+    \end{tabular}
+    \begin{tablenotes}[flushleft]
+        \small
+        \item AMEs computed at observed values.
+        \item HC3 robust standard errors in parentheses.
+        \item * p<.1, ** p<.05, *** p<.01
+    \end{tablenotes}
+
+\end{table*}
+\bigskip
 
 
 
 
 
 \FloatBarrier
-\section*{Discussion} \label{sec:discussion}
+\section*{Discussion}
+
+Deception = pourquoi est-ce si compliqué ? L'administration est censée me faciliter la vie, internet est censé me faciliter la vie
+
+réponse : Expliquer clairement les causes de la complexité, admettre lorsque la complexité n'est pas nécessaire
+
+Anxiété = Comment faire? Quoi faire? Je ne sais pas je suis perdu
+
+réponse : Tenir la main et rassurer
+
+Indignation = C'est une aberration, indignation, inadmissible etc. sert à se défouler
+
+réponse : montrer que la colère est comprise et légitime.
 
 
 

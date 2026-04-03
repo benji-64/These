@@ -11,6 +11,10 @@ import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from sklearn.preprocessing import LabelEncoder
 from statsmodels.stats.outliers_influence import variance_inflation_factor
+import stargazer
+from stargazer.stargazer import Stargazer
+from statsmodels.iolib.summary2 import summary_col
+
 
 #%% Données
 df = pd.read_excel("base_antecedents.xlsx", engine='openpyxl')
@@ -130,6 +134,13 @@ for outcome in outcomes:
     print(f"\n{'='*60}\n{outcome}\n{'='*60}")
     print(results[outcome].summary())
 
+    table = summary_col(
+        list(results.values()),
+        stars=True,
+        float_format="%.3f",
+        model_names=outcomes
+    )
+    print(table.as_latex())
 
 def compute_ames(result, X, predictors):
     y_hat = result.predict()
@@ -191,6 +202,124 @@ ame_table = pd.DataFrame(
     {outcome: ames[outcome]['AME'] for outcome in outcomes}
 )
 print(ame_table.round(4))
+
+#%% export marginal effect into latex
+
+# --- Configuration ---
+outcomes_labels = {
+    "positif":    "Positive",
+    "indignation": "Indignation",
+    "anxiete":    "Anxiety",
+    "deception":  "Disappointment"
+}
+
+def get_stars(pval):
+    if pval < 0.01: return "***"
+    elif pval < 0.05: return "**"
+    elif pval < 0.1: return "*"
+    return ""
+
+# --- Build rows: one per predictor ---
+rows = []
+for var in predictors:
+    # AME row
+    ame_row = {"Variable": var, "type": "ame"}
+    se_row  = {"Variable": "",  "type": "se"}
+
+    for outcome in outcomes:
+        ame_df = ames[outcome]
+        res    = results[outcome]
+
+        ame  = ame_df.loc[var, "AME"]
+        se   = ame_df.loc[var, "SE"]
+        pval = res.pvalues[var]
+        stars = get_stars(pval)
+
+        ame_row[outcome] = f"{ame:.3f}{stars}"
+        se_row[outcome]  = f"({se:.3f})"
+
+    rows.append(ame_row)
+    rows.append(se_row)
+
+# --- Fit stats rows ---
+fit_stats = ["pseudo_r2", "log_lik", "aic", "n"]
+fit_labels = {
+    "pseudo_r2": "Pseudo-$R^2$",
+    "log_lik":   "Log-likelihood",
+    "aic":       "AIC",
+    "n":         "$N$"
+}
+
+fit_rows = {k: {"Variable": fit_labels[k], "type": "fit"} for k in fit_stats}
+for outcome in outcomes:
+    r = results[outcome]
+    pseudo_r2 = 1 - (r.llf / r.llnull)
+    fit_rows["pseudo_r2"][outcome] = f"{pseudo_r2:.3f}"
+    fit_rows["log_lik"][outcome]   = f"{r.llf:.1f}"
+    fit_rows["aic"][outcome]       = f"{r.aic:.1f}"
+    fit_rows["n"][outcome]         = f"{int(r.nobs)}"
+
+rows += list(fit_rows.values())
+
+# --- Assemble DataFrame ---
+df_out = pd.DataFrame(rows)
+df_out = df_out.drop(columns="type")
+df_out = df_out.fillna("")
+
+# --- Generate LaTeX ---
+col_labels = [""] + [outcomes_labels.get(o, o) for o in outcomes]
+n_cols = len(outcomes)
+col_format = "l" + "c" * n_cols
+
+lines = []
+lines.append(r"\begin{table}[htbp]")
+lines.append(r"    \centering")
+lines.append(r"    \caption{Average Marginal Effects — Fractional Logit}")
+lines.append(r"    \label{tab:ame_results}")
+lines.append(r"    \begin{threeparttable}")
+lines.append(f"    \\begin{{tabular}}{{{col_format}}}")
+lines.append(r"        \toprule")
+
+# Header
+header = " & ".join(col_labels) + r" \\"
+lines.append(f"        {header}")
+lines.append(r"        \midrule")
+
+# Body
+fit_labels_set = set(fit_labels.values())
+first_fit = True
+for _, row in df_out.iterrows():
+    var = row["Variable"]
+
+    # Add midrule before fit stats
+    if var in fit_labels_set and first_fit:
+        lines.append(r"        \midrule")
+        first_fit = False
+
+    cells = [var] + [row.get(o, "") for o in outcomes]
+    line = " & ".join(cells) + r" \\"
+    lines.append(f"        {line}")
+
+lines.append(r"        \bottomrule")
+lines.append(r"    \end{tabular}")
+lines.append(r"    \begin{tablenotes}[flushleft]")
+lines.append(r"        \small")
+lines.append(r"        \item AMEs computed at observed values.")
+lines.append(r"        \item HC3 robust standard errors in parentheses.")
+lines.append(r"        \item * p<.1, ** p<.05, *** p<.01")
+lines.append(r"    \end{tablenotes}")
+lines.append(r"    \end{threeparttable}")
+lines.append(r"\end{table}")
+
+latex_output = "\n".join(lines)
+
+# --- Export ---
+with open("ame_results.tex", "w", encoding="utf-8") as f:
+    f.write(latex_output)
+
+print(latex_output)
+
+
 
 
 

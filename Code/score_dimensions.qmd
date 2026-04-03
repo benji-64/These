@@ -1,0 +1,434 @@
+---
+title: "scores_dimensions"
+format: html
+editor: visual
+---
+
+# Comparaison des pondérations des scores pour taggage
+
+## Chargement des données
+
+```{r}
+library(psych)
+library(GPArotation)
+library(lavaan)
+library(semTools)
+library(openxlsx)
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(lavaanPlot)
+library(semPlot)
+library(caret)
+library(corrplot)
+library(esem)
+library(ggplot2)
+library(reshape2)
+library(pheatmap)
+library(moments)
+library(grid)
+```
+
+```{r}
+foo <- read_excel("deberta.xlsx")
+
+foo1 <- read_excel("deberta3.xlsx") %>% select(-Description, - Résignation...17)
+
+df <- foo %>%
+  left_join(foo1, by = "ID expérience") %>%
+  select(-c(Expression, Intensité)) %>%
+  distinct()
+
+
+colnames(df)[colnames(df) == "Résignation...6"] <- "Résignation"
+colnames(df)
+```
+
+```{r}
+df1 <- df[,c("ID expérience", "Description", "Bonheur", "Réjouissance", "Plaisir", "Gratitude", "Enthousiasme", "Tranquillité", "Colère", "Indignation", "Dépit", "Sentiment d'injustice", "Dégoût", "Angoisse", "Anxiété", "Inquiétude", "Déception", "Regret")]
+```
+
+## Création des scores
+
+### Sans pondération
+
+```{r}
+df1$score1_positif <- rowMeans(df1[, c("Bonheur", "Réjouissance", "Plaisir", 
+                                             "Gratitude", "Enthousiasme", "Tranquillité")], 
+                                  na.rm = TRUE)
+
+df1$score1_indignation <- rowMeans(df1[, c("Colère", "Indignation", "Dépit",
+                                            "Sentiment d'injustice", "Dégoût")], 
+                                  na.rm = TRUE)
+
+df1$score1_anxiete <- rowMeans(df1[, c("Angoisse", "Anxiété", "Inquiétude")], 
+                                  na.rm = TRUE)
+
+df1$score1_deception <- rowMeans(df1[, c("Déception", "Regret")], 
+                                  na.rm = TRUE)
+```
+
+### Pondération par EFA
+
+```{r}
+cor <- cor(df1[,-c(1,2)], method = "spearman", use = "pairwise.complete.obs")
+efa <- fa(cor, nfactors = 4, n.obs = nrow(df1),
+            rotate = "oblimin", fm = "minres")
+```
+
+```{r}
+loadings_matrix <- fa.sort(efa)$loadings
+loadings_df <- as.data.frame(unclass(loadings_matrix))
+
+
+head(loadings_df)
+```
+
+```{r}
+# Step 1 — Assign each emotion to its dominant factor
+dominant_factor <- apply(loadings_df, 1, which.max)
+
+# Step 2 — Function to compute one weighted score per dimension
+weighted_dim_score <- function(items_df, loadings_df, factor_idx) {
+  
+  # Emotions belonging to this dimension
+  emotions_in_dim <- names(dominant_factor[dominant_factor == factor_idx])
+  
+  # Their loadings as weights
+  weights <- loadings_df[emotions_in_dim, factor_idx]
+  
+  # Weighted average across rows
+  item_matrix <- as.matrix(items_df[, emotions_in_dim])
+  scores <- (item_matrix %*% weights) / sum(weights)
+  
+  return(as.vector(scores))
+}
+
+# Step 3 — Apply for all 4 dimensions
+df1$score_F1 <- weighted_dim_score(df1[,-c(1,2)], loadings_df, 1)
+df1$score_F2 <- weighted_dim_score(df1[,-c(1,2)], loadings_df, 2)
+df1$score_F3 <- weighted_dim_score(df1[,-c(1,2)], loadings_df, 3)
+df1$score_F4 <- weighted_dim_score(df1[,-c(1,2)], loadings_df, 4)
+```
+
+```{r}
+df1 <- df1 %>%
+  rename(
+    score2_positif     = score_F1,
+    score2_indignation = score_F2,
+    score2_anxiete     = score_F3,
+    score2_deception   = score_F4
+  )
+```
+
+### Pondération ESEM
+
+```{r}
+
+print(colnames(df1[,c(3:18)]))
+
+colnames(df1)[3:18] <- colnames(df1)[3:18] %>%
+  gsub(" ", "_", .) %>%
+  gsub("'", "", .) %>%
+  gsub("é|è", "e", .) %>%
+  gsub("ô", "o", .) %>%
+  gsub("û|ù", "u", .) %>%
+  gsub("î", "i", .) %>%
+  gsub("à", "a", .)
+
+print(colnames(df1[,c(3:18)]))
+```
+
+```{r}
+
+esem_syntax <- '
+efa("block1")*F1 + 
+  efa("block1")*F2 + 
+  efa("block1")*F3 + 
+  efa("block1")*F4 =~ 
+  Bonheur + Rejouissance + Enthousiasme + Plaisir + Gratitude + Tranquillite + 
+  Indignation + Colere + Degout + Sentiment_dinjustice + Depit + Anxiete + 
+  Angoisse + Inquietude + Deception + Regret
+'
+
+
+
+# Estimer le modèle ESEM
+esem_fit <- sem(esem_syntax,
+                data = df1[,c(3:18)],
+                rotation = "geomin",
+                #rotation.args = list(target = target_matrix),
+                information = "observed",
+                estimator = "MLR")
+
+# Voir les résultats
+summary(esem_fit, fit.measures = TRUE, standardized = TRUE, cut=0.29)
+```
+
+```{r}
+
+# Extract standardized solution
+std_sol <- standardizedSolution(esem_fit)
+
+# Keep only factor loading rows (op == "=~" means factor -> item)
+loadings_raw <- std_sol[std_sol$op == "=~", ]
+
+# Reshape to matrix: rows = items, columns = factors
+loadings_df <- reshape(
+  loadings_raw[, c("lhs", "rhs", "est.std")],
+  idvar   = "rhs",   # items
+  timevar = "lhs",   # factors
+  direction = "wide"
+)
+
+rownames(loadings_df) <- loadings_df$rhs
+loadings_df$rhs <- NULL
+colnames(loadings_df) <- gsub("est.std.", "", colnames(loadings_df))
+
+# Check
+print(round(loadings_df, 3))
+```
+
+```{r}
+# Items data
+items_df <- df1[, c(3:18)]
+
+# Assign each item to dominant factor
+dominant_factor <- apply(loadings_df, 1, which.max)
+
+# Weighted score function (identical to before)
+weighted_dim_score <- function(items_df, loadings_df, factor_idx) {
+  emotions_in_dim <- names(dominant_factor[dominant_factor == factor_idx])
+  weights         <- loadings_df[emotions_in_dim, factor_idx]
+  item_matrix     <- as.matrix(items_df[, emotions_in_dim])
+  scores          <- (item_matrix %*% weights) / sum(weights)
+  return(as.vector(scores))
+}
+
+# Compute scores
+df1$score_F1 <- weighted_dim_score(items_df, loadings_df, 1)
+df1$score_F2 <- weighted_dim_score(items_df, loadings_df, 2)
+df1$score_F3 <- weighted_dim_score(items_df, loadings_df, 3)
+df1$score_F4 <- weighted_dim_score(items_df, loadings_df, 4)
+```
+
+```{r}
+# Check which emotions load on which factor
+tapply(rownames(loadings_df), dominant_factor, c)
+
+# Then rename accordingly
+df1 <- df1 %>%
+  rename(
+    score3_positif     = score_F1,
+    score3_indignation = score_F2,
+    score3_anxiete     = score_F3,
+    score3_deception   = score_F4
+  )
+```
+
+```{r}
+#Renommage
+colnames(df1)[3:18] <- c(
+  "Bonheur",
+  "Réjouissance",
+  "Plaisir",
+  "Gratitude",
+  "Enthousiasme",
+  "Tranquillité",
+  "Colère",
+  "Indignation",
+  "Dépit",
+  "Sentiment d'injustice",
+  "Dégoût",
+  "Angoisse",
+  "Anxiété",
+  "Inquiétude",
+  "Déception",
+  "Regret"
+)
+print(colnames(df1[,c(3:18)]))
+```
+
+### Vérification
+
+```{r}
+print(colnames(df1))
+```
+
+##  Taggage
+
+### Sans pondération score 1
+
+```{r}
+score_cols1 <- c("score1_positif", "score1_indignation", "score1_anxiete", "score1_deception")
+
+df1$tag1 <- ifelse(
+  apply(df1[, score_cols1], 1, max) < 0.01,
+  "neutre",
+  score_cols1[apply(df1[, score_cols1], 1, which.max)]
+)
+
+df1$tag1 <- dplyr::recode(df1$tag1,
+  score1_positif     = "positif",
+  score1_indignation = "indignation",
+  score1_anxiete     = "anxiete",
+  score1_deception   = "deception"
+)
+```
+
+### Pondération EFA score 2
+
+```{r}
+score_cols2 <- c("score2_positif", "score2_indignation", "score2_anxiete", "score2_deception")
+
+df1$tag2 <- ifelse(
+  apply(df1[, score_cols2], 1, max) < 0.01,
+  "neutre",
+  score_cols2[apply(df1[, score_cols2], 1, which.max)]
+)
+
+df1$tag2 <- dplyr::recode(df1$tag2,
+  score2_positif     = "positif",
+  score2_indignation = "indignation",
+  score2_anxiete     = "anxiete",
+  score2_deception   = "deception"
+)
+```
+
+### Pondération ESEM score 3
+
+```{r}
+score_cols3 <- c("score3_positif", "score3_indignation", "score3_anxiete", "score3_deception")
+
+df1$tag3 <- ifelse(
+  apply(df1[, score_cols3], 1, max) < 0.01,
+  "neutre",
+  score_cols3[apply(df1[, score_cols3], 1, which.max)]
+)
+
+df1$tag3 <- dplyr::recode(df1$tag3,
+  score3_positif     = "positif",
+  score3_indignation = "indignation",
+  score3_anxiete     = "anxiete",
+  score3_deception   = "deception"
+)
+```
+
+## Comparaison des tags
+
+```{r}
+df1 %>%
+  summarise(
+    `tag1 vs tag2` = sum(tag1 != tag2),
+    `tag1 vs tag3` = sum(tag1 != tag3),
+    `tag2 vs tag3` = sum(tag2 != tag3)
+  ) %>%
+  pivot_longer(everything(),
+               names_to  = "Comparison",
+               values_to = "N different") %>%
+  mutate(`% different` = round(`N different` / nrow(df1) * 100, 1))
+```
+
+```{r}
+# Differences for each tag value
+bind_rows(
+  # tag1 vs tag2
+  df1 %>%
+    filter(tag1 != tag2) %>%
+    count(tag1, tag2) %>%
+    mutate(comparison = "tag1 vs tag2"),
+  
+  # tag1 vs tag3
+  df1 %>%
+    filter(tag1 != tag3) %>%
+    count(tag1, tag3) %>%
+    rename(tag2 = tag3) %>%
+    mutate(comparison = "tag1 vs tag3"),
+  
+  # tag2 vs tag3
+  df1 %>%
+    filter(tag2 != tag3) %>%
+    count(tag2, tag3) %>%
+    mutate(comparison = "tag2 vs tag3")
+) %>%
+  arrange(comparison, desc(n))
+
+```
+
+```{r}
+table(no_ponde = df1$tag1, EFA = df1$tag2)
+table(no_ponde = df1$tag1, ESEM = df1$tag3)
+table(EFA = df1$tag2, ESEM = df1$tag3)
+```
+
+```{r}
+
+# Convert tables to dataframes
+t1 <- as.data.frame.matrix(table(no_ponde = df1$tag1, EFA   = df1$tag2))
+t2 <- as.data.frame.matrix(table(no_ponde = df1$tag1, ESEM  = df1$tag3))
+t3 <- as.data.frame.matrix(table(EFA      = df1$tag2, ESEM  = df1$tag3))
+
+# Create workbook with one sheet per table
+wb <- createWorkbook()
+
+addWorksheet(wb, "no_ponde vs EFA")
+writeData(wb, "no_ponde vs EFA",  t1, rowNames = TRUE)
+
+addWorksheet(wb, "no_ponde vs ESEM")
+writeData(wb, "no_ponde vs ESEM", t2, rowNames = TRUE)
+
+addWorksheet(wb, "EFA vs ESEM")
+writeData(wb, "EFA vs ESEM",      t3, rowNames = TRUE)
+
+saveWorkbook(wb, "tag_comparisons.xlsx", overwrite = TRUE)
+```
+
+```{r}
+# Run your query and save as object
+discordant_profiles <- df1 %>%
+  filter(tag1 != tag3) %>%
+  group_by(tag1, tag3) %>%
+  summarise(
+    n                = n(),
+    mean_positif     = round(mean(score3_positif,     na.rm = TRUE), 4),
+    mean_indignation = round(mean(score3_indignation, na.rm = TRUE), 4),
+    mean_anxiete     = round(mean(score3_anxiete,     na.rm = TRUE), 4),
+    mean_deception   = round(mean(score3_deception,   na.rm = TRUE), 4),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(n))
+
+# Load existing workbook and add new sheet
+wb <- loadWorkbook("tag_comparisons.xlsx")
+
+addWorksheet(wb, "discordant profiles 1_3")
+writeData(wb, "discordant profiles 1_3", discordant_profiles)
+
+saveWorkbook(wb, "tag_comparisons.xlsx", overwrite = TRUE)
+```
+
+```{r}
+# Run your query and save as object
+discordant_profiles <- df1 %>%
+  filter(tag1 != tag2) %>%
+  group_by(tag1, tag2) %>%
+  summarise(
+    n                = n(),
+    mean_positif     = round(mean(score2_positif,     na.rm = TRUE), 4),
+    mean_indignation = round(mean(score2_indignation, na.rm = TRUE), 4),
+    mean_anxiete     = round(mean(score2_anxiete,     na.rm = TRUE), 4),
+    mean_deception   = round(mean(score2_deception,   na.rm = TRUE), 4),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(n))
+
+# Load existing workbook and add new sheet
+wb <- loadWorkbook("tag_comparisons.xlsx")
+
+addWorksheet(wb, "discordant profiles 1_2")
+writeData(wb, "discordant profiles 1_2", discordant_profiles)
+
+saveWorkbook(wb, "tag_comparisons.xlsx", overwrite = TRUE)
+
+
+```
