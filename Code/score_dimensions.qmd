@@ -255,7 +255,7 @@ print(colnames(df1[,c(3:18)]))
 print(colnames(df1))
 ```
 
-##  Taggage
+## Taggage
 
 ### Sans pondération score 1
 
