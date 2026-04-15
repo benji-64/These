@@ -9,8 +9,11 @@ from matplotlib.lines import Line2D
 
 
 #%%
+os.chdir("/Users/blevy/Documents/Dauphine/Ecrits/Thèse")
 
 df = pd.read_excel("Code/emotionsfinal.xlsx", engine='openpyxl')
+
+# df = pd.read_excel(os.path.join(os.path.dirname(__file__), "Code/emotionsfinal.xlsx"), engine='openpyxl')
 
 #%%
 df['F1'] = df[['Bonheur', 'Réjouissance', 'Plaisir', 'Gratitude', 'Enthousiasme', 'Tranquillité']].mean(axis=1)
@@ -20,7 +23,7 @@ df['F4'] = df[['Déception', 'Regret']].mean(axis=1)
 
 df = df.drop_duplicates()
 
-#%% # --- Configuration ---
+
 factors = {
     "F1": "F1",
     "F2": "F2",
@@ -80,3 +83,21 @@ fig.suptitle("Distribution of dimensional scores",
 plt.tight_layout()
 plt.savefig("distribution_scores_factoriels.png", dpi=300, bbox_inches="tight")
 plt.show()
+
+#%% Atelier prep
+
+dfF1 = df.nlargest(1000, 'F1')
+dfF2 = df.nlargest(1000, 'F2')
+dfF3 = df.nlargest(1000, 'F3')
+dfF4 = df.nlargest(1000, 'F4')
+
+front_cols = ['ID expérience', 'F1', 'F2', 'F3', 'F4']
+cols = front_cols + [c for c in df.columns if c not in front_cols]
+
+dfF1 = dfF1[cols]
+dfF2 = dfF2[cols]
+dfF3 = dfF3[cols]
+dfF4 = dfF4[cols]
+
+#%%
+dfF4[['Description', 'ID expérience']].to_csv('dfF4_subset.csv', index=False)
