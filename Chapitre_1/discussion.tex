@@ -1,0 +1,255 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[subpreambles=true]{standalone}
+
+%-
+% LANGUE & TYPO
+%-
+%\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{microtype}
+
+
+\setlength{\parindent}{20pt}
+\setlength{\parskip}{0.8em}
+
+% Couleurs (si besoin)
+\usepackage{xcolor}
+
+%-
+% POLICES
+%-
+%\setmainfont{Times New Roman}
+%\setmathfont{STIX Two Math}
+
+% Désactive toutes les small caps (évite les warnings TU/.../sc)
+%\makeatletter
+%\DeclareRobustCommand{\textsc}[1]{#1}
+%\renewcommand{\scshape}{\upshape}
+%\makeatother
+
+\usepackage{siunitx}
+
+%-
+% MISE EN PAGE
+%-
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\usepackage{setspace}
+\onehalfspacing % (si tu veux simple interligne : commente cette ligne)
+
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{ragged2e}
+\justifying
+\usepackage{indentfirst}
+\usepackage{rotating}
+\usepackage{tablefootnote}
+\usepackage{booktabs, array, multirow, tablefootnote}
+\usepackage{caption}
+\captionsetup{
+  labelfont={bf},      
+  textfont={normal},
+  format=hang,
+  margin=12pt
+}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{placeins}
+\usepackage{tikz}
+\usepackage{tikz-3dplot}
+\usetikzlibrary{positioning, arrows.meta, shapes,
+shapes.geometric, calc, positioning, fit, backgrounds, shadows, arrows.meta, positioning, bending}
+\usepackage{pdflscape}
+
+
+
+\usepackage{xurl}
+\usepackage{epigraph}
+\usepackage{enumitem}
+\usepackage{comment}
+\usepackage{mwe} % à retirer si inutile
+
+% Maximum fraction of page occupied by floats
+\renewcommand{\topfraction}{0.9}      % default: 0.7
+\renewcommand{\bottomfraction}{0.9}   % default: 0.3
+\renewcommand{\textfraction}{0.1}     % default: 0.2
+\renewcommand{\floatpagefraction}{0.8} % default: 0.5
+
+% Max number of floats at top/bottom of page
+\setcounter{topnumber}{4}      % default: 2
+\setcounter{bottomnumber}{4}   % default: 1
+\setcounter{totalnumber}{6}    % default: 3
+
+
+%\usepackage{showframe}
+
+%-
+% GRAPHISMES & LIENS
+%-
+\usepackage{graphicx}
+
+%-
+% BIBLIO
+%-
+\usepackage[
+  backend=biber,
+  style=apa
+]{biblatex}
+\addbibresource{../../ref.bib}
+
+% Mise en forme biblio
+\renewcommand*{\bibfont}{\normalsize}
+\setlength\bibhang{1cm}
+\setlength\bibitemsep{6pt}
+\defbibheading{bibliography}{\raggedright \textbf{Références} \vspace{12pt}}
+
+% Neutralise l'usage potentiel des small caps par biblatex (selon styles)
+\AtBeginDocument{%
+  \providecommand*{\mkbibnamefamily}[1]{#1}%
+  \renewcommand*{\mkbibnamefamily}[1]{#1}% noms d'auteurs sans \textsc
+}
+
+%-
+% DATE
+%-
+%\usepackage[french]{datetime2}
+
+%-
+% HYPERREF EN DERNIER
+%-
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+    colorlinks  = true,
+    linkcolor   = black,
+    citecolor   = black,
+    urlcolor    = blue     % only URLs in blue
+}
+
+%-
+% PIEDS DE PAGE
+%-
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Veuves/orphelines
+\clubpenalty=100000
+\widowpenalty=100000
+\displaywidowpenalty=100000
+\brokenpenalty=100000
+% Suppress low-badness underfull warnings globally
+\hbadness=10000   % in preamble, ignores badness below 10000
+\vbadness=10000   % same for vertical
+\raggedbottom
+
+\title{Construction of a model to measure emotions in French public sector complaints}
+
+%\author{Benjamin Levy \thanks{Corresponding author: email@university.edu}\\}
+
+\date{March 2026}
+
+\begin{document}
+
+\FloatBarrier
+\section*{Discussion}
+
+\subsection*{The four different response profiles }
+
+The results of the factorial analyses show four distinct emotional dimensions representative of four different response profiles. Although, F2 to F4, which represent negatively valenced emotions, are strongly correlated, their distinctiveness in the subsequent regression and the differences in each dimension average score support the need to go beyond a valence only approach as suggested by \textcite{bell22}. \par 
+
+This model postulates four overall types of response in outspoken users of public service: Satisfaction, revulsion, confusion and disillusion. Even though there are overlaps, each profile is a reaction to a seemingly specific perception of the situation. F1 represents the positive emotions expressed by satisfied users. The low proportion of positive experiences and their twice shorter average length explain why all positive emotions are represented in the same dimension. A more granular representation may be possible by focusing specifically on the positive experiences.
+
+F2, F3 and F4 represent unsatisfied users yet unsatisfied in distinct ways. F2 is comprised of emotions resembling what \textcite{haidt02} calls “other-condemning emotions", a family of moral emotions in which Haidt includes anger, disgust and contempt. To define moral emotions Haidt refers to \textcite[978]{gewirth84}'s definition stipulating that what makes an issue moral is that it “must bear on the interest or welfare either of society as a whole or at least of persons other than the judge or agent". Amongst the moral emotions, Haidt distinguishes four families of emotions, the first of which is the family of “other-condemning emotions". This family is defined by the “negative feelings about the actions or character of others". The “elicitors" for this family depends on the specific emotion. They include goal blockage, frustration and injustice for anger \parencite{hall1898}; a literally or metaphorically indigestible issue \parencite{lazarus91b} or social transgressions such as hypocrisy and betrayal \parencites{haidt97, miller97} for disgust. The antecedents with a significant effect on the score of F2 (injustice, absurdity, interaction with the agent and externalising blame) echo the elicitors of Haidt's other-condemning emotions. This suggests that users whose response profile fits F2, are morally revulsed at a perceived injustice or social transgression. \par 
+
+
+The emotions categorizing F3 are anguish, anxiety and worry, they appear to be elicited by feeling unable (feeling powerless, lacking information, assessing the procedure as complex and so on). This is coherent with the work of Lazarus and colleagues \parencite{coyne80, lazarus66, lazarus81, lazarus74, lazarus82, lazarus84a, lazarus84b} on anxiety, portraying this emotion as the result of finding oneself unable to cope, exceeding one's resources \parencite{zohar10} in other words: individuals whose response profile fits F3 feel confused and overwhelmed by the prospect of administrative procedures. This also explains why experiences concerning an ongoing interaction with the administration see an increase of the F3 score of 10\%. The prospect of the difficulty ahead is more daunting when it is ahead. 
+
+
+
+Whereas F2 and F3 are reactions to the specific administrative procedure, F4 distinguishes itself by representing a revision in prior beliefs. F4 is composed of disappointment and regret, two emotions that share a common appraisal pattern : outcomes coming short of expectations and a counter-factual comparison with a supposed better alternative. Disappointment occurs when someone else is held responsible for the shortcomings while regret occurs when holding oneself responsible, for instance by regretting insisting instead of giving up or believing the administration would come through in the first place \parencite{vandijk2000}. In general, individuals engaging in often lengthy and complex administrative procedures can be assumed to have some prior expectations that these procedures will lead to a decent outcome. These expectations are beliefs that the administration with which they interact will yield meaningful results. Given the common appraisal pattern between disappointment and regret, the two emotions defining F4, these previously held beliefs were either stronger among these individuals or refuted more severely than other respondents scoring lower on that dimension. \par 
+
+Furthermore, F4 is composed of retrospective emotions, meaning emotions that compare past expectations with present outcomes unlike F2 and F3. F2 focuses on the current perceived injustice and considers potential paths of recourse. F3 respondents worry about the next steps. Yet, backward orientation is a characteristic of revising prior beliefs, \textcite{james11, grimme17} showed that citizens update their beliefs dynamically after receiving new information on administration performances. This dynamic belief update is what characterises F4 respondents : a deep reassessment of their perception of the administration and their relation with it. They are undergoing a disillusion. The distinctiveness of this profile is further supported empirically by its unique antecedent pattern in the regression analysis: unlike F2 and F3, disillusion is specifically predicted by prior expectations and online contact, suggesting a profile structured around the violation of pre-existing beliefs about administrative modernity rather than reactions to a specific procedural failure.
+
+
+\subsection*{Answering recommendations for the administration}
+
+The literature on organizational responses to citizen or customer feedback is uneven in its coverage. Most of it focuses on service failure and recovery, examining how organizations can restore satisfaction after a negative encounter \parencite{tax98,bell87}. In this context, dissatisfied individuals tend to expect compensation for the injustice they have experienced \parencite{thomassen17}, and the organizational responses that have received the most attention, explanations, apologies, reperformance, and monetary compensation, are designed to address precisely this type of grievance \parencite{folger98,shaw03,caillier23}. Testimonies shared in JDMA, however, differ from private-sector complaints in two important respects. First, for ethical reasons, the public sector cannot resort to monetary compensation or equivalent redress \parencite{thomassen17}. Second, not every comment in JDMA, not even every negative one, is the result of a service failure: some lament the absence of a specific service, others report not being eligible for one or not understanding why, and some are not complaints at all but inquiries. In all cases, because comments are anonymous, the written response is the only available strategy. A well-designed response strategy is always important; it is all the more so when it is the only recourse available and when what is at stake is the relation between an administration and its citizens.
+
+The four emotional profiles identified in this study shed light on the diversity of
+situations to which such a response strategy must be adapted:
+
+\begin{itemize}[nosep]
+  \item the satisfied,
+  \item the morally revulsed,
+  \item the confused,
+  \item and the disillusioned.
+\end{itemize}
+
+Of these four, only the morally revulsed align with the profile assumed by the
+service recovery literature: a citizen who has experienced a clear injustice, seeks
+to assign responsibility, and expects an adequate organisational response
+\parencite{davidow03, doring22}. For this group, the established literature on
+explanations is most directly applicable. \textcite{folger98} identifies four types
+of explanations an agent can offer:
+
+\begin{itemize}[nosep]
+  \item excuses: denying responsibility by shifting the blame to external
+        circumstances or other entities,
+  \item justifications: accepting responsibility while invoking higher-priority goals,
+  \item referential accounts: easing dissatisfaction by comparing it to others'
+        worse situations,
+  \item apologies: taking responsibility and expressing sympathy or remorse.
+\end{itemize}
+
+A meta-analysis by \textcite{shaw03} found that explanations, either excuses or justifications, significantly reduce perceived injustice. The adequacy of the explanation, however, matters even more than its type, suggesting that an inadequate explanation may be worse than none at all. What determines adequacy, though, the authors did not investigate. The relative effectiveness of explanation types remains debated. \textcite{doring22} finds that justifications significantly reduce anger among vindictive complainers, those seeking to assign blame, while excuses, if anything, increase it. \textcite{caillier23} further argues that an empathetic apology reduces perceptions of injustice, and that its empathetic and credible character accounts for the divergence with \textcite{doring22}. This aligns with \textcite{bradley12}, who found that while any explanation outperforms silence, the type of explanation only matters when it is credible, and in such cases, an apology has the greatest impact on satisfaction. Given that morally revulsed respondents in JDMA perceived an injustice and feel the need to blame some external entity, offering both a justification and empathy to acknowledge their anger would mitigate this profile’s emotions best.
+
+The three remaining profiles require responses that the service recovery literature, focused primarily on injustice and compensation, has not specifically theorised for these emotional configurations. Some relevant guidance can nonetheless be drawn from adjacent literatures. Regarding satisfied citizens, the literature does not address how organisations should respond to positive feedback, perhaps because the risk of eroding engagement or trust is perceived as negligible and the common intuition is that there is no benefit.
+
+
+The confused are unlikely to be reacting to a service failure in the classic sense. Their comments suggest they are seeking information about how to access a service or understand an administrative procedure, they face an obstacle, not an injustice.cTheir motivation is therefore informational rather than compensatory, and the most appropriate organisational response is information provision, rather than an apology or justification. They need a solution rather than psychological compensation \parencite{gelbrich11}.
+
+The disillusioned, finally, present perhaps the most theoretically distinct profile. Unlike the morally revulsed, whose indignation is directed at a specific agent or decision, the disillusioned appear to have lost confidence in the administration more broadly. Their emotional state implies a prior positive expectation that has been repeatedly or structurally violated. Standard recovery strategies centred on a single encounter are unlikely to be sufficient for this group. Restoring their trust may require responses that go beyond the individual interaction, acknowledging systemic shortcomings and
+demonstrating a credible commitment to improvement.
+
+\subsection*{Limitations and future research}
+
+Several limitations of this study should be acknowledged. The principal limitation concerns the manual annotation of antecedents. The 399 verbatim comments were coded by a single researcher, which ensures internal consistency but precludes the assessment of inter-rater reliability. This only affects the regression analysis of antecedents and not the psychometric measurement model. The annotation sample, though drawn to ensure representation across emotional dimensions, remains small relative to the corpus, and the findings on antecedents should be treated as exploratory rather than confirmatory. %Replication with multi-rater coding and a larger annotated sample is a clear priority for future research. \par
+
+Second, the misspecification of the F1 regression model means that the antecedents of positive emotional responses remain uncharacterised. The predictor set was constructed around negative administrative experiences, and a dedicated study of the antecedents of satisfaction would complement the findings reported here. \par
+
+Third, the corpus is restricted to a single French platform targeting a specific institutional context. While the psychometric model may generalise to other administrative feedback contexts, this cannot be assumed without replication on corpora from other countries, languages, or feedback channels. The valence imbalance inherent to unsolicited complaint data also limits the granularity of the positive emotion dimension, as discussed in the Data section. \par
+
+Finally, the zero-shot classification approach represents a double-edged sword, while enabling large-scale analysis without annotated training data, this large scale introduces measurement uncertainty because it is too large to be verified; the NLP model may misclassify emotionally ambiguous. Although, examples of comments using irony that was properly detected assuage this fear. Not using annotated training data means that this approach is easier to implement but probably less accurate than a specifically trained NLP model on this context.
+
+
+\section*{Conclusion}
+
+This article set out to address two related gaps in the public administration literature: the absence of a validated instrument for measuring discrete citizen emotions at scale, and the limited understanding of the cognitive antecedents that distinguish different emotional responses to administrative experiences. \par
+
+To address the first gap, we developed and validated a psychometric measurement model of citizen emotions derived from NLP outputs, applied to a large corpus of verbatim comments from the French public feedback platform \textit{Je Donne Mon Avis} ($N = 127{,}095$ at time of data collection). The two-stage EFA and ESEM strategy yields a stable four-factor structure: satisfaction, moral revulsion, confusion, and disillusion. These four factors show strong reliability coefficients and acceptable model fit across independent subsamples. This structure is theoretically coherent with appraisal theory and empirically robust, providing a validated instrument that future research can apply to other administrative feedback corpora. \par
+
+To address the second gap, a preliminary regression analysis on a purposive annotation sample ($N = 399$) identifies distinct antecedent patterns for each emotional dimension. Moral revulsion is driven by perceived injustice and absurdity; confusion by powerlessness, missing information, and procedural complexity; and disillusion by the violation of prior expectations, particularly in online administrative contexts. Both agent quality and external attribution of blame are significant across all dimensions, underscoring the disproportionate influence of frontline public employees on citizen affect regardless of procedural design. These findings should be treated as exploratory given the constraints of the annotation sample, but they demonstrate the diagnostic potential of the 
+proposed scale and provide a foundation for future confirmatory work. \par
+
+Together, these contributions support the case for moving beyond valence-only approaches to citizen affect in public administration research. Discrete emotions are not merely gradations of satisfaction or dissatisfaction; they reflect qualitatively different appraisals of the citizen-state encounter, carry different behavioural implications, and call for different organisational responses. By providing a validated and scalable measurement instrument grounded in both psychometric rigour and appraisal theory, this article offers researchers and practitioners a tool for diagnosing the emotional texture of citizen feedback and for designing responses that are better calibrated to the specific needs of each profile.
+
+
+
+
+
+
+\FloatBarrier
+
+\break 
+\printbibliography
+
+
+\end{document}

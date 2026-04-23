@@ -31,6 +31,8 @@
 %\renewcommand{\scshape}{\upshape}
 %\makeatother
 
+\usepackage{siunitx}
+
 %----------------------------------------
 % MISE EN PAGE
 %----------------------------------------
@@ -124,6 +126,10 @@ shapes.geometric, calc}
 \widowpenalty=100000
 \displaywidowpenalty=100000
 \brokenpenalty=100000
+% Suppress low-badness underfull warnings globally
+\hbadness=10000   % in preamble, ignores badness below 10000
+\vbadness=10000   % same for vertical
+\raggedbottom
 
 \begin{document}
 
@@ -219,7 +225,12 @@ shapes.geometric, calc}
 %
 %
 %
-\import{Methodologie/}{methodologie2.tex}
+%\import{Thèse/}{JPART.tex}
+\import{Methodologie/}{donnees.tex}
+
+\import{Chapitre_1/}{echelle_emotions.tex}
+
+\import{Chapitre_1/}{discussion.tex}
 
 %
 %\chapter{Comment les services publics génèrent des émotions chez les usagers}

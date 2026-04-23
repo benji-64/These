@@ -4,6 +4,7 @@ import pandas as pd
 import scipy as sp
 import seaborn as sns
 import matplotlib.pyplot as plt
+from networkx.algorithms.tournament import score_sequence
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report
@@ -398,3 +399,56 @@ y = df1['tag']
 
 model = sm.MNLogit(y, X).fit_regularized(alpha=0.01, L1_wt=0)
 print(model.summary())
+
+#%% sample verification
+
+#renaming score
+df = df.rename(columns={
+    'score_positif': 'score_sat',
+    'score_indignation': 'score_revuls',
+    'score_anxiete': 'score_conf',
+    'score_deception': 'score_disill'
+})
+
+
+# Distribution of dimensional scores in the annotation sample
+print("=== Annotation sample (N=399) ===")
+print(df[['score_sat', 'score_revuls', 'score_conf', 'score_disill']].describe())
+
+# Load the full corpus scores
+df_full = pd.read_excel("emotionsfinal.xlsx", engine='openpyxl')
+print("\n=== Full corpus (N=127,095) ===")
+
+# Define dimensions based on your ESEM factor structure
+# Note: Dissatisfaction excluded as per ESEM results
+satisfaction_labels = ['Bonheur', 'Réjouissance', 'Plaisir', 'Gratitude', 'Enthousiasme', 'Tranquillité']
+revulsion_labels = ['Colère', 'Indignation', 'Dépit', "Sentiment d'injustice", 'Dégoût']
+confusion_labels = ['Angoisse', 'Anxiété', 'Inquiétude']
+disillusion_labels = ['Déception', 'Regret']
+
+# Calculate unweighted dimensional scores
+df_full['score_sat'] = df_full[satisfaction_labels].mean(axis=1)
+df_full['score_revuls'] = df_full[revulsion_labels].mean(axis=1)
+df_full['score_conf'] = df_full[confusion_labels].mean(axis=1)
+df_full['score_disill'] = df_full[disillusion_labels].mean(axis=1)
+
+# Verify
+print(df_full[['score_sat', 'score_revuls', 'score_conf', 'score_disill']].describe())
+
+print(df_full[['score_sat', 'score_revuls', 'score_conf', 'score_disill']].describe())
+
+# Compare means and standard deviations
+scores = ['score_sat', 'score_revuls', 'score_conf', 'score_disill']
+comparison = pd.DataFrame({
+    'Sample mean': df[scores].mean(),
+    'Full mean': df_full[scores].mean(),
+    'Sample SD': df[scores].std(),
+    'Full SD': df_full[scores].std(),
+    'Mean difference': df[scores].mean() - df_full[scores].mean()
+})
+print("\n=== Comparison ===")
+print(comparison)
+
+# Also check the tag distribution if it corresponds to declared sentiment
+print("\n=== Tag distribution in sample ===")
+print(df['tag'].value_counts(normalize=True))
