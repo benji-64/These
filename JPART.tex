@@ -150,9 +150,11 @@ shapes.geometric, calc, positioning, fit, backgrounds, shadows, arrows.meta, pos
 \vbadness=10000   % same for vertical
 \raggedbottom
 
-\title{Construction of a model to measure emotions in French public sector complaints}
+\title{Construction of a model to measure emotions in public sector complaints}
 
-%\author{Benjamin Levy \thanks{Corresponding author: email@university.edu}\\}
+\author{Benjamin Levy
+Marcel Guenoun
+Christophe Benavent} %\thanks{Corresponding author: email@university.edu}\\}
 
 \date{March 2026}
 
@@ -170,20 +172,45 @@ To be written
 %]
 
 
-\section*{Introduction}
+\section{Introduction}
+
+When citizens interact with public administrations, they do not only evaluate a service; they also evaluate the state. These evaluations have emotional consequences that are neither uniform nor reducible to a single dimension of satisfaction or dissatisfaction. A citizen waiting months after being told the procedure should take a week does not feel the same as one who cannot find the information on the amount of their retirement pension and cannot plan accordingly. Yet most public administration research treats these distinct experiences solely through the prism of satisfaction. This article argues that this aggregation obscures theoretically and practically significant variation that could be key to better policy making, and proposes a validated instrument to measure discrete emotional dimensions in citizen feedback at scale.
 
 
-\subsection*{The importance of public \\ service satisfaction}
+The emotional nuances of citizen-state encounters has received growing scholarly attention since the “affective turn” in public administration \parencite{maor23}.
+Research consistently shows that affective responses to public service encounters influence satisfaction judgements more strongly than purely cognitive evaluations \parencite{martin08},
+and that emotions shape subsequent responses, including compliance, voice, and withdrawal, in ways that satisfaction scores alone cannot predict \parencite{bell22, lerner2000}.
+From an appraisal theory perspective, emotions arise not from objective events but from citizens' evaluations of those events relative to their goals, resources, and expectations \parencite{lazarus91b, moors13}.
+Different appraisal configurations produce  different emotional states \parencite{haidt02, roseman96, folkman85, lazarus91b, ortony88, vandijk02}.
+
+The administrative burden literature offers a theoretically productive framework for understanding why emotional responses to public services should be expected to differ. 
+\textcite{moynihan15} distinguish three types of costs imposed on citizens in their interactions with the state: learning costs, arising from the effort required to find and understand relevant information; compliance costs, arising from the demands of meeting procedural requirements; and psychological costs, arising from the stigma, powerlessness, and perceived futility associated with certain procedures. If administrative burdens generate distinct types of costs, appraisal theory predicts that they should also generate distinct emotional responses. Yet, the mechanisms linking specific burden types or characteristic to specific emotional outcomes remain empirically underspecified. A validated instrument for measuring discrete citizen emotions at scale is a prerequisite for testing these mechanisms systematically.
+
+Finally, the emergence of large-scale citizen feedback, through complaint platforms, administrative review sites, and digital feedback channels, creates both an opportunity and a methodological challenge. These corpora are ecologically valid: citizens describe their experiences in their own words, at the moment of expression, without the retrospective distortion that affects survey-based self-report (Kjell et al., 2019). But they are too large for manual analysis and too complex for simple sentiment classification. Advances in natural language processing make it possible to extract fine-grained emotional signals from these texts at scale.
+
+This article addresses these gaps through two contributions. First, we develop and validate a psychometric measurement model of citizen emotions derived from NLP outputs, applied to a large corpus of verbatim comments from the French public feedback platform I Give My Feedback\footnote{Je Donne Mon Avis or JDMA from here on} (N > 125,000). We identify a stable four-factor structure comprising satisfaction, moral revulsion, confusion, and disillusion. Second, we provide a preliminary empirical exploration of the cognitive antecedents distinguishing these four emotional profiles, using a hand-coded annotation sample (N = 399) and fractional logit regression. The results reveal that the three negative emotional dimensions map onto distinct configurations of administrative burden costs — moral revulsion onto psychological costs (injustice, absurdity), confusion onto learning costs (missing information, powerlessness, procedural complexity), and disillusion onto a pattern consistent with expectancy disconfirmation which offers initial empirical support for the theorized link between burden type and emotional response.
+
+The data analysed in this article derive from the application of natural language processing to user comments collected by \textit{Je Donne Mon Avis}\footnote{\href{https://www.plus.transformation.gouv.fr}{https://www.plus.transformation.gouv.fr}}(JDMA), a French public initiative for gathering citizen feedback on administrative services. The platform is managed by the Interministerial Directorate for Public Transformation (DITP) and was established with the goal of continuous improvement of public action. JDMA enables citizens to evaluate their administrative procedures, describe their experiences following an interaction with a public administration and report the sentiment they felt because of this experience (positive, neutral or negative). All submissions are made under conditions of full anonymity and are publicly visible once published. \par 
+
+
+
+Publication is subject to a moderation phase in which external human moderators verify that submissions comply with platform rules: comments must describe a genuine experience with the administration, must be free of insults and personal data, and must be written in French. Submissions may be published as submitted, published following an editorial suggestion accepted by the author, or rejected. A small proportion of sensitive cases are forwarded to the DITP for review. Following publication, the targeted administration may respond to the user, who can then rate the response as helpful or otherwise. Visitors to the site can independently indicate whether they have had a similar experience and rate the administration's response. \par 
+
+
+\section{The importance of public service satisfaction}
 
 Over the past century, the relationship between the French state and its citizens has undergone a fundamental transformation. Citizens have evolved from passive subjects of administrative authority to active beneficiaries of public services \parencite{bizeau97}, a shift that raises enduring questions about the role and legitimacy of the state. Because democratic governments depend on legitimacy to sustain their authority \parencite{weber78}, they must continuously demonstrate that their actions serve the public interest. \par 
 
 This imperative has driven successive reform waves aimed at improving service quality and access \parencite{strobel93}. \textcite{thyreau81} document early efforts to streamline procedures, reduce administrative burden, and adapt service delivery to citizen needs. With the diffusion of New Public Management in the late 1970s and 1980s, user satisfaction became an explicit performance criterion for public organisations \parencite{aberbach05}, transplanting private-sector logics into the public sphere \parencite{pollitt11}. Under this framework, satisfaction functions as a proxy for legitimacy: a satisfied citizen is, by extension, a citizen who consents to the state's authority \parencite{rouban91}. \par 
 
+
+Paragraphe de liaison : dans NPM besoin de radars et donc utilisation de satisfaction
+
 The service quality literature has developed two main paradigms for understanding satisfaction \parencite{carvalho12}. The expectation-disconfirmation paradigm \parencite{oliver80} defines satisfaction as the gap between prior expectations and perceived performance, whereas the performance paradigm focuses solely on objective service outcomes. In a recent systematic review, \textcite{kim24} confirm that the expectation-disconfirmation model remains dominant in public administration research, and identify broad consensus that satisfaction is an evaluative response to experience, in which emotions play a constitutive rather than a merely peripheral role. \par 
 
+Paragraphe d'introduction des émotions
 
-
-\subsection*{The Role of Emotions in Public Service Encounters}
+\section{The Role of Emotions in Public Service Encounters}
 
 The emotional dimension of citizen-state interactions has received growing scholarly attention. Research consistently shows that affective responses to public service encounters influence satisfaction judgements more strongly than purely cognitive evaluations \parencite{martin08}. This recognition is part of a broader ``affective turn'' in public administration \parencite{maor23}, which has challenged the long-standing assumption that citizen behaviour is primarily rational and deliberative \parencites{carvalho12, vigoda2000}. \par 
 
@@ -204,7 +231,7 @@ Using emotions as a diagnostic tool requires understanding what situations may l
 
 
 
-\subsection*{Measuring Emotions at Scale: The NLP Opportunity}
+\subsection{Measuring Emotions at Scale: The NLP Opportunity}
 
 
 Despite the recognised importance of emotions, measuring them in public administration research remains methodologically challenging. Survey-based self-report measures are the dominant approach but are costly, require dedicated data collection efforts, and cannot be applied retrospectively to the large volumes of unsolicited citizen feedback now available through complaint platforms, social media, and administrative review sites. Furthermore, survey instruments capture emotions as respondents recall them, rather than as they are expressed in the moment, raising concerns about ecological validity. \par 
@@ -219,7 +246,7 @@ Emotion analysis extends this logic by identifying not merely the valence of exp
 Recent advances in transformer-based language models have substantially extended these possibilities. Multilingual architectures such as mDeBERTa \parencite{laurer22mdeberta} are now capable of performing zero-shot emotion classification across a wide range of languages --- including French --- without requiring labelled training data in the target domain. This removes a major obstacle to the application of NLP-based emotion measurement in non-English administrative contexts, and opens new possibilities for the systematic, large-scale analysis of citizen emotions from administrative feedback data. \par 
 
 
-\subsection*{Contribution and Structure}
+\subsection{Contribution and Structure}
 
 This article contributes to this emerging literature by developing and validating a psychometric measurement model of citizen emotions derived from NLP outputs. Using a large corpus of verbatim comments from the French public feedback platform \textit{Je Donne Mon Avis} ($N > 125{,}000$), we apply zero-shot classification via the multilingual mDeBERTa model \parencite{laurer22mdeberta} to generate continuous probability scores across a broad set of emotional labels. In order to reduce the long list of labels to an exploitable and relevant scale, these scores are then subjected to a rigorous two-stage psychometric validation strategy combining exploratory factor analysis (EFA) and exploratory structural equation modelling (ESEM), following the approach recommended by \textcite{guenoun16}. Given the novelty of such a large dataset, a psychometric approach was favoured to identify the relevant emotional dimensions from the data rather than from theory. The resulting factor structure is subsequently interpreted through existing appraisal theory as a form of construct validation. \par 
 
@@ -227,13 +254,12 @@ The analysis yields a four-factor structure comprising satisfaction, moral revul
 
 The article proceeds as follows. Section~Data describes the \textit{Je Donne Mon Avis} dataset and the NLP processing pipeline. Section~Methodology presents the factor analyses and the antecedent coding procedure. Section~Results reports the four-factor structure and the preliminary regression analysis of its cognitive antecedents. Section~Discussion discusses the theoretical implications of the four-factor structure, its practical applications for public administration, and the limitations of the current study.
 
-\section*{Data}
+\section{Data}
 
-\subsection*{The \textit{Je Donne Mon Avis} Platform}
+\subsection{The \textit{Je Donne Mon Avis} Platform}
 
-The data analysed in this article derive from the application of natural language processing to user comments collected by \textit{Je Donne Mon Avis}\footnote{\href{https://www.plus.transformation.gouv.fr}{https://www.plus.transformation.gouv.fr}}(JDMA), a French public initiative for gathering citizen feedback on administrative services. The platform is managed by the Interministerial Directorate for Public Transformation (DITP) and was established with the goal of continuous improvement of public action. JDMA enables citizens to evaluate their administrative procedures, describe their experiences following an interaction with a public administration and report the sentiment they felt because of this experience (positive, neutral or negative). All submissions are made under conditions of full anonymity and are publicly visible once published. \par 
 
-Publication is subject to a moderation phase in which external human moderators verify that submissions comply with platform rules: comments must describe a genuine experience with the administration, must be free of insults and personal data, and must be written in French. Submissions may be published as submitted, published following an editorial suggestion accepted by the author, or rejected. A small proportion of sensitive cases are forwarded to the DITP for review. Following publication, the targeted administration may respond to the user, who can then rate the response as helpful or otherwise. Visitors to the site can independently indicate whether they have had a similar experience and rate the administration's response. \par 
+
 
 At the time of data collection (frozen on 21\textsuperscript{st} October 2025), 127,095 experiences had been published since 22\textsuperscript{nd} March 2019, targeting 508 different agencies. Consistent with the literature on unsolicited feedback, the corpus, as reported by the users, is predominantly negative: 72\% of experiences express negative sentiment, 22\% positive, and 7\% neutral (Figure~\ref{fig:distrib_ressenti}). This valence imbalance limits the ability of the scale to properly distinguish between distinct positive emotional dimensions, this imbalance could explain why all positive emotions collapse onto the same dimension in the results. While the platform covers agencies including consulates and embassies --- meaning experiences may originate from anywhere in the world --- 89\% originate from France. The DITP attempts to provide a response to all users. \par 
 
@@ -249,12 +275,14 @@ At the time of data collection (frozen on 21\textsuperscript{st} October 2025), 
     \end{minipage}
 \end{figure}
 
-\subsection*{NLP-Based data transformation}
+\input{Code/table_ressenti_usager}
+
+\subsection{NLP-Based data transformation}
 
 Using NLP methods, for each experience and for each selected emotional label, the specific model used produced a probability score between 0 and 1 that the label corresponds to the text. \par 
 
 
-\subsubsection*{Choice of Method and Model}
+\subsubsection{Choice of Method and Model}
 
 NLP methods for emotion analysis fall broadly into two families: lexicon-based approaches and machine-learning-based approaches. Lexicon-based methods rely on a predefined vocabulary associating words with emotions; once constructed, the lexicon allows emotional content to be estimated by aggregating word-level scores across the text \parencite{hemmatian19}. Their performance depends heavily on how well the lexicon matches the analysis context, which limits transferability and makes domain adaptation costly \parencite{ligthart21}. They do not, however, require annotated training data. Machine-learning approaches --- and in particular deep learning methods based on neural networks --- have become dominant in recent years. They rely on training an algorithm on labelled data before applying it to new unlabelled data. Machine-learning approaches can be distinguished over their learning paradigm: supervised, unsupervised or hybrid  \parencite{ligthart21}. Supervised methods offer strong performance but require large volumes of annotated data and substantial computational resources \parencite{hemmatian19}. Unsupervised and zero-shot methods have advanced considerably with the development of natural language inference (NLI) techniques, which allow a model to estimate the semantic proximity between a text and a candidate label without having been trained on labelled examples of that label. \par 
 
@@ -310,12 +338,12 @@ Security & Relief & Sadness &\\
 
 
 
-\begin{figure*}[htbp]
-  \centering
-  \caption{Probability distributions by label}
-  \includegraphics[scale=0.67]{Code/images/distributions_deberta.png}
-  \label{fig:dis_labels}
-\end{figure*}
+%\begin{figure*}[htbp]
+%  \centering
+%  \caption{Probability distributions by label}
+%  \includegraphics[scale=0.67]{Code/images/distributions_deberta.png}
+%  \label{fig:dis_labels}
+%\end{figure*}
 
 \section*{Methodology}
 
