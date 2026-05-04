@@ -1,7 +1,10 @@
 \documentclass[a4paper,12pt, openany]{book}
 
-\usepackage[subpreambles=false]{standalone}
-\usepackage{import}
+% Subfiles : chaque fragment peut être compilé seul et hérite alors du préambule de ce maître.
+\usepackage{subfiles}
+% Les anciens imports/standalone sont remplacés par \subfile.
+% \usepackage[subpreambles=false]{standalone}
+% \usepackage{import}
 
 %----------------------------------------
 % LANGUE & TYPO
@@ -48,7 +51,7 @@
 \justifying
 \usepackage{indentfirst}
 
-\usepackage{booktabs, array, multirow, tablefootnote}
+\usepackage{booktabs, array, multirow}
 \usepackage{caption}
 \captionsetup{
   labelfont={bf},      % label en gras (pas de small caps)
@@ -63,13 +66,14 @@
 \usepackage{tikz}
 \usepackage{tikz-3dplot}
 \usetikzlibrary{positioning, arrows.meta, shapes,
-shapes.geometric, calc}
+shapes.geometric, calc, fit, backgrounds, shadows, bending}
 \usepackage{xurl}
 \usepackage{epigraph}
 \usepackage{enumitem}
 \usepackage{comment}
 \usepackage{mwe} % à retirer si inutile
 \raggedbottom
+\usepackage{rotating}
 \usepackage{tablefootnote}
 \usepackage{pdflscape}
 
@@ -77,6 +81,10 @@ shapes.geometric, calc}
 % GRAPHISMES & LIENS
 %----------------------------------------
 \usepackage{graphicx}
+\graphicspath{%
+  {./Images/}{./Code/outputs/figures/}%       % depuis le maître these.tex
+  {../../Images/}{../../Code/outputs/figures/}% depuis un fragment subfile à la profondeur 2
+}
 \usepackage{longtable}
 \usepackage{tabularx}
 \usepackage{threeparttablex} 
@@ -192,21 +200,21 @@ shapes.geometric, calc}
 
 %\section{La relation client : le cas général}
 
-\import{Relation_usager/}{relation_client.tex}
+\subfile{01_cadres_theoriques/ch1_relation_usager/01_relation_client.tex}
 
 
 %\section{La relation usager : un cas particulier}
 
-\import{Relation_usager/}{relation_usager.tex}
+\subfile{01_cadres_theoriques/ch1_relation_usager/02_relation_usager.tex}
 
 \chapter{Justice}
 
-%\import{Relation_usager/}{justice.tex}
+%\subfile{01_cadres_theoriques/ch1_relation_usager/04_justice.tex}
 
 %
 \chapter{Les émotions}
 
-\import{emotions/}{emotions.tex}
+\subfile{01_cadres_theoriques/ch2_emotions/01_emotions.tex}
 
 \break
 %
@@ -225,12 +233,14 @@ shapes.geometric, calc}
 %
 %
 %
-%\import{Thèse/}{JPART.tex}
-\import{Methodologie/}{donnees.tex}
+%\subfile{Thèse/JPART.tex}
+\subfile{02_analyses/ch3_echelle_emotions/01_donnees_jdma.tex}
 
-\import{Chapitre_1/}{echelle_emotions.tex}
+% TODO: à réintégrer en français — version anglaise sous _publications/JPART/sections/methodology_and_results.tex
+%\subfile{02_analyses/ch3_echelle_emotions/02_methodologie_efa_esem.tex}
 
-\import{Chapitre_1/}{discussion.tex}
+% TODO: à réintégrer en français — version anglaise sous _publications/JPART/sections/discussion.tex
+%\subfile{02_analyses/ch3_echelle_emotions/03_discussion.tex}
 
 %
 %\chapter{Comment les services publics génèrent des émotions chez les usagers}

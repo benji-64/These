@@ -152,30 +152,31 @@ shapes.geometric, calc, positioning, fit, backgrounds, shadows, arrows.meta, pos
 
 \title{Beyond Satisfaction: Discrete Emotions and Administrative Burden in Citizen Feedback}
 
-\author{Benjamin Levy
-Marcel Guenoun
+\author{Benjamin Levy,
+Marcel Guenoun,
 Christophe Benavent} %\thanks{Corresponding author: email@university.edu}\\}
 
-\date{April 2026}
+\date{May 2026}
 
 \begin{document}
 
 %\twocolumn[
 	\maketitle
 %	\begin{@twocolumnfalse}
-%    	\begin{abstract}
-%To be written
-%
-%		\end{abstract}
-%    	\vspace{1cm}
-%%  	\end{@twocolumnfalse}
-%]
+    	\begin{abstract}
+Citizen feedback is often analysed through satisfaction scores or broad sentiment measures, yet such measures obscure the different emotional meanings citizens attach to administrative encounters. This article argues that administrative burden is not only experienced as more or less costly, but as emotionally differentiated. Drawing on appraisal theory and administrative burden theory, we theorize that learning costs, psychological costs, compliance demands, and violated expectations should be associated with distinct emotional profiles in citizen feedback. Empirically, we analyse more than 125,000 comments submitted to Je Donne Mon Avis, a French public feedback platform. We use a multilingual zero-shot NLP model to generate emotion-label probabilities, then treat these outputs as observed indicators in a latent measurement framework. Exploratory factor analysis and exploratory structural equation modelling identify four emotional profiles: satisfaction, moral revulsion, confusion, and disillusion. An exploratory hand-coded antecedent analysis further suggests that these profiles are associated with different features of administrative encounters: perceived injustice and blame with moral revulsion, missing information and procedural complexity with confusion, and prior expectations and digital contact with disillusion. The article contributes to administrative burden research by showing that burdens are not only costly but emotionally structured. It also shows how unsolicited citizen feedback can be used for theory-driven emotion measurement when NLP outputs are validated rather than treated as direct measures of citizens’ internal states.
 
+		\end{abstract}
+    	\vspace{1cm}
+%  	\end{@twocolumnfalse}
+
+
+\tableofcontents
 
 \section{Introduction}
-When citizens interact with public administrations, they do not merely evaluate service quality; they interpret what the encounter reveals about the state. A delayed benefit decision, an incomprehensible online form, and a disrespectful exchange with an administrative agent may all produce dissatisfaction, but they do not produce the same emotional experience. One citizen may feel confused, another morally outraged, another disillusioned about the state’s competence or fairness. Treating these reactions as equivalent instances of dissatisfaction obscures theoretically important variation in how citizens experience administrative burden. 
+When citizens interact with public administrations, they do not merely evaluate service quality; they interpret what the encounter reveals about the state. A delayed benefit decision, an incomprehensible online form, and a disrespectful exchange with an administrative agent may all create dissatisfaction, but they do not produce the same emotional experience. One citizen may feel confused, another morally outraged, another disillusioned about the state’s competence or fairness. Treating these reactions as equivalent instances of dissatisfaction obscures theoretically important variation in how citizens experience administrative burdens. 
 
-This article argues that administrative burden is not only experienced as more or less costly, but also as emotionally differentiated. Citizens appraise burdens through distinct cognitive lenses: as confusion, injustice, disappointment, or reassurance. These appraisals carry different implications for public administration theory and practice.
+This article argues that administrative burdens are not only experienced as more or less costly, but also as emotionally differentiated. Citizens appraise burdens through distinct cognitive lenses: as confusion, injustice, disappointment, or reassurance. These appraisals carry different implications for public administration theory and practice.
 
 To develop this argument, we draw on appraisal theory, which explains emotions as responses to how individuals evaluate events in relation to their goals, expectations, resources, and perceived agency \parencite{lazarus91b, moors13}. From this perspective, emotions are not interchangeable expressions of positive or negative affect. They are structured responses to different interpretations of a situation.
 
@@ -187,7 +188,7 @@ Large-scale digital feedback platforms make it possible to study these emotional
 
 Empirically, we analyse comments submitted to Je Donne Mon Avis (JDMA), a French public feedback platform managed by the Interministerial Directorate for Public Transformation. JDMA allows citizens to describe administrative experiences in their own words and to report whether the experience was positive, neutral, or negative.
 
-This article makes three contributions. First, it theorizes administrative burden as emotionally differentiated by linking burden types to appraisal mechanisms. Second, it develops and validates a four-dimensional measurement model of citizen emotions in unsolicited public service feedback, using NLP-derived indicators from more than 125,000 comments submitted to the French platform Je Donne Mon Avis (JDMA). Third, it provides an empirical test of the proposed appraisal mechanisms using a hand-coded sample of comments. The results show that negative citizen feedback is not emotionally homogeneous: moral revulsion, confusion, and disillusion are associated with distinct situational antecedents.
+This article makes three contributions. First, it theorizes administrative burden as emotionally differentiated by linking burden types to appraisal mechanisms. Second, it develops and validates a four-dimensional measurement model of citizen emotions in unsolicited public service feedback, using NLP-derived indicators from more than 125,000 comments submitted to the French platform Je Donne Mon Avis (JDMA). Third, it provides an exploratory empirical assessment of the proposed appraisal mechanisms using a hand-coded sample of comments. The results show that negative citizen feedback is not emotionally homogeneous: moral revulsion, confusion, and disillusion are associated with distinct situational antecedents.
 
 The article proceeds as follows. The next section reviews the limits of satisfaction-based approaches to citizen experience. We then develop a theoretical account of discrete emotions as appraisals of administrative burden. The following section explains how NLP-derived emotion indicators can be used to measure emotional expression in citizen feedback. We then describe the JDMA corpus, the emotion-classification procedure, and the validation of the four-dimensional measurement model. Finally, we examine the antecedents associated with each emotional profile and discuss the implications for administrative burden theory and public service feedback systems.
 
@@ -530,9 +531,9 @@ The empirical strategy follows from this logic. We first apply a multilingual em
 %%%
 %%
 
-\section{Method \& data}
+\section{Data and methods}
 
-The data collection phase is achieved in three phases: the collection of raw open data, then the extraction of emotional scores through Natural Language Processing, before filtering the data. Figure~\ref{fig:pipeline} illustrates the process. 
+The empirical strategy proceeds in three stages. First, we collect open-access citizen feedback from the JDMA platform. Second, we use a multilingual zero-shot NLP model to assign emotion-label probabilities to each comment. Third, we filter candidate emotion labels and use the retained labels to estimate the latent emotional structure of citizen feedback. Figure~\ref{fig:pipeline} summarizes this data preparation and measurement pipeline.
 
 
 \begin{figure}[htbp] %pipeline
@@ -543,7 +544,7 @@ The data collection phase is achieved in three phases: the collection of raw ope
     mainbox/.style = {
         rectangle, rounded corners=5pt,
 		draw=black!50, line width=1.2pt,
-        fill=black!8,
+%        fill=black!8,
         text width=4.2cm,
         align=center,
         font=\small,
@@ -553,7 +554,7 @@ The data collection phase is achieved in three phases: the collection of raw ope
     hlbox/.style = {
         rectangle, rounded corners=5pt,    	
         draw=black!70, line width=1.8pt,
-    	fill=black!18,
+%    	fill=black!18,
         text width=4.2cm,
         align=center,
         font=\small\bfseries,
@@ -563,7 +564,7 @@ The data collection phase is achieved in three phases: the collection of raw ope
     hlboxC/.style = {
     rectangle, rounded corners=5pt,
     draw=black!70, line width=1.8pt,
-    fill=black!18,
+%    fill=black!18,
     text width=5.5cm,
     align=center,
     font=\small\bfseries,
@@ -573,7 +574,7 @@ The data collection phase is achieved in three phases: the collection of raw ope
     mainboxC/.style = {
     rectangle, rounded corners=5pt,
     draw=black!50, line width=1.2pt,
-    fill=black!8,
+%    fill=black!8,
     text width=5.5cm,
     align=center,
     font=\small,
@@ -694,7 +695,7 @@ The data collection phase is achieved in three phases: the collection of raw ope
 
 \end{tikzpicture}
 }
-\caption{Data collection and NLP processing pipeline}
+\caption{Data preparation and measurement pipeline}
 \label{fig:pipeline}
 \end{figure}
 
@@ -712,11 +713,11 @@ The data analysed in this article derive from the application of natural languag
 
 
 
-Publication is subject to a moderation phase in which external human moderators verify that submissions comply with platform rules: comments must describe a genuine experience with the administration, must be free of insults and personal data, and must be written in French. Submissions may be published as submitted, published following an editorial suggestion accepted by the author, or rejected. A small proportion of sensitive cases are forwarded to the DITP for review. Following publication, the targeted administration may respond to the user, who can then rate the response as helpful or otherwise. Visitors to the site can independently indicate whether they have had a similar experience and rate the administration's response. \par 
+Publication is subject to a moderation phase in which external human moderators verify that submissions comply with platform rules: comments must describe a genuine experience with the administration, must be free of insults and personal data, and must be written in French. Submissions may be published as submitted, published following an editorial suggestion accepted by the author, or rejected. A small proportion of sensitive cases are forwarded to the DITP for review. Following publication, the targeted administration may respond to the user, who can then rate the response as helpful or otherwise. Visitors to the site can independently indicate whether they have had a similar experience and rate the administration's response. The corpus should therefore be interpreted as a corpus of publicly submitted, moderated, and self-selected feedback rather than as a representative sample of all administrative experiences. This does not undermine its usefulness for studying emotional expression in citizen feedback, but it limits claims about the prevalence of emotions among all service users.
 
 
 
-At the time of data collection (frozen on 21\textsuperscript{st} October 2025), 127,095 experiences had been published since 22\textsuperscript{nd} March 2019, targeting 508 different agencies. Consistent with the literature on unsolicited feedback, the corpus, as reported by the users, is predominantly negative: 72\% of experiences express negative sentiment, 22\% positive, and 7\% neutral (Figure~\ref{tab:distrib_ressenti}). This valence imbalance limits the ability of the scale to properly distinguish between distinct positive emotional dimensions, this imbalance could explain why all positive emotions collapse onto the same dimension in the results. While the platform covers agencies including consulates and embassies in any country, 89\% originate from France. The DITP attempts to provide a response to all users. \par 
+At the time of data collection (frozen on 21\textsuperscript{st} October 2025), 127,095 experiences had been published since 22\textsuperscript{nd} March 2019, targeting 508 different agencies. Consistent with the literature on unsolicited feedback, the corpus, as reported by the users, is predominantly negative: 72\% of experiences express negative sentiment, 22\% positive, and 7\% neutral (Figure~\ref{tab:distrib_ressenti}). Because positive comments are less frequent, the model is less able to distinguish among positive emotional profiles. This imbalance may explain why positive emotions collapse onto a single dimension in the results. While the platform covers agencies including consulates and embassies in any country, 89\% originate from France. The DITP attempts to provide a response to all users. \par 
 
 
 
@@ -749,20 +750,22 @@ At the time of data collection (frozen on 21\textsuperscript{st} October 2025), 
 \end{table}
 
 
-\subsection{NLP-Based data transformation}
+\subsection{NLP-based emotion scoring}
 
-Using NLP methods, for each experience and for each selected emotional label, the specific model used produced a probability score between 0 and 1 that the label corresponds to the text. \par 
+For each comment and each candidate emotion label, the NLP model produced a probability score between 0 and 1 indicating the extent to which the label corresponded to the text.
 
 
 \subsubsection{Choice of Method and Model}
 
 NLP methods for emotion analysis fall broadly into two families: lexicon-based approaches and machine-learning-based approaches. Lexicon-based methods rely on a predefined vocabulary associating words with emotions; once constructed, the lexicon allows emotional content to be estimated by aggregating word-level scores across the text \parencite{hemmatian19}. Their performance depends heavily on how well the lexicon matches the analysis context, which limits transferability and makes domain adaptation costly \parencite{ligthart21}. They do not, however, require annotated training data. Machine-learning approaches --- and in particular deep learning methods based on neural networks --- have become dominant in recent years. They rely on training an algorithm on labelled data before applying it to new unlabelled data. Machine-learning approaches can be distinguished over their learning paradigm: supervised, unsupervised or hybrid  \parencite{ligthart21}. Supervised methods offer strong performance but require large volumes of annotated data and substantial computational resources \parencite{hemmatian19}. Unsupervised and zero-shot methods have advanced considerably with the development of natural language inference (NLI) techniques, which allow a model to estimate the semantic proximity between a text and a candidate label without having been trained on labelled examples of that label. \par 
 
-This article adopts a zero-shot learning (ZSL) approach, which eliminates the need for labelled training data in the target domain. Specifically, we use the multilingual \textit{mDeBERTa-v3-base-mnli-xnli} model \parencite{laurer22mdeberta}, which supports zero-shot inference across 100 languages including French. The model was pre-trained by Microsoft on the CC100 multilingual corpus and subsequently fine-tuned on the MNLI and XNLI datasets.  For each emotional label, the model produces a probability score between 0 and 1 indicating the estimated likelihood that the label characterises the corresponding text.
+This article adopts a zero-shot learning (ZSL) approach, which eliminates the need for labelled training data in the target domain. Specifically, we use the multilingual \textit{mDeBERTa-v3-base-mnli-xnli} model \parencite{laurer22mdeberta}, which supports zero-shot inference across 100 languages including French. The model was pre-trained by Microsoft on the CC100 multilingual corpus and subsequently fine-tuned on the MNLI and XNLI datasets.  For each emotional label, the model produces a probability score between 0 and 1 indicating the estimated likelihood that the label characterises the corresponding text. All comments were kept in French. Candidate emotion labels were also provided in French, corresponding to the emotion terms listed in Table 3. For each comment-label pair, the model evaluated a natural language inference hypothesis of the form “the emotion in this text is [label].” We tested both a French and an English version of the hypothesis template. Although the labels themselves remained in French, the English template produced more coherent label assignments during manual inspection and was therefore retained for the analysis. Because template wording can affect zero-shot classification outputs, this choice should be understood as part of the measurement procedure rather than as a neutral preprocessing step. The subsequent label-coherence review was therefore used to remove labels whose highest-scoring comments did not substantively correspond to the intended emotion.
 
 \subsubsection{Label Selection}
 
-An initial set of 76 emotion-related labels was constructed to be as comprehensive as possible, drawing on three sources: (1) names of discrete emotions or feelings listed in reference lexical databases such as the Centre National de Ressources Textuelles et Lexicales (CNRTL); (2) appraisal-related constructs referenced in the emotions literature, such as \textit{mastery} --- for dominance --- and \textit{uncertainty}; and (3) concepts related to the sense of injustice, which figures prominently in research on public service users, such as \textit{equity}. The list was subsequently reduced in two steps. First, labels whose probability exceeded $.30$ in fewer than 5\% of experiences were eliminated. Second, for each remaining label, a random sample of the 1,000 highest-scoring comments was reviewed by two humans; only labels for which the two reviewers agreed without discussion that they were consistent with the associated comments were kept. The 41 labels retained for analysis are listed in Table~\ref{tab:label_selec}. \par 
+An initial set of 76 emotion-related labels was constructed to be as comprehensive as possible, drawing on three sources: (1) names of discrete emotions or feelings listed in reference lexical databases such as the Centre National de Ressources Textuelles et Lexicales (CNRTL); (2) appraisal-related constructs referenced in the emotions literature, such as \textit{mastery} (for dominance) and \textit{uncertainty}; and (3) concepts related to the sense of injustice, which figures prominently in research on public service users, such as \textit{equity}. The list was subsequently reduced in two steps. First, labels whose probability exceeded $.30$ in fewer than 5\% of comments were eliminated. Because no established threshold exists for retaining zero-shot emotion labels in this context, these cut-offs were chosen as pragmatic screening rules rather than as theoretically meaningful boundaries. Their purpose was to remove labels that were too rare or too weakly expressed to contribute reliably to the covariance structure used in factor analysis. Second, for each remaining label, two human reviewers inspected a random subset of comments drawn from the 1,000 highest-scoring comments for that label. Labels were retained only when both reviewers judged, without discussion, that the inspected comments were substantively consistent with the intended emotion label. The 41 labels retained for analysis are listed in Table~\ref{tab:label_selec}.
+
+
 
 
 
@@ -820,9 +823,10 @@ Security & Relief & Sadness &\\
 
 
 
-\subsection{Methodology}
+\subsection{Analytical strategy}
 
-The analysis in this article is twofold. First, the construction of a model of emotions in French public sector user complaints in order to identify the different emotional profiles that occur. Second, the exploitation of this model to understand what determines these emotions and how to best address them. \par 
+
+The empirical analysis proceeds in two steps. First, we identify latent emotional profiles in JDMA comments by applying factor analysis to the NLP-generated emotion scores. Second, we examine whether these profiles correspond to distinct situational appraisals by coding a purposive sample of comments for burden-related antecedents and estimating exploratory regression models. The first step evaluates the measurement structure of emotional expression in citizen feedback; the second provides exploratory evidence on the appraisal mechanisms associated with each profile.
 
 %\subsubsection{Constructing a model of emotions}
 
@@ -832,17 +836,17 @@ Factor analysis was applied to the NLP-generated probability scores with the aim
 
 \subsubsection{Exploratory Factor Analysis}
 
-The exploratory factorial analyses (EFA) aim to identify the underlying factor structure of the emotional scores generated by the NLP model. They enable iterative selection of labels to retain based on criteria of explanatory importance and specificity. \par
+The exploratory factor analysis (EFA) aims to identify the latent structure of the emotional scores generated by the NLP model. In factor analysis, the observed emotion labels are treated as items, and the analysis examines whether groups of items vary together in ways that suggest a smaller number of underlying dimensions. A factor loading indicates the strength of association between an item and a latent dimension. Items with high loadings help define the meaning of a factor, whereas items with weak loadings contribute little to its interpretation. An item is considered specific when it loads strongly on one factor and weakly on the others. Conversely, an item is considered complex when it loads substantially on several factors, making it difficult to assign to a single emotional dimension. The EFA therefore served two purposes: identifying the number and content of latent emotional dimensions, and refining the item set by removing labels that were weakly associated with all factors or that cross-loaded across several factors.
 
-A label's explanatory importance is deemed present if it has a factor loading---that is, an influence on the analysis---and null if it is entirely uncorrelated with the subject. A label is considered specific if it explains a particular dimension, and complex if it influences several. During factor analysis labels are traditionally referred to as items.\par 
 
-\paragraph{Appropriateness of Factor Analysis}
+Before estimating the factor structure, we verified that the data were suitable for factor analysis. The Kaiser–Meyer–Olkin test yielded an overall measure of sampling adequacy of .97, indicating that the labels shared substantial common variance. Bartlett’s test of sphericity was also significant, $\chi^2(820) = 4{,}781{,}321$, $p < .001$, rejecting the hypothesis of an identity correlation matrix. Together, these diagnostics indicate that the correlation structure among the labels was appropriate for factor analysis.
 
-The Kaiser--Meyer--Olkin test yields an overall measure of sampling adequacy of $.97$, indicating that the labels share substantial common variance. Bartlett's test of sphericity is significant ($\chi^{2}(820) = 4{,}781{,}321$, $p < .001$), rejecting the hypothesis of an identity correlation matrix. Both tests confirm that factor analysis is appropriate for these data. \par 
+The EFA was estimated on a random half of the corpus ($n = 63{,}524$), leaving the remaining half for internal cross-validation. Because the NLP outputs are probabilities bounded between 0 and 1 and exhibit asymmetric distributions, we used Spearman correlations as the input matrix. We extracted factors using minimum residual (MINRES) estimation, which is suitable for large samples and has limited reliance on multivariate normality assumptions \parencite{fabrigar99}. Since emotional dimensions are theoretically expected to correlate, we applied oblimin rotation rather than imposing orthogonality \parencite{barrett98, watson88}. The number of factors was determined by parallel analysis, which provides better protection against over-extraction than the Kaiser criterion or visual inspection of the scree plot alone \parencite{zwick86}. Table~\ref{tab:efa_params} summarizes these parameter choices.
 
-\paragraph{Parameter Choices}
+Items were then refined iteratively using the “0.40–0.30–0.20” rule proposed by \textcite{howard16}: a retained item had to display a primary loading above .40, a secondary loading below .30, and a difference of at least .20 between the two largest loadings. This rule promotes a clean and interpretable structure by retaining items that contribute clearly to one factor while limiting cross-loading. The final solution was reached after 15 iterations, during which 24 of the 41 retained labels were progressively eliminated. At each iteration, the item with the highest complexity or the weakest primary loading was removed, the factor analysis was re-estimated, and the number of factors was reassessed through parallel analysis. Intermediate solutions are available from the authors on request. One item, dissatisfaction, met the retention criteria in the EFA but displayed high complexity in the ESEM solution, loading substantially on three factors. Its treatment is discussed in the Results section.
 
-The full parameter specification is reported in Table~\ref{tab:efa_params}. Briefly: Spearman correlations were used as input given the bounded, asymmetric distributions of the probability scores; the minimum residuals (MINRES) extraction method was selected for its robustness in large samples and its freedom from normality assumptions \parencite{fabrigar99}; oblimin rotation was applied to allow for correlated factors, consistent with theoretical expectations \parencite{barrett98, watson88}; and the number of factors was determined by parallel analysis, which provides better protection against factor over-extraction than the Kaiser criterion or visual inspection of the scree plot alone \parencite{zwick86}. The analysis was conducted on a random subsample of half the available data ($n = 63{,}524$) to permit internal cross-validation on the remaining half. \par 
+
+
 
 \begin{table*}[htbp]
 \centering
@@ -871,41 +875,42 @@ To allow internal validation, the analysis was conducted on a random sample cont
 \end{tabular}
 \end{table*}
 
-\paragraph{Item Refinement}
-
-Items, or selected labels, were retained according to the ``0.40--0.30--0.20'' rule proposed by \textcite{howard16}, which requires a primary loading above $.40$, a secondary loading below $.30$, and a difference of at least $.20$ between the two largest loadings. This rule guards against cross-loading problems and promotes a clean, interpretable factor structure. The final solution was reached after 15 iterative steps, during which 59 items were progressively eliminated. At each step, the item with the highest complexity or lowest primary loading was removed and the analysis re-run; the number of factors was re-evaluated by parallel analysis at each iteration. Intermediate solutions are available from the authors on request. One item, \textit{Dissatisfaction}, met the retention criteria in the EFA but displayed high complexity in the ESEM solution, loading substantially on three factors. Its treatment is discussed in the Results section.\par 
-
 
 
 
 \subsubsection{Consolidation and Cross-Validation: ESEM}
 
-Two methods are available for confirmatory purposes: confirmatory factor analysis (CFA) and exploratory structural equation modelling (ESEM). CFA imposes strict simple-structure constraints, requiring each item to load on exactly one factor --- a restriction that is too stringent for emotional constructs, which are theoretically expected to exhibit some degree of overlap \parencite{asparouhov09}. ESEM relaxes this constraint by permitting small cross-loadings while preserving the overall factor structure, and was therefore preferred for the consolidation phase. Unlike CFA, ESEM does not impose a fully confirmatory structure; its advantage here lies in evaluating whether the factor solution identified in the EFA replicates under a more flexible but still structured model. \par 
+Two approaches are commonly used to evaluate the stability of a factor structure: confirmatory factor analysis (CFA) and exploratory structural equation modelling (ESEM). CFA imposes strict simple-structure constraints, requiring each item to load on exactly one factor --- a restriction that is too stringent for emotional constructs, which are theoretically expected to exhibit some degree of overlap \parencite{asparouhov09}. ESEM relaxes this constraint by permitting small cross-loadings while preserving the overall factor structure, and was therefore preferred for the consolidation phase. Unlike CFA, ESEM does not impose a fully confirmatory structure; its advantage here lies in evaluating whether the factor solution identified in the EFA replicates under a more flexible but still structured model. \par 
 
 %\paragraph{Cross-Validation}
 
 Before proceeding to ESEM, the EFA was re-run on the holdout subsample ($n = 63{,}524$) to verify replicability. The results were successfully reproduced, confirming the stability of the solution across independent subsamples. Model fit is evaluated using the Comparative Fit Index (CFI), the Tucker--Lewis Index (TLI), the Root Mean Square Error of Approximation (RMSEA), and the Standardized Root Mean Square Residual (SRMR). The SRMR is included as a sample-size-insensitive complement to the RMSEA, which is known to be inflated in very large samples \parencite{maccallum96}. \par 
 
 
-\subsubsection{Identification of different antecedents distinguishing the different emotional dimensions}
+\subsubsection{Coding situational antecedents of emotional profiles}
 
-In order to determine the antecedents that can explain the presence of an emotional dimension rather than another, one must first identify the potential antecedents present in the corpus. A purposive sample of 399 comments from JDMA was drawn to obtain approximately equal proportions across dimensions to ensure statistical power. This sample was then coded on a list of binary variables presented in table~\ref{tab:dummies} which is based on the findings from the literature shown in table~\ref{tab:appraisals}. This was done in a qualitative fashion by a single reviewer. While this permits consistency of interpretation across the 399 observations, it precludes the assessment of inter-rater reliability and represents a limitation of the current study which is discussed in the Discussion section.
-
-Table~\ref{tab:appraisals} presents the cognitive antecedents of emotional response investigated in this article, along with examples of how they may be expressed in citizen feedback. The antecedents are organised following Moynihan et al.'s \parencite*{moynihan15} typology of administrative burden costs, which distinguishes between psychological, learning, and compliance costs borne by citizens when interacting with public services. \par 
+To examine whether the emotional dimensions identified in the measurement model correspond to distinct situational appraisals, we coded a purposive sample of 399 JDMA comments for the presence or absence of antecedents derived from the theoretical framework. The coding scheme operationalizes the antecedents presented in Table~\ref{tab:appraisals}. Each variable captures whether a specific burden-related appraisal or interactional feature is explicitly expressed in the comment. The purpose of this coding was not to exhaustively describe each comment, but to identify whether theoretically relevant antecedents were present in the text.
 
 
-Psychological costs refer to the stigma attached to a certain procedure, the negative perception and the sentiment of powerlessness. They include the sentiment of powerlessness when facing the state, the perception that a procedure is unjust, and the feeling that a procedure is pointless or wasteful. Learning costs encompass the time and effort required to find and understand relevant information, whether this concerns the difficulty of understanding information once obtained, or the difficulty of locating it in the first place. Compliance costs arise from the efforts required to meet procedural requirements, including the complexity of administrative procedures, the length of delays, and the overall administrative burden placed on citizens. \par
+Table 5 presents the resulting binary variables.  Most variables correspond directly to the theory-derived antecedents in Table 1: powerlessness, perceived injustice, procedural absurdity, informational complexity, missing information, delay, procedural complexity, prior expectations, and digital channel. Five additional variables emerged from exploratory reading of the corpus and were retained because they captured recurrent features of JDMA comments not fully covered by the initial theoretical scheme: lack of answer, procedure terminated, positive interaction with agents, negative interaction with agents, and attribution of blame. The antecedents are organised following Moynihan et al.'s \parencite*{moynihan15} typology of administrative burden costs.
 
-
-Two antecedents do not map cleanly onto this typology and are grouped separately. The presence of a priori expectations, drawn from expectancy-disconfirmation theory \parencite{carvalho12, james07}, operates as a cognitive appraisal mechanism that cuts across all three cost categories rather than belonging to any one of them. Similarly, whether the interaction between citizen and administration occurred online introduces a contextual dimension that may amplify or attenuate costs across categories depending on the citizen's digital literacy. \par 
-
-
+These inductive variables were included for two reasons. First, several comments centred not on the formal burden of the procedure but on the quality or absence of administrative response. Second, attribution and agent interaction are theoretically relevant to appraisal processes because they shape whether citizens direct responsibility toward themselves, individual agents, the administration, or the procedure itself. Their inclusion therefore extends rather than replaces the theory-derived coding scheme.
 
 This list is not exhaustive. Other antecedents identified in the literature, such as the previously held image of the service \parencite{vanslyke04}, were excluded as they were deemed unlikely to manifest in the feedback data used here. \par
 
+The sample was selected to obtain approximately balanced representation across the four emotional dimensions, increasing the ability to compare antecedent patterns across profiles. A single reviewer coded all 399 comments to maintain coding consistency. This design supports exploratory assessment of the proposed appraisal mechanisms, but it does not permit estimation of inter-rater reliability; this limitation is addressed in the Discussion.
 
 
-Each text in the corpus was assigned four dimensional scores, one for each dimension found. Their distribution is presented in figure~\ref{fig:dis_scores}. These scores were calculated by computing an unweighted average of the scores of the emotional label grouped in each dimension. Three options for the weight in the average were considered. (1) Unweighted, which assumes that all labels in the dimension have the same impact on the dimensional score. (2) Using the weights found in the EFA. (3) Using the weights found in the ESEM. Since there is no known objective criterion to arbitrate between the weights of the EFA and the ESEM, any choice would add bias. Moreover, the purpose of this tool is to assign a binary tag for each dimension to each experience and not to rank them. Yet, the more accurate the tool is the more complex it becomes without providing much benefit to the agents. Thus, the selected option was unweighted for the sake of simplification of a tool meant for direct application and use by public employees. Furthermore, subsequent analysis showed a correlation of 0.98 between the three different scoring methods pointing to a marginal impact, if any. Finally, the analysis was done using regressions with each of the dimensional score as the dependent variable and the coded binary variables as the independent. The chosen model for regression is fractional logit to account for the dependent variable being continuous on the open unit interval (0,1) without assuming a specific distribution as developed by \textcite{papke96}. \par 
+
+Each comment was assigned four dimensional scores, one for each emotional profile identified in the factor analyses. Scores were computed as the unweighted average of the retained emotion-label probabilities within each dimension. We considered three scoring strategies: unweighted averages, EFA-weighted averages, and ESEM-weighted averages. Because there is no external criterion against which to determine whether EFA or ESEM weights are preferable, weighted scoring would add complexity without clear validity gains. Moreover, the three scoring strategies were almost perfectly correlated, with correlations of approximately .98. We therefore retained unweighted scores for interpretability and practical usability. Because the sample is purposive and single-coded, these models are used for exploratory assessment of theoretical expectations rather than for causal inference.
+
+To examine the association between situational antecedents and emotional profiles, we estimated fractional logit models using each dimensional score as a dependent variable and the coded binary antecedents as independent variables. Fractional logit is appropriate because the dependent variables are continuous proportions bounded between 0 and 1 and it does not require assuming a specific distribution for the dependent variable \parencite{papke96}.
+
+
+
+
+
+
 
 \begin{table*}
 \caption{List of binary variables coded and the antecedent it measures}
@@ -980,14 +985,15 @@ Blaming someone, something or a concept* & Blame\_autrui & Stating explicitly it
 
 \section{Results}
 
-\subsection{The model of emotions}
 
-\subsubsection{The model identified in the EFA}
+\subsection{Measurement model of emotional profiles}
 
-The retained 17 items load on four factors that together explain 89\% of total variance (Table~\ref{tab:efa_results}; Figure~\ref{fig:path_efa4}). Mean item complexity is $1.1$, indicating that each item loads primarily on a single factor. The factors were named by interpretation of the labels they incorporate. \par 
+\subsubsection{Exploratory factor structure}
+
+The EFA identifies a four-factor structure composed of 17 retained items, explaining 89\% of total variance (Table~\ref{tab:efa_results}; Figure~\ref{fig:path_efa4}). Mean item complexity is $1.1$, indicating that most items load primarily on a single factor. This structure supports the central argument that citizen feedback contains several distinct emotional profiles rather than a single negative-affect dimension.
 
 
-The root mean square of residuals (RMSR $= .01$) is excellent. The Tucker--Lewis Index (TLI $= .889$) falls slightly below the conventional $.90$ threshold, and the RMSEA ($.156$, 90\% CI $[.155, .157]$) substantially exceeds the $.08$ threshold. This discrepancy is attributable to the very large sample size ($N = 63{,}524$), which renders chi-square-based fit statistics hypersensitive to trivial model deviations \parencite{maccallum96}. The RMSR and TLI are therefore more informative in this context. \par 
+Model diagnostics provide a mixed but interpretable picture. The RMSR is excellent (RMSR = $.01$), and the TLI falls only slightly below the conventional $.90$ threshold (TLI = $.889$), but the RMSEA is high ($.156$, 90\% CI [$.155$, $.157$]). Given the very large estimation sample ($N = 63{,}524$), small deviations from exact fit are estimated with great precision \parencite{maccallum96}, so we do not interpret RMSEA in isolation. The substantive clarity of the factor structure, low item complexity, high explained variance, and replication in the holdout sample support the stability of the solution despite this limitation.
 
 
 \begin{table*}[htbp]
@@ -1031,24 +1037,24 @@ Cumulative variance & 0.33 & 0.62 & 0.78 & 0.89 & & \\
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Note.} EFA, $N = 63{,}524$. Factor loadings $> 0.40$ only. $h^2$ = communality; com = complexity. Mean item complexity = 1.1. RMSR = 0.01; TLI = 0.889; RMSEA = 0.156 [0.155, 0.157].
+\item \textit{Note.} EFA, $N = 63{,}524$. Factor loadings $> 0.40$ only. $h^2$ = communality; com = complexity. Mean item complexity $= 1.1$. RMSR = 0.01; TLI = 0.889; RMSEA = 0.156 [0.155, 0.157].
+\item Because an oblique rotation was used, loadings are pattern coefficients and may exceed 1 in absolute value when factors are correlated.
 \end{tablenotes}
 \end{table*}
 
+The factors were named through interpretation of their retained emotion labels and consultation with public employees familiar with JDMA feedback. This consultation was used to avoid labels that simply repeated individual items and to select terms that would be intelligible to practitioners. The labels “confusion” and “disillusion” were retained because practitioners considered them the clearest descriptions of the corresponding response profiles. For Factor 2, practitioners identified the French term \textit{écœuré} as the closest intuitive description of the profile. Because \textit{écœuré} combines disgust, indignation, and moral rejection, “moral revulsion” was retained as the closest English translation.
 
 
 
-\paragraph{Factor 1 --- Satisfaction (33\% of variance).} Six items reflect high-valence positive affect: Happiness ($\lambda = 1.02$), Delight ($\lambda = 1.00$), Enthusiasm ($\lambda = 0.96$), Pleasure ($\lambda = 0.90$), Gratitude ($\lambda = 0.86$), and Tranquillity ($\lambda = 0.76$). All loadings are high ($\lambda > .75$) and communalities excellent ($h^{2} > .80$). \par 
+\paragraph{Factor 1: Satisfaction (33\% of variance).} Six items reflect high-valence positive affect: Happiness, Delight, Enthusiasm, Pleasure, Gratitude, and Tranquillity. We use “satisfaction” here to refer to a positive emotional expression profile, not to the global evaluative construct discussed in Section 2. All loadings are high ($\lambda > .75$) and communalities excellent ($h^{2} > .80$).
 
-\paragraph{Factor 2 --- Moral revulsion (30\% of variance).} Six items capture anger oriented toward perceived injustice: Indignation ($\lambda = 1.05$), Anger ($\lambda = 0.99$), Disgust ($\lambda = 0.84$), Sense of injustice ($\lambda = 0.74$), Resentment ($\lambda = 0.73$), and Dissatisfaction ($\lambda = 0.72$). This factor is distinguished from sadness-based emotions by its active, protest-oriented character. \par 
+\paragraph{Factor 2: Moral revulsion (30\% of variance).} Six items capture anger oriented toward perceived injustice: Indignation, Anger, Disgust, Sense of injustice, Resentment, and Dissatisfaction. This factor is distinguished from sadness-based emotions by its active, protest-oriented character and by its combination of anger, disgust, resentment, and perceived injustice.
 
-\paragraph{Factor 3 --- Confusion (16\% of variance).} Three items reflect apprehension and worry in the face of uncertainty: Anxiety ($\lambda = 1.01$), Anguish ($\lambda = 0.86$), and Worry ($\lambda = 0.86$). Loadings are high and homogeneous, attesting to strong internal consistency. \par 
+\paragraph{Factor 3: Confusion (16\% of variance).} Three items reflect apprehension and worry in the face of uncertainty: Anxiety, Anguish, and Worry. Loadings are high and homogeneous, attesting to strong internal consistency. The label therefore captures an anxious form of procedural confusion rather than confusion as a purely cognitive state.
 
-\paragraph{Factor 4 --- Disillusion (11\% of variance).} Two items capture reactions to unmet expectations: Disappointment ($\lambda = 0.82$) and Regret ($\lambda = 0.74$). Despite its minimal composition, the conceptual coherence and substantial loadings of these items justify retaining this factor as a distinct dimension. \par 
+\paragraph{Factor 4: Disillusion (11\% of variance).} 
+Two items capture reactions to unmet expectations: Disappointment and Regret. We retain this factor despite its two-item structure because the items display substantial loadings, strong internal consistency, replication in the ESEM solution, and clear theoretical correspondence with expectation-disconfirmation mechanisms. The two-item structure nevertheless limits the granularity of this dimension and is addressed as a limitation below.
 
-\paragraph{Inter-Factor Correlations}
-
-Table~\ref{tab:factor_correlations} reports the correlations among the four factors under oblique rotation. As expected, satisfaction shows substantial negative correlations with the three negative affect factors: moral revulsion ($r = -.72$), disillusion ($r = -.56$), and confusion ($r = -.38$). The three negative factors are positively and moderately correlated with one another --- moral revulsion and disillusion ($r = .59$), confusion and disillusion ($r = .52$), moral revulsion and confusion ($r = .41$) --- suggesting a higher-order negative affect structure while still supporting the retention of distinct first-order factors. \par 
 
 \begin{table*}[htbp]
 \centering
@@ -1066,9 +1072,6 @@ F4: Disillusion & $-0.56$ & 0.59 & 0.52 & 1.00 \\
 \end{tabular}
 \end{table*}
 
-\paragraph{Internal Consistency}
-
-Cronbach's alpha coefficients for the four subscales range from $.79$ to $.95$ (Table~\ref{tab:reliability}). The Satisfaction factor ($\alpha = .95$) and the Moral Revulsion factor ($\alpha = .91$) both achieve excellent consistency. The Confusion factor ($\alpha = .79$), though marginally below the $.80$ threshold, is satisfactory given its three-item composition \parencite{cortina93}, and is supported by a high mean inter-item correlation ($\bar{r} = .64$). The Disillusion factor ($\alpha = .80$) achieves good consistency despite comprising only two items ($\bar{r} = .67$). Confidence intervals are exceptionally narrow throughout, reflecting the precision afforded by the large sample. \par 
 
 
 \begin{table*}[htbp]
@@ -1091,11 +1094,12 @@ F4: Disillusion      & 2 & .80 & .67 & [.80, .80] & Good \\
 \end{tablenotes}
 \end{table*}
 
-\subsubsection*{Model confirmation through ESEM}
-
-The ESEM broadly validates the structure identified in the EFA. The four factors are stable, and fit indices are acceptable (CFI $= .938$, SRMR $= .025$, TLI $= .887$). Factor loadings are reported in Table~\ref{tab:esem}. Some instability is observed for dissatisfaction. It loads substantially on three factors (complexity $= 3.0$) and is therefore excluded from the scale. The remaining items display simple structure, with primary loadings broadly consistent with the EFA solution. \par 
+\subsubsection{ESEM consolidation and final scale}
 
 
+
+
+The ESEM provides additional support for the structure identified in the EFA. The four-factor solution is stable in the holdout sample, and fit indices are acceptable overall (CFI $= .938$, SRMR $= .025$, TLI $= .887$). The EFA initially retained 17 items. However, the ESEM revealed instability for dissatisfaction, which loaded substantially on three factors (complexity $= 3.0$) and was therefore excluded from the final operational scale. The final scale consequently includes 16 items across four dimensions. The remaining items display a simple structure, with primary loadings broadly consistent with the EFA solution. Standardized factor loadings are reported in Table~\ref{tab:esem}, and Figure~\ref{fig:path_efa4} visualizes the consolidated four-factor structure after excluding \textit{dissatisfaction}.
 
 \begin{table*}[htbp]
 \centering
@@ -1267,33 +1271,90 @@ Cumulative Var & .32 & .61 & .76 & .87 & & \\
 \end{figure*}
 
 
+\subsubsection{Correlations and internal consistency}
 
-\subsection*{Exploitation of the proposed model}
+Table~\ref{tab:factor_correlations} reports the correlations among the four factors under oblique rotation. As expected, satisfaction is negatively correlated with the three negative profiles: moral revulsion ($r = -.72$), disillusion ($r = -.56$), and confusion ($r = -.38$). The three negative profiles are positively and moderately correlated with one another: moral revulsion and disillusion ($r = .59$), confusion and disillusion ($r = .52$), and moral revulsion and confusion ($r = .41$). These correlations suggest the presence of a broader negative affect structure, while still supporting the retention of distinct first-order emotional profiles.
 
-\begin{figure*}[htbp]
-  \centering
-  \caption{Distributions of factor scores unweighted}
-  \includegraphics[scale=0.65]{Images/distribution_scores_factoriels.png}
-  \label{fig:dis_scores}
-\end{figure*}
+Internal consistency indices also support the coherence of the four dimensions (Table~\ref{tab:reliability}). Cronbach's alpha ranges from .79 to .95. Satisfaction ($\alpha = .95$) and moral revulsion ($\alpha = .91$) show excellent internal consistency. Confusion ($\alpha = .79$) is acceptable given its three-item composition \parencite{cortina93} and high mean inter-item correlation ($\bar{r} = .64$). Disillusion also shows good internal consistency ($\alpha = .80$), despite comprising only two items; for this factor, the mean inter-item correlation ($\bar{r} = .67$) is especially informative. Together, these results indicate that the four profiles are internally coherent while remaining empirically distinguishable.
 
 
-Figure~\ref{fig:dis_scores} presents the distribution of the four unweighted factorial scores across the~\num{127095} verbatim comments in the corpus. Several notable patterns emerge. First, the distribution of satisfaction (F1) is strongly right-skewed, with a pronounced mass near zero, reflecting the predominance of negative or neutral affective content in citizen feedback on public services --- a finding consistent with the complaint-driven nature of the JDMA platform. Second, the remaining three dimensions (moral revulsion, confusion, disillusion) display multimodal distributions, suggesting the existence of distinct subpopulations of citizens who experience these emotions at varying intensities. In particular, moral revulsion (F2) and disillusion (F4) exhibit a secondary mode near the upper range of the scale, indicating that a non-negligible share of respondents express these emotions at high intensity. Third, the systematic divergence between the mean (green dashed line) and median (orange dotted line) across all four dimensions confirms the non-normal, asymmetric nature of these distributions, further justifying the use of fractional logit models rather than OLS for subsequent regression analyses, as the latter assumes normally distributed residuals and does not constrain predictions to the unit interval. \par 
+%\subsection*{Exploitation of the proposed model}
 
-Table~\ref{tab:ame_results} shows the average marginal effects from the regression run on each dimensional score, their significance and McFadden's pseudo-$R^2$ \parencite{mcfadden72}. For F2 to F4 the pseudo-$R^2$ may seem low if compared to an OLS, it is important to note that unlike for an OLS, this is not a measure of goodness-of-fit, which cannot be applied to logit models. The pseudo-$R^2$ is a measure of improvement compared to a model with a constant only and the same dependent variable. As such, it usually is much lower than for OLS regressions, \textcite{hemmert18} suggest that a good model has a value between 0.1 and 0.3 for a sample size above 200 observations and an excellent one above 0.3. The authors discuss other articles using the same methodology all stating that a pseudo-$R^2$ of 0.2 is at worst a tolerable model. Considering this, it is the pseudo-$R^2 = 0.811$ of F1 which seems implausible. This is explained by the fact that the independent variables used in this article investigate the antecedents of negative interactions with the administration rather than those of positive interactions and as such the model for F1 is misspecified. The F1 regression results are reported for completeness but should not be interpreted substantively. The remainder of the analysis focuses on the three negative dimensions F2, F3, and F4.\par 
+\subsection{Distribution of emotional profile scores}
 
-Across the four dimensions, two groups of variables are always significant: the quality of the interaction with the agent, either positive or negative, and whether the blame is assigned externally or internally. The recurrence of the significance of agent interactions underline the impact public agents have, beyond the specific design of the administrative procedure. The case of F3 is noteworthy; this dimension gathering emotions such as anxiety and worry seems to be decreased after a negative interaction with an agent or when able to blame someone else. A possible interpretation is that in the case of F1 being able to blame someone else decreases positive emotions because it implies there is something blameworthy. While, in the case of F3 the hypothesis is that blaming someone else decreases certain negative emotions because these emotions come from blaming oneself. In this situation, a negative interaction with an agent may afford the citizen a scapegoat other than oneself. This interpretation is consistent with the emotion-regulatory function of external attribution: externalizing responsibility may relieve the subjective experience of threat and uncertainty while simultaneously intensifying moral appraisals directed at the responsible party \parencite{averill83, weiner85} \par 
 
-\textit{Delay} (AME=−0.152, p<.01) significantly reduces satisfaction and yet shows no significant association with any of the three negative emotional dimensions. This suggests that delays dampens positive affect without generating the active negative responses captured by F2, F3, or F4. Given the misspecification of the F1 model, this finding should be treated cautiously, but it points to a potential distinction between antecedents that erode satisfaction passively and those that actively generate negative emotional states.
- 
+Table~\ref{tab:desc_stats} reports descriptive statistics for the four unweighted emotional-profile scores. The scores are highly asymmetric. Satisfaction (F1) is strongly concentrated near zero, with a median close to zero, reflecting the predominance of negative or neutral feedback on the JDMA platform. Moral revulsion (F2) and disillusion (F4) have higher means and wider interquartile ranges, indicating that these profiles are expressed with substantial intensity in a non-negligible share of comments. Confusion (F3) occupies an intermediate position: its median remains low, but the upper quartile and maximum indicate that some comments express high levels of anxious procedural uncertainty. The bounded and asymmetric nature of the scores supports the use of fractional logit models, which respect the 0--1 scale and avoid predictions outside the unit interval.
 
 
 
-Regarding what distinguishes the four factors, and specifically the three negative ones, the remaining variables are more informative. F2, the more hostile dimension gathering emotions such as anger and indignation is significantly increased by a sense of injustice ($\text{AME} = 0.164$, $p < .01$) and the belief that the interaction is absurd or pointless ($\text{AME} = 0.118$, $p < .01$). Those antecedents seem to lead to more action prone responses and thus a more hostile posture.
 
-F3 is determined by feeling powerless ($\text{AME} = 0.117$, $p < .01$), missing information ($\text{AME}  = 0.169$, $p < .01$), how complicated the procedure ahead seems ($\text{AME}  = 0.128$, $p < .01$), whether the procedure is over ($\text{AME}  = -0.104$, $p < .05$) and with a smaller marginal effect whether the citizen began with a priori expectations ($\text{AME}  = 0.082$, $p < .05$). These variables suggest being overwhelmed by the situation, not knowing what to do nor how to do it. This dimension shows confusion. \par 
+\begin{table}[htbp]
+\centering
+\caption{Descriptive statistics of the four emotional-dimension scores}
+\label{tab:desc_stats}
+\footnotesize
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Dim. & Mean & SD & Min & Q1 & Median & Q3 & Max & Skew & Excess kurt \\
+\midrule
+F1 & 0.1119 & 0.2567 & 0.0000 & 0.0001 & 0.0002 & 0.0051 & 0.9974 & 2.220 & 3.465 \\
+F2 & 0.3325 & 0.3322 & 0.0000 & 0.0062 & 0.2186 & 0.6474 & 0.9993 & 0.4524 & -1.338 \\
+F3 & 0.1870 & 0.2452 & 0.0000 & 0.0074 & 0.0618 & 0.3114 & 0.9998 & 1.575 & 1.880 \\
+F4 & 0.3880 & 0.3577 & 0.0000 & 0.0124 & 0.3577 & 0.7248 & 0.9997 & 0.3317 & -1.407 \\
+\addlinespace[4pt]
 
-The last dimension F4 is determined weakly by finding the procedure absurd ($\text{AME}  = 0.089$, $p < .1$), more significantly by how complicated the information about the procedure is ($\text{AME}  = 0.103$, $p < .05$), whether they had a priori beliefs ($\text{AME}  = 0.084$, $p < .05$) and whether it was entirely online ($\text{AME}  = 0.092$, $p < .05$), the most significant determinant is how complex the procedure itself is ($\text{AME}  = 0.113$, $p < .01$). These variables together may be explained by citizens expecting the administration to make their life easier, the internet to make their life easier, and realise it is not the case leading to regret and disappointment. \par 
+\bottomrule
+\end{tabular}
+\begin{minipage}{\linewidth}
+\smallskip\footnotesize
+\quad \textit{Note.} Scores range from 0 to 1 (proportion of maximum activation). Kurtosis is excess (Fisher). 
+\end{minipage}
+\end{table}
+
+
+
+
+
+\subsection{Exploratory antecedent analysis}
+
+Table~\ref{tab:ame_results} reports average marginal effects from fractional logit models predicting each emotional-profile score. Because the antecedent analysis is based on a purposive, single-coded sample of 399 comments, the results should be interpreted as exploratory evidence of association rather than as causal estimates. McFadden's pseudo-\(R^2\) \parencite{mcfadden72} is reported as improvement over an intercept-only model and should not be interpreted as an OLS-style goodness-of-fit statistic \parencite{hemmert18}. For the three negative profiles, values range from .173 to .317, indicating meaningful improvement over the null model. The satisfaction model behaves differently: its pseudo-\(R^2\) is unusually high (.811), likely because the predictors were designed primarily to capture negative administrative experiences. We therefore report the satisfaction model for completeness but focus substantive interpretation on the three negative profiles.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Two variables recur across several models: the quality of interaction with agents and the attribution of blame. Positive interactions with agents are associated with lower moral revulsion and lower disillusion, whereas negative interactions are associated with higher moral revulsion. External attribution of blame is strongly associated with moral revulsion and disillusion, but negatively associated with confusion. One possible interpretation is that confusion reflects a state of uncertainty in which citizens do not yet know where responsibility lies. Once responsibility is externalized, toward an agent, an administration, or the system, uncertainty may decrease, while moralized negative appraisals intensify. This interpretation is consistent with attribution theories of emotion, in which externalizing responsibility can reduce self-directed uncertainty while increasing blame-oriented emotions \parencite{averill83, weiner85}.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Delay is negatively associated with satisfaction (AME = -.152, \(p < .01\)) but has no significant association with the three negative emotional profiles. Given the misspecification of the satisfaction model, this result should be interpreted cautiously. It nevertheless suggests that delay may erode positive affect without necessarily generating the active negative profiles captured by moral revulsion, confusion, or disillusion.
+
+Consistent with the theoretical expectation that justice-related appraisals should be associated with moral revulsion, F2 is positively associated with perceived injustice (AME = .164, \(p < .01\)) and procedural absurdity (AME = .118, \(p < .01\)). Negative interaction with agents and external attribution of blame are also positively associated with F2. This pattern supports the interpretation of moral revulsion as an active, blame-oriented response to perceived unfairness or unacceptable procedure.
+
+F3 is associated with appraisals of resource insufficiency. It is positively associated with feeling powerless (AME = .117, \(p < .01\)), missing information (AME = .169, \(p < .01\)), procedural complexity (AME = .128, \(p < .01\)), and prior expectations (AME = .082, \(p < .05\)), and negatively associated with procedure completion (AME = -.104, \(p < .05\)). This pattern suggests that confusion is strongest when citizens feel unable to understand the procedure or anticipate what remains to be done; in other words, when they are overwhelmed by procedural uncertainty.
+
+F4 is associated with prior expectations, digital contact, and complexity. It is positively associated with procedural complexity (AME = .113, \(p < .01\)), complex information (AME = .103, \(p < .05\)), prior expectations (AME = .084, \(p < .05\)), and online contact (AME = .092, \(p < .05\)), with a weaker association for procedural absurdity (AME = .089, \(p < .10\)). This pattern is consistent with the interpretation of disillusion as an expectation-disconfirmation profile: citizens appear to have expected the administration, and especially online procedures, to simplify access, but instead encountered complexity.
 
 
 \begin{table*}[htbp]
@@ -1313,7 +1374,7 @@ The last dimension F4 is determined weakly by finding the procedure absurd ($\te
         Injustice & -0.094*** & 0.164*** & 0.006 & -0.071 \\
          & (0.032) & (0.033) & (0.045) & (0.044) \\
          \addlinespace[4pt]
-        Absurde & -0.195*** & 0.118*** & 0.025 & 0.089* \\
+        Absurd & -0.195*** & 0.118*** & 0.025 & 0.089* \\
          & (0.024) & (0.038) & (0.050) & (0.048) \\
          \addlinespace[4pt]
         Info\_complex & -0.176*** & -0.009 & 0.060 & 0.103** \\
@@ -1371,39 +1432,99 @@ The last dimension F4 is determined weakly by finding the procedure absurd ($\te
 
 \section{Discussion}
 
-\subsection*{The four different response profiles }
-
-The results of the factorial analyses show four distinct emotional dimensions representative of four different response profiles. Although, F2 to F4, which represent negatively valenced emotions, are strongly correlated, their distinctiveness in the subsequent regression and the differences in each dimension average score support the need to go beyond a valence only approach as suggested by \textcite{bell22}. \par 
-
-This model postulates four overall types of response in outspoken users of public service: Satisfaction, revulsion, confusion and disillusion. Even though there are overlaps, each profile is a reaction to a seemingly specific perception of the situation. F1 represents the positive emotions expressed by satisfied users. The low proportion of positive experiences and their twice shorter average length explain why all positive emotions are represented in the same dimension. A more granular representation may be possible by focusing specifically on the positive experiences.
-
-F2, F3 and F4 represent unsatisfied users yet unsatisfied in distinct ways. F2 is comprised of emotions resembling what \textcite{haidt02} calls “other-condemning emotions", a family of moral emotions in which Haidt includes anger, disgust and contempt. To define moral emotions Haidt refers to \textcite[978]{gewirth84}'s definition stipulating that what makes an issue moral is that it “must bear on the interest or welfare either of society as a whole or at least of persons other than the judge or agent". Amongst the moral emotions, Haidt distinguishes four families of emotions, the first of which is the family of “other-condemning emotions". This family is defined by the “negative feelings about the actions or character of others". The “elicitors" for this family depends on the specific emotion. They include goal blockage, frustration and injustice for anger \parencite{hall1898}; a literally or metaphorically indigestible issue \parencite{lazarus91b} or social transgressions such as hypocrisy and betrayal \parencites{haidt97, miller97} for disgust. The antecedents with a significant effect on the score of F2 (injustice, absurdity, interaction with the agent and externalising blame) echo the elicitors of Haidt's other-condemning emotions. This suggests that users whose response profile fits F2, are morally revulsed at a perceived injustice or social transgression. \par 
-
-
-The emotions categorizing F3 are anguish, anxiety and worry, they appear to be elicited by feeling unable (feeling powerless, lacking information, assessing the procedure as complex and so on). This is coherent with the work of Lazarus and colleagues \parencite{coyne80, lazarus66, lazarus81, lazarus74, lazarus82, lazarus84a, lazarus84b} on anxiety, portraying this emotion as the result of finding oneself unable to cope, exceeding one's resources \parencite{zohar10} in other words: individuals whose response profile fits F3 feel confused and overwhelmed by the prospect of administrative procedures. This also explains why experiences concerning an ongoing interaction with the administration see an increase of the F3 score of 10\%. The prospect of the difficulty ahead is more daunting when it is ahead. 
+\subsection{Four emotional profiles of citizen-state encounters}
 
 
 
-Whereas F2 and F3 are reactions to the specific administrative procedure, F4 distinguishes itself by representing a revision in prior beliefs. F4 is composed of disappointment and regret, two emotions that share a common appraisal pattern : outcomes coming short of expectations and a counter-factual comparison with a supposed better alternative. Disappointment occurs when someone else is held responsible for the shortcomings while regret occurs when holding oneself responsible, for instance by regretting insisting instead of giving up or believing the administration would come through in the first place \parencite{vandijk2000}. In general, individuals engaging in often lengthy and complex administrative procedures can be assumed to have some prior expectations that these procedures will lead to a decent outcome. These expectations are beliefs that the administration with which they interact will yield meaningful results. Given the common appraisal pattern between disappointment and regret, the two emotions defining F4, these previously held beliefs were either stronger among these individuals or refuted more severely than other respondents scoring lower on that dimension. \par 
-
-Furthermore, F4 is composed of retrospective emotions, meaning emotions that compare past expectations with present outcomes unlike F2 and F3. F2 focuses on the current perceived injustice and considers potential paths of recourse. F3 respondents worry about the next steps. Yet, backward orientation is a characteristic of revising prior beliefs, \textcite{james11, grimme17} showed that citizens update their beliefs dynamically after receiving new information on administration performances. This dynamic belief update is what characterises F4 respondents : a deep reassessment of their perception of the administration and their relation with it. They are undergoing a disillusion. The distinctiveness of this profile is further supported empirically by its unique antecedent pattern in the regression analysis: unlike F2 and F3, disillusion is specifically predicted by prior expectations and online contact, suggesting a profile structured around the violation of pre-existing beliefs about administrative modernity rather than reactions to a specific procedural failure.
 
 
-\subsection*{Answering recommendations for the administration}
+The results support the central claim that citizen feedback should not be interpreted only through satisfaction or broad sentiment. The four-factor structure identifies four emotional profiles among citizens who leave public service feedback: satisfaction, moral revulsion, confusion, and disillusion. These profiles represent distinct ways of appraising administrative encounters. Satisfaction captures positive emotional expression; moral revulsion captures a morally charged rejection of the encounter as unfair or unacceptable; confusion captures anxious uncertainty about how to understand or complete a procedure; and disillusion captures disappointment and regret linked to violated expectations about the administration. Although the three negative profiles are correlated, their distinct antecedent patterns suggest that negative citizen feedback is not emotionally homogeneous. Administrative burden is therefore not only experienced as more or less costly, but as emotionally differentiated.
 
-The literature on organizational responses to citizen or customer feedback is uneven in its coverage. Most of it focuses on service failure and recovery, examining how organizations can restore satisfaction after a negative encounter \parencite{tax98,bell87}. In this context, dissatisfied individuals tend to expect compensation for the injustice they have experienced \parencite{thomassen17}, and the organizational responses that have received the most attention, explanations, apologies, reperformance, and monetary compensation, are designed to address precisely this type of grievance \parencite{folger98,shaw03,caillier23}. Testimonies shared in JDMA, however, differ from private-sector complaints in two important respects. First, for ethical reasons, the public sector cannot resort to monetary compensation or equivalent redress \parencite{thomassen17}. Second, not every comment in JDMA, not even every negative one, is the result of a service failure: some lament the absence of a specific service, others report not being eligible for one or not understanding why, and some are not complaints at all but inquiries. In all cases, because comments are anonymous, the written response is the only available strategy. A well-designed response strategy is always important; it is all the more so when it is the only recourse available and when what is at stake is the relation between an administration and its citizens.
 
-The four emotional profiles identified in this study shed light on the diversity of
-situations to which such a response strategy must be adapted:
+The positive profile is less differentiated than the negative profiles. This likely reflects the valence imbalance of the JDMA corpus: positive experiences are less frequent and tend to be shorter. A more granular analysis of positive emotional expression would require a corpus with more positive feedback or a sampling strategy focused specifically on positive cases.
 
-\begin{itemize}[nosep]
-  \item the satisfied,
-  \item the morally revulsed,
-  \item the confused,
-  \item and the disillusioned.
-\end{itemize}
 
-Of these four, only the morally revulsed align with the profile assumed by the
+
+Moral revulsion is best understood as a moralized and blame-oriented form of dissatisfaction. The factor combines anger, indignation, disgust, resentment, and perceived injustice, placing it close to what \textcite{haidt02} describes as “other-condemning” moral emotions. Following \textcite[978]{gewirth84}, Haidt defines moral issues as those that “must bear on the interest or welfare either of society as a whole or at least of persons other than the judge or agent.” This definition is important for interpreting F2 because the profile does not simply express personal inconvenience. It expresses the perception that the administrative encounter violates a broader standard of fairness, dignity, or acceptable treatment. The antecedent analysis supports this interpretation: moral revulsion is associated with perceived injustice, procedural absurdity, negative interaction with agents, and external attribution of blame. This profile therefore captures citizens who do not merely experience a procedure as difficult, but as unfair, illegitimate, or morally unacceptable.
+
+
+
+
+Confusion captures an anxious form of procedural uncertainty. Although the retained items are anguish, anxiety, and worry, the profile is not simply general anxiety. It is associated with feeling powerless, missing information, procedural complexity, and ongoing procedures, a pattern aligned with \textcite{lazarus84a}. This pattern is consistent with appraisal theories of anxiety, which link anxiety to situations in which individuals perceive that demands exceed their resources or coping capacity \parencite{zohar10}. In administrative encounters, this means that citizens are not only lacking information; they are unable to translate available information into a clear course of action. The negative association with completed procedures further supports this interpretation: confusion is strongest when citizens still face uncertain next steps. The prospect of the difficulty ahead is more daunting when it is ahead. 
+
+
+
+
+Whereas F2 and F3 are primarily reactions to the specific administrative procedure, F4 is distinct because it represents a revision of prior beliefs. F4 is composed of disappointment and regret, two emotions that share a common appraisal pattern: outcomes falling short of expectations and comparison with a counter-factual, better alternative. Disappointment generally occurs when the outcome is attributed to someone else, while regret occurs when individuals attribute the outcome partly to themselves, for instance by regretting that they insisted, did not give up earlier, or believed that the administration would eventually provide a satisfactory resolution \parencite{vandijk2000}. In administrative settings, citizens who engage in lengthy or complex procedures can reasonably be assumed to hold some expectation that the procedure will lead to a meaningful outcome. These expectations are also beliefs about the administration's competence and responsiveness. Given the common appraisal pattern of disappointment and regret, the two emotions defining F4 suggest either that high-scoring respondents held stronger prior beliefs, or that their experience contradicted those beliefs more severely.
+
+
+
+F4 is also composed of retrospective emotions, meaning emotions that compare past expectations with present outcomes. This distinguishes it from F2 and F3. F2 focuses on a current perceived injustice and often implies blame or possible recourse. F3 is oriented toward uncertainty about the next steps of the procedure. By contrast, F4 is backward-looking: citizens compare what they expected from the administration with what actually occurred. This retrospective orientation is consistent with research showing that citizens update their beliefs dynamically after receiving new information about administrative performance \parencite{grimme17, james11}. F4 therefore captures a deeper reassessment of citizens' perception of the administration and their relationship to it. They are not merely disappointed by a specific obstacle; they are undergoing a broader disillusion. This interpretation is further supported by the antecedent pattern in the regression analysis: disillusion is associated with prior expectations and online contact, suggesting a profile structured around the violation of pre-existing beliefs about administrative modernity rather than merely a reaction to a specific procedural failure.
+
+
+
+
+\subsection{Theoretical implications for administrative burden research}
+
+The findings suggest that administrative burden should be understood not only as a set of costs but also as a set of appraised meanings. Learning costs, compliance costs, psychological costs, and violated expectations may all generate dissatisfaction, but they do so through different emotional pathways. Confusion points to resource insufficiency and uncertainty; moral revulsion points to perceived injustice and blame; disillusion points to violated expectations about administrative competence or modernization. Burdens therefore do not simply accumulate into dissatisfaction; they shape whether citizens experience the encounter as confusing, unjust, or disillusioning.
+
+This distinction matters because each profile implies different consequences for citizen-state relations. Confusion may discourage completion or increase dependence on guidance; moral revulsion may motivate complaint and blame; disillusion may undermine trust and willingness to engage with the administration in the future. The contribution is therefore not only methodological. Measuring discrete emotional profiles reveals different meanings of burden in citizen-state encounters and suggests that future administrative burden research should examine not only whether burdens deter access or reduce satisfaction, but also which emotional appraisals they generate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{Implications for administrative responses to citizen feedback}
+
+
+
+
+If these profiles correspond to different appraisals of administrative burden, they should also call for different administrative responses. A single feedback-management strategy aimed at restoring satisfaction is unlikely to address all forms of negative feedback. The practical implication of the model is therefore diagnostic: administrations should distinguish whether a comment expresses moral revulsion, confusion, or disillusion before deciding how to respond.
+
+
+
+The literature on organizational responses to citizen or customer feedback is uneven in its coverage. Most of it focuses on service failure and recovery, examining how organizations can restore satisfaction after a negative encounter \parencite{bell87, tax98}. In this literature, dissatisfied individuals are often understood as seeking redress for a perceived failure or injustice \parencite{thomassen17}. The organizational responses that have received the most attention (explanations, apologies, reperformance and monetary compensation) are therefore designed primarily to address this type of grievance \parencite{folger98,shaw03,caillier23}. Testimonies shared on JDMA, however, differ from private-sector complaints in two important respects. First, for ethical and institutional reasons, public organizations cannot generally rely on monetary compensation or equivalent redress \parencite{thomassen17}. Second, not every comment on JDMA, not even every negative one, describes a discrete service failure: some lament the absence of a specific service, others report not being eligible for one or not understanding why, and some are closer to inquiries than complaints. In all cases, because comments are anonymous, the written response is often the only available strategy. A well-designed response strategy is therefore important not only for service recovery, but also for managing the relationship between administrations and citizens.
+
+
+The four profiles suggest four corresponding response logics: acknowledging positive feedback, addressing perceived injustice, reducing procedural confusion, and responding to disillusion. 
+
+
+\begin{table}[htbp]
+\centering
+\caption{Emotional profiles and administrative response logics}
+\label{tab:response_logics}
+\small
+\begin{tabular}{p{2.7cm}p{3.5cm}p{4cm}p{4cm}}
+\toprule
+Profile & Dominant appraisal & Administrative meaning & Response logic \\
+\midrule
+Satisfaction & Positive confirmation & The interaction met or exceeded expectations & Acknowledge, thank, and learn from positive cases \\
+Moral revulsion & Injustice, blame, norm violation & The encounter is perceived as unfair or unacceptable & Acknowledge harm, explain, justify, apologise, or signal accountability \\
+Confusion & Resource insufficiency and uncertainty & The citizen does not know what to do or how to proceed & Provide clear guidance, next steps, and actionable information \\
+Disillusion & Violated expectations & The encounter undermines confidence in the administration & Acknowledge systemic shortcomings and signal credible improvement \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Of these four profiles, only the morally revulsed align with the profile assumed by the
 service recovery literature: a citizen who has experienced a clear injustice, seeks
 to assign responsibility, and expects an adequate organisational response
 \parencite{davidow03, doring22}. For this group, the established literature on
@@ -1419,30 +1540,57 @@ of explanations an agent can offer:
   \item apologies: taking responsibility and expressing sympathy or remorse.
 \end{itemize}
 
-A meta-analysis by \textcite{shaw03} found that explanations, either excuses or justifications, significantly reduce perceived injustice. The adequacy of the explanation, however, matters even more than its type, suggesting that an inadequate explanation may be worse than none at all. What determines adequacy, though, the authors did not investigate. The relative effectiveness of explanation types remains debated. \textcite{doring22} finds that justifications significantly reduce anger among vindictive complainers, those seeking to assign blame, while excuses, if anything, increase it. \textcite{caillier23} further argues that an empathetic apology reduces perceptions of injustice, and that its empathetic and credible character accounts for the divergence with \textcite{doring22}. This aligns with \textcite{bradley12}, who found that while any explanation outperforms silence, the type of explanation only matters when it is credible, and in such cases, an apology has the greatest impact on satisfaction. Given that morally revulsed respondents in JDMA perceived an injustice and feel the need to blame some external entity, offering both a justification and empathy to acknowledge their anger would mitigate this profile’s emotions best.
-
-The three remaining profiles require responses that the service recovery literature, focused primarily on injustice and compensation, has not specifically theorised for these emotional configurations. Some relevant guidance can nonetheless be drawn from adjacent literatures. Regarding satisfied citizens, the literature does not address how organisations should respond to positive feedback, perhaps because the risk of eroding engagement or trust is perceived as negligible and the common intuition is that there is no benefit.
+A meta-analysis by \textcite{shaw03} found that explanations, either excuses or justifications, significantly reduce perceived injustice. The adequacy of the explanation, however, matters even more than its type, suggesting that an inadequate explanation may be worse than none at all. What determines adequacy, though, the authors did not investigate. The relative effectiveness of explanation types remains debated. \textcite{doring22} finds that justifications significantly reduce anger among vindictive complainers, those seeking to assign blame, while excuses, if anything, increase it. \textcite{caillier23} further argues that an empathetic apology reduces perceptions of injustice, and that its empathetic and credible character accounts for the divergence with \textcite{doring22}. This aligns with \textcite{bradley12}, who found that while any explanation outperforms silence, the type of explanation only matters when it is credible, and in such cases, an apology has the greatest impact on satisfaction. Given that morally revulsed respondents in JDMA perceived an injustice and externalise blame on some external entity, responses that combine credible justification with empathy are likely to be better suited to this profile than silence or responsibility-shifting excuses.
 
 
-The confused are unlikely to be reacting to a service failure in the classic sense. Their comments suggest they are seeking information about how to access a service or understand an administrative procedure, they face an obstacle, not an injustice.cTheir motivation is therefore informational rather than compensatory, and the most appropriate organisational response is information provision, rather than an apology or justification. They need a solution rather than psychological compensation \parencite{gelbrich11}.
 
-The disillusioned, finally, present perhaps the most theoretically distinct profile. Unlike the morally revulsed, whose indignation is directed at a specific agent or decision, the disillusioned appear to have lost confidence in the administration more broadly. Their emotional state implies a prior positive expectation that has been repeatedly or structurally violated. Standard recovery strategies centred on a single encounter are unlikely to be sufficient for this group. Restoring their trust may require responses that go beyond the individual interaction, acknowledging systemic shortcomings and
-demonstrating a credible commitment to improvement.
+Taken together, this literature suggests that responses to morally revulsed citizens should address responsibility and fairness directly. Depending on the case, this may require an apology, a justification of the rule, an explanation of constraints, or a correction of the procedure. However, referential accounts are risky in public administration because they may appear dismissive or disrespectful. Similarly, excuses that shift responsibility may intensify moral revulsion if citizens interpret them as avoidance of accountability.
+
+
+Satisfied citizens require a different logic. The service recovery literature has little to say about positive feedback, perhaps because the risks associated with non-response appear lower than in negative cases. Yet positive comments can still be administratively useful. They identify practices, agents, or procedures that citizens experience as clear, respectful, or effective. Responding to satisfied citizens may therefore serve two purposes: acknowledging the contribution and using positive feedback as evidence of what works.
+
+
+
+Confused citizens require a different response. Their comments indicate uncertainty, lack of actionable information, and difficulty anticipating the next procedural step. For this group, a response that merely apologises for inconvenience may be insufficient. The priority is to reduce learning costs by providing clear information, sequencing the next steps, identifying the competent office, and explaining what the citizen can realistically do. The relevant administrative response is therefore not only empathic but instructional \parencite{gelbrich11}.
+
+
+
+Disillusioned citizens pose a different challenge. Their emotional response is not only directed at an immediate obstacle but at a violated expectation about the administration itself. A narrow response explaining a single procedural failure may therefore miss the point. These citizens require signals that the administration recognizes the broader problem: the complexity of the procedure, the failure of digital simplification, or the mismatch between official promises and lived experience. Responses to disillusion should therefore acknowledge systemic shortcomings and, where possible, indicate credible avenues for improvement.
+
+
 
 \subsection*{Limitations and future research}
 
-Several limitations of this study should be acknowledged. The principal limitation concerns the manual annotation of antecedents. The 399 verbatim comments were coded by a single researcher, which ensures internal consistency but precludes the assessment of inter-rater reliability. This only affects the regression analysis of antecedents and not the psychometric measurement model. The annotation sample, though drawn to ensure representation across emotional dimensions, remains small relative to the corpus, and the findings on antecedents should be treated as exploratory rather than confirmatory. %Replication with multi-rater coding and a larger annotated sample is a clear priority for future research. \par
 
-Second, the misspecification of the F1 regression model means that the antecedents of positive emotional responses remain uncharacterised. The predictor set was constructed around negative administrative experiences, and a dedicated study of the antecedents of satisfaction would complement the findings reported here. \par
+Several limitations of this study should be acknowledged. The principal limitation concerns the manual annotation of antecedents. The 399 comments used in the antecedent analysis were coded by a single researcher. This ensured coding consistency but precluded the assessment of inter-rater reliability. Importantly, this limitation affects only the exploratory regression analysis of antecedents, not the psychometric measurement model estimated on the full corpus. The annotation sample was selected to ensure representation across emotional dimensions, but it remains small relative to the corpus. The findings on antecedents should therefore be treated as exploratory rather than confirmatory. Replication with multi-rater coding and a larger annotated sample is a clear priority for future research.
 
-Third, the corpus is restricted to a single French platform targeting a specific institutional context. While the psychometric model may generalise to other administrative feedback contexts, this cannot be assumed without replication on corpora from other countries, languages, or feedback channels. The valence imbalance inherent to unsolicited complaint data also limits the granularity of the positive emotion dimension, as discussed in the Data section. \par
+Second, the misspecification of the F1 regression model means that the antecedents of positive emotional responses remain undercharacterised. The predictor set was constructed primarily around negative administrative experiences. A dedicated study of the antecedents of satisfaction and positive emotional expression would therefore complement the findings reported here.
 
-Finally, the zero-shot classification approach represents a double-edged sword, while enabling large-scale analysis without annotated training data, this large scale introduces measurement uncertainty because it is too large to be verified; the NLP model may misclassify emotionally ambiguous. Although, examples of comments using irony that was properly detected assuage this fear. Not using annotated training data means that this approach is easier to implement but probably less accurate than a specifically trained NLP model on this context.
+Third, the corpus is restricted to a single French platform embedded in a specific institutional context. While the psychometric model may generalise to other administrative feedback contexts, this cannot be assumed without replication on corpora from other countries, languages, or feedback channels. The valence imbalance inherent to unsolicited complaint data also limits the granularity of the positive emotion dimension, as discussed in the Data section.
 
+Fourth, the zero-shot classification approach is a double-edged sword. It enables large-scale analysis without annotated training data, but it also introduces measurement uncertainty because model outputs cannot be manually verified at full scale. The model may misclassify emotionally ambiguous comments, especially those using irony, indirectness, or domain-specific administrative vocabulary. Although manual inspection suggested that some ironic comments were classified appropriately, future work should compare zero-shot outputs with domain-specific supervised models trained on annotated administrative feedback.
+
+A further limitation is that the analysis captures emotional expression rather than internal emotional states. This distinction is theoretically acceptable for our purposes, because expressed emotion is the form through which citizens communicate administrative experience to the state. However, the model should not be interpreted as measuring citizens’ private feelings directly.
 
 
 
 \section{Conclusion}
+
+This article began from a simple claim: citizens do not merely experience more or less dissatisfaction when they encounter administrative burden. They experience different kinds of emotional appraisal. A confusing procedure, an unfair decision, and a failed digital service may all generate negative feedback, but they do not communicate the same relationship to the state. Treating these reactions as equivalent instances of dissatisfaction risks obscuring the meanings citizens attach to administrative encounters.
+
+To address this problem, the article brought appraisal theory into dialogue with administrative burden theory. Administrative burdens are not only learning costs, compliance costs, or psychological costs imposed on citizens; they are also situations that citizens interpret. Those interpretations shape whether an encounter is experienced as confusing, unjust, disappointing, or reassuring. The central contribution of the article is therefore to show that administrative burden is emotionally differentiated.
+
+The empirical analysis of more than 125,000 comments submitted to JDMA supports this argument. NLP-derived emotion indicators, modelled as observed indicators in a latent measurement framework, reveal four emotional profiles in citizen feedback: satisfaction, moral revulsion, confusion, and disillusion. These profiles are not reducible to positive or negative sentiment. The exploratory antecedent analysis further suggests that they are associated with different features of administrative encounters. Perceived injustice, procedural absurdity, negative interaction with agents, and external attribution of blame are associated with moral revulsion. Powerlessness, missing information, procedural complexity, and ongoing procedures are associated with confusion. Prior expectations, online contact, and complexity are associated with disillusion.
+
+These findings contribute to administrative burden research by shifting attention from the amount of burden citizens experience to the meaning they attach to it. Learning costs may generate confusion when citizens cannot transform information into action. Psychological costs may generate moral revulsion when citizens perceive unfairness, disrespect, or futility. Compliance costs and failed digital procedures may generate disillusion when they violate expectations of competence, accessibility, or administrative modernization. This emotional differentiation matters because each profile implies a different relationship to the state: confusion may increase dependence on guidance, moral revulsion may motivate blame and complaint, and disillusion may undermine confidence in administrative institutions.
+
+The article also makes a methodological contribution. It shows how unsolicited citizen feedback can be analysed at scale without treating NLP outputs as direct measures of internal emotional states. Instead, NLP-derived scores can be used as indicators whose validity depends on psychometric structure, theoretical interpretability, and association with substantively meaningful antecedents. This approach positions NLP not as a substitute for interpretation, but as a tool for theory-driven measurement.
+
+For public organizations, moving beyond satisfaction means making feedback more diagnostic. A negative comment may express confusion, moral revulsion, or disillusion, and each calls for a different administrative response. Confused citizens need guidance and actionable information. Morally revulsed citizens need acknowledgement, explanation, justification, or accountability. Disillusioned citizens need credible recognition that the problem may extend beyond a single procedural obstacle. Recognizing these differences can help administrations interpret feedback not only as a performance signal, but as evidence of how citizens emotionally experience the state.
+
+
+
+
 
 %This article set out to address two related gaps in the public administration literature: the absence of a validated instrument for measuring discrete citizen emotions at scale, and the limited understanding of the cognitive antecedents that distinguish different emotional responses to administrative experiences. \par
 %

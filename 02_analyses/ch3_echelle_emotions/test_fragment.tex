@@ -1,0 +1,545 @@
+% 01_donnees_jdma.tex
+% Fragment subfile : peut être compilé seul ou via these.tex.
+\documentclass[../../these_test.tex]{subfiles}
+\begin{document}
+
+\section{Données}
+
+
+Les données analysées dans cette thèse résultent d'une exploitation par Traitement Automatique du Langage Naturel (TALN) de commentaires d'usagers des services publics. Ces commentaires proviennent d'un site de réclamations géré par l'administration, \emph{Je donne mon avis}. L'ensemble des verbatims a ensuite été traité et labellisé à l'aide de modèles de réseaux de neurones utilisés en intelligence artificielle. \par
+
+
+
+\subsection{Les données de \emph{Je donne mon avis}}
+
+%\paragraph{Présentation de la plateforme JDMA} A
+
+La plateforme \emph{Je donne mon avis} (JDMA) est un dispositif public français de recueil des retours d'expérience des usagers des services publics, géré par la Direction Interministérielle de la Transformation Publique (DITP). Mise en place dans une logique d'amélioration continue de l'action publique, JDMA permet aux citoyens d'évaluer leurs démarches administratives et d'exprimer leurs perceptions à l'issue d'une interaction avec une administration. Les usagers peuvent notamment formuler un commentaire textuel décrivant leur expérience. Sur cette plateforme, les usagers demeurent entièrement anonymes, car toute expérience publiée sur la plateforme, ainsi que la réponse de l'administration, est visible par l'ensemble des utilisateurs du site. \par
+
+%\paragraph{Procédure de publication sur JDMA} B
+
+Le processus de publication d'une expérience sur JDMA commence par une phase de modération. Des modérateurs externes vérifient chaque contribution afin de s'assurer qu'elle est conforme aux règles de la plateforme : le commentaire doit décrire une expérience avec l'administration, ne pas contenir d'injures, ne comporter aucune donnée personnelle et être rédigé en français... Certains commentaires sont immédiatement rejetés, d'autres sont publiés sans modification, tandis que, pour d'autres encore, les modérateurs proposent une suggestion de modification à l'usager, qui est publiée si elle est acceptée. Quelques expériences nécessitant un arbitrage plus sensible sont transmises à la DITP. À la suite de la publication d'une expérience, la ou les administrations visées peuvent répondre à l'usager, qui a alors la possibilité d'évaluer cette réponse comme utile ou non. Les visiteurs du site peuvent consulter les expériences publiées, indiquer s'ils ont ou non vécu une expérience similaire et, eux aussi, évaluer la réponse de l'administration. \par
+
+%\paragraph{Données incluses dans JDMA} C
+
+JDMA contient aujourd'hui plus de 130~000 expériences publiées depuis 2019. Celles-ci concernent plus de 300 administrations différentes. La base de données comprend les expériences elles-mêmes, leur titre, leur date de publication, le sentiment exprimé par l'usager, la structure visée et l'administration à laquelle elle est rattachée, le nombre d'individus déclarant avoir vécu une expérience similaire, la réponse de l'administration, l'évaluation de cette réponse par l'auteur de l'expérience, ainsi que les évaluations formulées par les visiteurs du site. \par
+
+Les données utilisées pour cette comparaison méthodologique ont été arrêtées au 2 décembre 2024 inclus, il y avait 65~535 expériences publiées remontant jusqu'au 22 mars 2019. Parmi elles, 77\% expériences sont négatives, 18\% sont positives et 5\% sont neutres (figure~\ref{fig:distrib_ressenti}). 508 structures différentes sont ciblées, parfois plusieurs le sont par une même expérience. Les consulats et ambassades étant inclus dans cette initiative, les expériences peuvent provenir du monde entier. Cependant 89\% d'entre elles proviennent de France. La Direction Interministérielle de la Transformation Publique (DITP) qui gère ce projet garantit une réponse à tout usager, à ce jour 91\% des expériences s'adressant à une structure appartenant au dispositif JDMA ont reçu au moins une réponse. \par
+
+\begin{figure}[ht]
+    \centering
+    % First figure on the left
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+\caption{Distribution des sentiments des usagers.}        
+        \includegraphics[width=\linewidth]{distributions_ressenti}
+        
+        \label{fig:distrib_ressenti}
+    \end{minipage}
+%    \hfill % Horizontal space between the two figures
+%    % Second figure on the right
+%    \begin{minipage}[t]{0.48\textwidth}
+%        \centering
+%        \caption{Distribution des scores de valence par méthode.}
+%        \includegraphics[width=\linewidth]{Distributions}
+%        
+%        \label{fig:distributions}
+%    \end{minipage}
+\end{figure}
+
+
+\subsection{Traitement TALN des commentaires de \emph{Je donne mon avis}}
+
+\subsubsection{Analyse TALN des émotions}
+
+L'analyse des émotions dans les verbatims s'inscrit dans le prolongement des travaux sur l'analyse du sentiment. Celle-ci vise à étudier les opinions, sentiments, jugements ou attitudes exprimés à l'égard d'une entité tierce, telle qu'un produit, un service ou une organisation \parencite{liu12}. Cette analyse peut être menée à différents niveaux de granularité, allant du texte complet — par exemple un commentaire publié en ligne — à des unités plus fines comme la phrase ou le mot. Ainsi, au sein d'un commentaire exprimant une forte colère à l'encontre de la difficulté d'une démarche, un consommateur peut simultanément manifester de la gratitude envers les agents ayant apporté leur aide. Le sentiment global d'un texte ne correspond donc pas nécessairement à l'agrégation mécanique des sentiments exprimés dans chacune de ses composantes. Ce constat vaut également pour les émotions. \par
+
+Les travaux fondateurs de \textcite{pang02} ont contribué de manière décisive à structurer ce champ de recherche en proposant l'analyse automatique des revues de films à partir des notes qui leur étaient associées. Pour la première fois, l'attention des chercheurs s'est déplacée des thématiques abordées vers la polarité des sentiments exprimés (positifs ou négatifs). Depuis, l'analyse du sentiment s'est constituée comme un domaine à part entière. L'analyse des émotions représente une extension et un raffinement de cette approche, en permettant d'identifier le type d'émotion exprimé au-delà de sa seule valence. Elle rend ainsi possible la distinction entre des émotions négatives de nature différente, telles que la peur et la colère, bien qu'elles partagent une polarité commune. \par 
+
+
+\subsubsection{Choix de la méthode et du modèle TALN}
+
+Parmi les méthodes d'analyse du langage, il est possible de distinguer deux grandes familles : les approches lexicales et les approches fondées sur l'apprentissage automatique. À celles-ci s'ajoutent des approches hybrides combinant ces deux logiques. \par 
+
+Les approches lexicales, historiquement les plus anciennes, reposent sur l'utilisation d'un lexique associant à chaque mot une ou plusieurs émotions. La construction de ce lexique constitue l'étape la plus coûteuse du processus. Une fois celui-ci établi, l'algorithme consiste essentiellement à agréger les valeurs associées aux mots du texte \parencite{hemmatian19}. Les performances de ces méthodes dépendent fortement de l'adéquation du lexique au contexte d'analyse, ce qui limite leur transférabilité et rend leur adaptation particulièrement chronophage \parencite{ligthart21}. En contrepartie, elles ne nécessitent pas de données d'entraînement annotées, dont la constitution représente également un coût important. \par
+
+Les approches fondées sur l'apprentissage automatique sont plus récentes et aujourd'hui largement répandues. Leur principe général consiste à entraîner un modèle sur des données labellisées, puis à l'appliquer à de nouveaux textes afin de leur attribuer un ou plusieurs labels émotionnels. Ces méthodes se distinguent principalement par leur paradigme d'apprentissage : supervisé, non supervisé ou hybride \parencite{ligthart21}. Les approches supervisées offrent généralement de meilleures performances, au prix d'un coût élevé en données annotées et en ressources computationnelles \parencite{hemmatian19}. \par 
+
+À l'inverse, les méthodes non supervisées connaissent des progrès rapides, notamment grâce aux avancées en inférence en langage naturel et aux techniques d'apprentissage sans entraînement préalable (\emph{zero-shot learning}), qui permettent d'estimer la proximité sémantique entre un texte et un label non observé lors de l'entraînement. Les méthodes d'apprentissage profond, fondées sur les réseaux de neurones, occupent aujourd'hui une place centrale dans ce champ de recherche. \par
+
+Dans cette thèse, la méthode retenue repose sur un modèle d'inférence de type \emph{Zero-shot Learning} (ZSL), qui ne nécessite aucun entraînement supplémentaire sur des données annotées. Plus spécifiquement, le moteur utilisé est \emph{mDeBERTa}, un modèle multilingue incluant le français. Pour chaque label émotionnel considéré, le modèle produit une probabilité comprise entre 0 et 1 indiquant la probabilité que ce label soit associé au texte correspondant. Un ensemble initial de 76 labels liés aux émotions a été sélectionné, avant d'être éventuellement réduit. Les labels sont : \begin{quote}
+\small
+Abandon, Acceptation, Affection, Amour, Amusement, Angoisse, Anxiété, Apathie, Apaisement, Appartenance, Appréhension, Arbitraire, Bonheur, Calme, Colère, Confusion, Confiance, Considération, Découragement, Déception, Dégoût, Dépit, Désespoir, Désir, Détachement, Détermination, Détresse, Dignité, Doute, Égalité, Engagement, Enthousiasme, Équité, Espérance, Espoir, Étonnement, Excitation, Fatigue administrative, Fierté, Frustration, Gratitude, Honte, Humiliation, Impatience, Impuissance, Incertitude, Incompréhension, Indifférence, Indignation, Inquiétude, Insatisfaction, Joie, Lassitude, Maîtrise, Mépris, Motivation, Optimisme, Passivité, Persevérance, Pessimisme, Peur, Plaisir, Rassurance, Regret, Renoncement, Respect, Résignation, Revendication, Réjouissance, Satisfaction, Sécurité, Sentiment d’abandon, Sentiment d’injustice, Soulagement, Surprise, Tranquillité, Tristesse.
+\end{quote}
+
+\subsubsection{Choix des labels analysés}
+
+La liste des labels considérés a été initialement  choisie avec l'intention d'être le plus large possible. Les différents labels proviennent de trois origines différentes :
+\begin{enumerate}
+	\item Des noms d'émotion ou de sentiment.
+	\item Des mots liés aux caractéristiques des émotions mentionnés dans la littérature des émotions, comme «\;Maitrîse\;» et «\;Incertitude\;».
+	\item Des mots liés au sentiment d'injustice qui est récurrent dans la littérature sur les usagers de l'administration publique comme «\;Équité\;».
+\end{enumerate}
+
+La liste des labels a ensuite été réduite en deux étapes. La première étape est d'éliminer les labels dont la probabilité n'est supérieure à 0,3 que dans moins de 5\% des expériences. Pour chaque label restant, des commentaires JDMA ont été aléatoirement sélectionnées parmi les milles ayant eu le plus haut score. Les labels sémantiquement incohérents avec les commentaires lus ont été éliminé. Les labels sélectionnées pour être des items sont listés dans le tableau~\ref{tab:label_selec} et leur distribution dans la figure~\ref{fig:dis_labels} avec la moyenne indiquée par un losange blanc.
+
+\begin{table}[H]
+\caption{Labels conservés et supprimés à chaque étape}
+\label{tab:label_selec}
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+\multicolumn{4}{c}{Labels sélectionnés (41)}\\
+\midrule
+Angoisse & Anxiété & Apaisement & Appréhension\\
+Bonheur & Calme & Colère & Confusion\\
+Confiance & Découragement & Déception & Dégoût\\
+Dépit & Détermination & Désespoir & Détresse\\
+Doute & Enthousiasme & Étonnement & Frustration\\
+Gratitude & Honte & Impuissance & Incertitude \\
+Indignation & Incompréhension & Inquiétude & Insatisfaction\\
+Lassitude & Persevérance & Plaisir & Rassurance\\
+Regret & Réjouissance & Renoncement & Résignation\\
+Satisfaction & Sentiment d'abandon & Sentiment d'injustice & Surprise\\
+Tranquillité & & &\\
+\midrule
+\multicolumn{4}{c}{Labels éliminés pour fréquence faible (20)}\\
+\midrule
+Abandon & Affection & Amour & Amusement\\
+Appartenance & Arbitraire & Désir & Détachement\\
+Dignité & Égalité & Équité & Espérance\\
+Espoir & Excitation & Humiliation & Joie\\
+Mépris & Motivation & Peur & Respect\\
+
+\midrule
+\multicolumn{4}{c}{Labels éliminés pour manque de cohérence avec le contenu des expériences (15)}\\
+\midrule
+Acceptation & Apathie & Considération & Engagement\\
+Indifférence & Fatigue administrative & Fierté & Maîtrise\\
+Optimisme & Passivité & Pessimisme & Revendication\\
+Sécurité & Soulagement & Tristesse &\\
+\bottomrule
+
+\end{tabular}
+
+\end{table} 
+
+
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Distributions des probabilités par label}
+  \includegraphics[scale=0.67]{distributions_deberta.png}
+  \label{fig:dis_labels}
+\end{figure}
+
+\break
+
+
+\section{Analyse factorielle}
+
+L'analyse factorielle appliquée aux probabilités associées à chaque label vise à identifier les dimensions latentes structurant l'expression émotionnelle des usagers dans les commentaires de JDMA. À partir des scores continus produits par le modèle TALN, cette approche permet de dépasser l'analyse isolée des émotions pour proposer une représentation synthétique en facteurs et théoriquement interprétable des grandes composantes émotionnelles sous-jacentes. \par
+
+La démarche retenue repose sur une stratégie inspirée de \textcite{guenoun16}, en deux étapes complémentaires : une phase exploratoire, suivie d'une phase confirmatoire. L'analyse factorielle exploratoire (AFE) a pour objectif de dégager la structure latente des données sans imposer a priori de contraintes fortes sur le nombre de facteurs ou leur composition. Elle permet ainsi de formuler des hypothèses concernant le regroupement des labels émotionnels, leur cohérence interne et les relations potentielles entre facteurs. Ces hypothèses sont ensuite évaluées et consolidées dans une seconde étape à l'aide d'un model ESEM confirmatoire.  \par
+
+\subsection{Analyse factorielle exploratoire}
+
+Les analyses exploratoires visent à identifier la structure factorielle sous-jacente aux scores émotionnels générés par le modèle TALN. Elles permettent une sélection des labels à conserver par itération selon des critères d'importance explicative et des critères de spécificité. 
+\par
+
+Ainsi, l'importance explicative d'un label est suggérée s'il a un poids factoriel, c'est-à-dire une influence sur l'analyse, et nulle s'il est entièrement décorrélé du sujet. Un label est considéré comme spécifique si celui-ci explique une dimension particulière et complexe s'il en influence plusieurs.  \par 
+
+\subsubsection{L'analyse factorielle est appropriée.}
+D'après le test de Kaiser–Meyer–Olkin, la mesure globale est très élevée (MSA = 0,97) ce qui indique une forte variance commune aux différents labels et le test de sphéricité de Bartlett est significatif ($\chi^2(820) = 4\,781\,321$, $p < 0,001$), rejetant l’hypothèse d’une matrice identité. Ces deux tests suggèrent que l'AFE est appropriée avec ces données. Les choix des paramètres utilisés sont résumé dans la table~\ref{tab:efa_params}. \par
+  
+
+
+\begin{table}[h]
+\centering
+\caption{Paramètres de l’analyse factorielle exploratoire (AFE)}
+\label{tab:efa_params}
+\begin{tabular}{p{3.5cm} p{3cm} p{7.5cm}}
+\toprule
+\textbf{Paramètre} & \textbf{Choix retenu} & \textbf{Justification} \\
+\midrule
+Matrice d’entrée & Matrice de corrélations (Spearman) &
+Les variables correspondent à des probabilités bornées entre 0 et 1, présentant des distributions asymétriques ; la corrélation de Spearman est plus robuste que Pearson dans ce contexte. \\
+
+Méthode d’extraction & Minimum Residuals (MINRES) &
+Méthode adaptée aux grands échantillons et ne supposant pas la normalité multivariée, contrairement au maximum de vraisemblance \parencite{fabrigar99}. \\
+
+Rotation & Oblimin (oblique) &
+Les dimensions émotionnelles sont théoriquement et empiriquement corrélées ; une rotation oblique permet d’estimer ces corrélations entre facteurs \parencite{barrett98, watson88}. \\
+
+Nombre de facteurs & Déterminé par analyse parallèle &
+L’analyse parallèle est privilégiée aux critères de Kaiser ou du scree plot seul, car elle offre une meilleure protection contre la surextraction des facteurs \parencite{zwick86}. \\
+
+
+Taille de l’échantillon & $n = 63\,524$ &
+Pour permettre une validation interne, l'analyse a été menée sur un échantillon aléatoire contenant la moitié des données. \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Critères d'affinement du modèle.}
+
+L'analyse exploratoire permet de réduire la liste des labels selon leur pertinence pour le modèle recherché. Les labels sont appelés items dans le contexte d'analyse factorielle. Les 42 items ont été filtrés selon la règle dite « 0,40–0,30–0,20 » proposée par \textcite{howard16}. Cette règle empirique vise à garantir une structure factorielle lisible et interprétable, en limitant les problèmes de charges croisées (\emph{cross-loadings}). Elle recommande de ne conserver que les items satisfaisant simultanément les trois conditions suivantes : \begin{itemize}
+	\item présenter un poids factoriel supérieur à 0{,}40 sur au moins un facteur,
+	\item présenter un poids inférieur à 0{,}30 sur le deuxième facteur principal,
+	\item présenter un écart supérieur à 0{,}20 entre les poids des deux principaux facteurs.
+\end{itemize} \par 
+
+\subsubsection{Structure factorielle finale.}
+La solution finale résulte d'un processus itératif en 15 étapes. À chaque itération, les items ne respectant la règle «\;0,40-0,30-0,20\;» ont été éliminés, soit 59 items éliminés. Les 17 items restants sont repartis sur 4 facteurs. Cette structure finale est présentée dans le tableau~\ref{tab:efa_results} et synthétisée dans la figure~\ref{fig:path_efa4}. Les quatre facteurs extraits expliquent 89~\% de la variance totale, avec des contributions respectives de 33~\%, 30~\%, 16~\% et 11~\%. La complexité moyenne des items est excellente ($M = 1.1$), indiquant que chaque item sature principalement sur un seul facteur. \par
+
+
+\textbf{Facteur 1 : Émotions positives} (33~\% de variance). Ce facteur regroupe six items reflétant des états affectifs positifs de valence élevée : Bonheur ($\lambda = 1.02$), Réjouissance ($\lambda = 1.00$), Enthousiasme ($\lambda = 0.96$), Plaisir ($\lambda = 0.90$), Gratitude ($\lambda = 0.86$) et Tranquillité ($\lambda = 0.76$). L'ensemble des saturations sont élevées ($\lambda > .75$) et les communalités excellentes ($h^2 > .80$), à l'exception de Tranquillité ($h^2 = .80$). \par 
+
+\textbf{Facteur 2 : Indignation morale} (30~\% de variance). Six items composent ce facteur, capturant des émotions de colère orientées vers l'injustice perçue : Indignation ($\lambda = 1.05$), Colère ($\lambda = 0.99$), Dégoût ($\lambda = 0.84$), Sentiment d'injustice ($\lambda = 0.74$), Dépit ($\lambda = 0.73$) et Insatisfaction ($\lambda = 0.72$). Ce facteur se distingue des émotions de tristesse par sa dimension de protestation active. \par 
+
+\textbf{Facteur 3 : Anxiété} (16~\% de variance). Trois items reflètent des états d'appréhension et d'inquiétude face à l'incertitude : Anxiété ($\lambda = 1.01$), Angoisse ($\lambda = 0.86$) et Inquiétude ($\lambda = 0.86$). Les saturations élevées et homogènes témoignent de la cohérence interne de cette dimension. \par 
+
+\textbf{Facteur 4 : Déception} (11~\% de variance). Deux items capturent des réactions à des attentes non satisfaites : Déception ($\lambda = 0.82$) et Regret ($\lambda = 0.74$). Bien que ce facteur comporte peu d'items, leur cohérence conceptuelle et leurs saturations substantielles justifient son maintien. \par 
+
+\begin{table}[htbp]
+\centering
+\caption{Analyse Factorielle exploratoire}
+\label{tab:efa_results}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Item} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{$h^2$} & \textbf{com} \\
+\midrule
+\multicolumn{7}{l}{\textit{Facteur 1: Émotions positives}} \\
+Bonheur & 1.02 & & & & 0.97 & 1.0 \\
+Réjouissance & 1.00 & & & & 0.96 & 1.0 \\
+Enthousiasme & 0.96 & & & & 0.90 & 1.0 \\
+Plaisir & 0.90 & & & & 0.93 & 1.1 \\
+Gratitude & 0.86 & & & & 0.83 & 1.0 \\
+Tranquillité & 0.76 & & & & 0.80 & 1.1 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Facteur 2: Indignation}} \\
+Indignation & & 1.05 & & & 0.99 & 1.0 \\
+Colère & & 0.99 & & & 0.96 & 1.0 \\
+Dégoût & & 0.84 & & & 0.89 & 1.1 \\
+Sentiment d'injustice & & 0.74 & & & 0.78 & 1.1 \\
+Dépit & & 0.73 & & & 0.93 & 1.2 \\
+Insatisfaction & & 0.72 & & & 0.90 & 1.3 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Facteur 3: Anxiété}} \\
+Anxiété & & & 1.01 & & 0.94 & 1.0 \\
+Angoisse & & & 0.86 & & 0.93 & 1.1 \\
+Inquiétude & & & 0.86 & & 0.81 & 1.1 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Facteurr 4: Déception}} \\
+Déception & & & & 0.82 & 0.90 & 1.1 \\
+Regret & & & & 0.74 & 0.76 & 1.1 \\
+\midrule
+SS loadings & 5.55 & 5.03 & 2.74 & 1.85 & & \\
+Proportion of variance & 0.33 & 0.30 & 0.16 & 0.11 & & \\
+Cumulative variance & 0.33 & 0.62 & 0.78 & 0.89 & & \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item \textit{Note.} AFE, $N = 63{,}524$. Charges factorielles $> 0.40$ seulement. $h^2$ = communalité; com = complexité. complexité par item moyenne = 1.1. RMSR = 0.01; TLI = 0.889; RMSEA = 0.156 [0.155, 0.157].
+\end{tablenotes}
+\end{table}
+
+
+
+
+\begin{table}[htbp]
+\centering
+\caption{Corrélations interfacteurs}
+\label{tab:factor_correlations}
+\begin{tabular}{lcccc}
+\toprule
+ & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} \\
+\midrule
+F1: Émotions positives & 1.00 & & & \\
+F2: Indignation & $-0.72$ & 1.00 & & \\
+F3: Anxiété & $-0.38$ & 0.41 & 1.00 & \\
+F4: Déception & $-0.56$ & 0.59 & 0.52 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le tableau~\ref{tab:factor_correlations} présente les corrélations entre les quatre facteurs. Comme attendu pour une rotation oblique, les facteurs sont modérément à fortement corrélés. Les émotions positives (F1) présentent des corrélations négatives substantielles avec l'indignation ($r = -.72$), la déception ($r = -.56$) et l'anxiété ($r = -.38$), reflétant l'opposition de valence attendue. \par 
+
+Les émotions négatives présentent entre elles des corrélations positives modérées à fortes : indignation et déception ($r = .59$), anxiété et déception ($r = .52$), indignation et anxiété ($r = .41$). Ces intercorrélations suggèrent un facteur d'ordre supérieur d'affect négatif, tout en justifiant le maintien de facteurs distincts de premier ordre. \par 
+
+
+\subsubsection{Indices d'ajustement}
+
+Les indices d'ajustement indiquent une solution acceptable mais perfectible. La racine carrée moyenne des résidus (RMSR) est excellente (RMSR = 0.01), suggérant un résidu minimal après extraction des facteurs. Le Tucker-Lewis Index (TLI = 0.889) se situe légèrement en deçà du seuil conventionnel de .90, tandis que le RMSEA (0.156, IC 90~\% [0.155, 0.157]) dépasse largement le seuil de .08. Cette discordance entre indices s'explique par la taille d'échantillon élevée ($N = 63\,524$), qui rend le $\chi^2$ et les indices qui en dépendent (RMSEA) hypersensibles aux écarts mineurs du modèle. \par 
+
+
+
+
+
+
+
+
+\begin{figure}[htbp]
+\caption{Diagramme de chemin de la solution AFE à 4 facteurs ($|r| \geq .30$ uniquement, $N = 63{,}524$)}
+\label{fig:path_efa4}
+\centering
+\resizebox{!}{\textwidth}{%
+\begin{tikzpicture}[
+  factor/.style={
+    draw, rectangle, rounded corners=4pt,
+    text centered, align=center,
+    minimum width=3.2cm, minimum height=0.9cm,
+    font=\small\bfseries, line width=1.2pt
+  },
+  item/.style={
+    draw, rectangle,
+    fill=white, text centered, align=center,
+    minimum width=3.5cm, minimum height=0.55cm,
+    font=\footnotesize, line width=0.6pt
+  },
+  correlation/.style={
+    <->, dashed, darkgray!80, line width=0.8pt
+  }
+]
+
+%% ============================================================
+%% COULEURS PAR FACTEUR
+%% ============================================================
+\definecolor{colF1}{RGB}{52,  168, 83}   % vert   — émotions positives
+\definecolor{colF2}{RGB}{220, 50,  47}   % rouge  — colère/indignation
+\definecolor{colF3}{RGB}{70,  130, 180}  % bleu   — anxiété
+\definecolor{colF4}{RGB}{230, 159, 0}    % orange — tristesse/déception
+
+%% ============================================================
+%% FACTEURS (colonne gauche)
+%% ============================================================
+\node[factor, fill=colF1!25, draw=colF1, anchor=west] (F1) at (-2,  -0.2)    {F1\\Émotions positives};
+\node[factor, fill=colF2!25, draw=colF2, anchor=west] (F2) at (-2, -4.7)    {F2\\Indignation};
+\node[factor, fill=colF3!25, draw=colF3, anchor=west] (F3) at (-2, -9.5)   {F3\\Anxiété};
+\node[factor, fill=colF4!25, draw=colF4, anchor=west] (F4) at (-2, -12.2)  {F4\\Déception};
+
+%% ============================================================
+%% ITEMS F1 (MR1) — épaisseur proportionnelle à la saturation
+%% ============================================================
+\node[item] (bonheur)       at (6,  0.0)  {Bonheur (1.02)};
+\node[item] (rejouissance)  at (6, -0.7)  {Réjouissance (1.00)};
+\node[item] (enthousiasme)  at (6, -1.4)  {Enthousiasme (0.96)};
+\node[item] (plaisir)       at (6, -2.1)  {Plaisir (0.90)};
+\node[item] (gratitude)     at (6, -2.8)  {Gratitude (0.86)};
+\node[item] (tranquillite)  at (6, -3.5)  {Tranquillité (0.76)};
+
+\draw[->, >=stealth, colF1, line width=3.0pt] (F1) -- (bonheur.west);
+\draw[->, >=stealth, colF1, line width=3.0pt] (F1) -- (rejouissance.west);
+\draw[->, >=stealth, colF1, line width=2.7pt] (F1) -- (enthousiasme.west);
+\draw[->, >=stealth, colF1, line width=2.4pt] (F1) -- (plaisir.west);
+\draw[->, >=stealth, colF1, line width=2.2pt] (F1) -- (gratitude.west);
+\draw[->, >=stealth, colF1, line width=1.9pt] (F1) -- (tranquillite.west);
+
+%% ============================================================
+%% ITEMS F2 (MR3)
+%% ============================================================
+\node[item] (indignation)   at (6, -4.6)  {Indignation (1.05)};
+\node[item] (colere)        at (6, -5.3)  {Colère (0.99)};
+\node[item] (degout)        at (6, -6.0)  {Dégoût (0.84)};
+\node[item] (injustice)     at (6, -6.7)  {Sent. injustice (0.74)};
+\node[item] (depit)         at (6, -7.4)  {Dépit (0.73)};
+\node[item] (insatisf)      at (6, -8.1)  {Insatisfaction (0.72)};
+
+\draw[->, >=stealth, colF2, line width=3.0pt] (F2) -- (indignation.west);
+\draw[->, >=stealth, colF2, line width=2.9pt] (F2) -- (colere.west);
+\draw[->, >=stealth, colF2, line width=2.2pt] (F2) -- (degout.west);
+\draw[->, >=stealth, colF2, line width=1.9pt] (F2) -- (injustice.west);
+\draw[->, >=stealth, colF2, line width=1.9pt] (F2) -- (depit.west);
+\draw[->, >=stealth, colF2, line width=1.8pt] (F2) -- (insatisf.west);
+
+%% ============================================================
+%% ITEMS F3 (MR2)
+%% ============================================================
+\node[item] (anxiete)       at (6, -9.4)  {Anxiété (1.01)};
+\node[item] (angoisse)      at (6, -10.1) {Angoisse (0.86)};
+\node[item] (inquietude)    at (6, -10.8) {Inquiétude (0.86)};
+
+\draw[->, >=stealth, colF3, line width=3.0pt] (F3) -- (anxiete.west);
+\draw[->, >=stealth, colF3, line width=2.2pt] (F3) -- (angoisse.west);
+\draw[->, >=stealth, colF3, line width=2.2pt] (F3) -- (inquietude.west);
+
+%% ============================================================
+%% ITEMS F4 (MR4)
+%% ============================================================
+\node[item] (deception)     at (6, -12.2) {Déception (0.82)};
+\node[item] (regret)        at (6, -12.9) {Regret (0.74)};
+
+\draw[->, >=stealth, colF4, line width=2.1pt] (F4) -- (deception.west);
+\draw[->, >=stealth, colF4, line width=1.9pt] (F4) -- (regret.west);
+
+%% ============================================================
+%% CORRÉLATIONS ENTRE FACTEURS (|r| ≥ .30 uniquement)
+%% ============================================================
+% MR1 - MR3 : -0.72
+\draw[correlation, bend left=0]
+  (F1.west) to node[right, font=\tiny\bfseries] {$-.72$} (F2.west);
+
+% MR1 - MR2 : -0.38
+\draw[correlation, bend right=25]
+  (F1.west) to node[left, font=\tiny\bfseries] {$-.38$} (F3.west);
+
+% MR1 - MR4 : -0.56
+\draw[correlation, bend right=35]
+  (F1.west) to node[left, font=\tiny\bfseries] {$-.56$} (F4.west);
+
+% MR3 - MR2 : 0.41
+\draw[correlation, bend right=0]
+  (F2.west) to node[right, font=\tiny\bfseries] {$.41$} (F3.west);
+
+% MR3 - MR4 : 0.59
+\draw[correlation, bend right=25]
+  (F2.west) to node[left, font=\tiny\bfseries] {$.59$} (F4.west);
+
+% MR2 - MR4 : 0.52
+\draw[correlation, bend right=0]
+  (F3.west) to node[right, font=\tiny\bfseries] {$.52$} (F4.west);
+
+\end{tikzpicture}
+}
+
+\end{figure}
+
+
+\subsubsection{Validation interne des échelles}
+
+La fiabilité de chaque sous-échelle a été évaluée par l'alpha de Cronbach 
+(tableau~\ref{tab:reliability}). L'ensemble des facteurs présente une cohérence 
+interne satisfaisante à excellente, avec des alphas variant de .79 à .95.
+
+Le facteur \textbf{Émotions positives} ($\alpha = .95$, IC 95\% [.95, .95]) 
+montre une excellente homogénéité. Les six items présentent des corrélations 
+item-total corrigées élevées ($.76 \leq r_{\text{cor}} \leq .98$), et la 
+corrélation moyenne inter-items ($\bar{r} = .76$) se situe dans la fourchette 
+optimale recommandée par \textcite{clark95}, suggérant que les items 
+mesurent le même construct sans redondance excessive.
+
+Le facteur \textbf{Indignation} ($\alpha = .91$, IC 95\% [.91, .91]) atteint 
+également une excellente cohérence interne ($\bar{r} = .62$). Les six items 
+capturant colère morale, dégoût et sentiment d'injustice forment une dimension 
+homogène et fiable.
+
+Le facteur \textbf{Anxiété} ($\alpha = .79$, IC 95\% [.79, .79]), composé de 
+trois items, présente une cohérence acceptable ($\bar{r} = .64$). Bien que 
+légèrement en deçà du seuil de .80, cette valeur demeure satisfaisante compte 
+tenu du faible nombre d'items \parencite{cortina93}. La corrélation 
+moyenne inter-items élevée témoigne néanmoins d'une forte cohésion conceptuelle.
+
+Le facteur \textbf{Déception} ($\alpha = .80$, IC 95\% [.80, .80]) atteint 
+une bonne cohérence interne malgré sa composition minimale de deux items 
+($\bar{r} = .67$). Cette fiabilité justifie le maintien de cette dimension 
+dans la structure factorielle finale.
+
+La taille exceptionnelle de l'échantillon ($N = 63{,}524$) confère une précision 
+remarquable aux estimations, comme en témoignent les intervalles de confiance 
+extrêmement resserrés (tous $\leq .01$ de largeur). Ces résultats attestent de 
+l'homogénéité interne de chaque dimension émotionnelle identifiée et constituent 
+un pré-requis essentiel à l'utilisation de scores composites dans les analyses 
+ultérieures.
+
+
+\begin{table}[H]
+\centering
+\caption{Indices de cohérence interne des échelles factorielles}
+\label{tab:reliability}
+\begin{tabular}{lccccl}
+\toprule
+\textbf{Facteur} & \textbf{Items} & \textbf{$\alpha$} & \textbf{$\bar{r}$} & \textbf{IC 95\%} & \textbf{Évaluation} \\
+\midrule
+F1: Émotions positives & 6 & .95 & .76 & [.95, .95] & Excellente \\
+F2: Indignation        & 6 & .91 & .62 & [.91, .91] & Excellente \\
+F3: Anxiété            & 3 & .79 & .64 & [.79, .79] & Acceptable \\
+F4: Déception          & 2 & .80 & .67 & [.80, .80] & Bonne \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item \textit{Note.} $N = 63{,}524$. $\alpha$ = alpha de Cronbach ; $\bar{r}$ = corrélation moyenne inter-items ; IC = intervalle de confiance à 95\% (méthode de Feldt, 1965). Critères d'évaluation : $\alpha \geq .90$ = excellente ; $\alpha \geq .80$ = bonne ; $\alpha \geq .70$ = acceptable. Les intervalles de confiance très resserrés reflètent la précision permise par la taille de l'échantillon.
+\end{tablenotes}
+\end{table}
+
+
+
+
+
+
+
+
+
+
+L'AFE révèle une structure émotionnelle à quatre dimensions clairement différenciées : une dimension de valence positive (émotions positives) et trois dimensions d'affect négatif distinguées par leur orientation (indignation morale), leur degré d'incertitude (anxiété) et leur rapport aux attentes (déception). Cette structure à quatre facteurs, issue d'un processus rigoureux de raffinage itératif sur un échantillon de plus de 63\,000 observations, constitue une base empirique solide pour les analyses subséquentes.
+
+
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Distributions des scores par pondération}
+  \includegraphics[scale=0.5]{distributions_scores_factoriels.png}
+  \label{fig:dis_scores}
+\end{figure}
+
+
+\subsection{Analyse confirmatoire factorielle}
+
+L'analyse confirmatoire permet de valider ou non la structure suspectée dans la phase exploratoire et illustrée en figure~\ref{fig:path_efa4}. Les deux méthodes possibles sont l'analyse factorielle confirmatoire (CFA) et l'analyse factorielle exploratoire structurelle (ESEM). La méthode CFA impose des contraintes strictes sur la structure à confirmer telle que d'imposer à chaque item de ne charger que sur un seul facteur. Or dans le contexte des émotions, supposées être corrélées, cette contrainte est trop stricte. Pour cette raison la méthode adoptée ici est l'ESEM qui permet plus de flexibilité en autorisant une charge faible de chaque item sur d'autres facteurs \parencite{asparouhov09}. \par 
+
+Avant de réaliser l'ESEM, l'analyse exploratoire a été réalisée à nouveau sur le deuxième échantillon pour validation croisée et réplique bien les résultats trouvés sur le premier échantillon. L'ESEM a ensuite été utilisée pour confirmer la structure à 4 facteurs : émotions positives, indignation, anxiété et déception. 
+
+La structure résultante de l'AFE est globalement validée. Les 4 facteurs sont stables et les indices d'ajustement valident la structure comme acceptable (CFI = 0.938, RMSR = 0.025, TLI = 0.887). Cependant, certains items sont instables entre l'AFE et l'ESEM. Notamment, les items Angoisse, Dépit et inquiétude ont des saturations croisées faibles sur d'autre facteurs et Insatisfaction qui a des saturations croisées importantes. 
+
+\begin{table}[htbp]
+\centering
+\caption{Saturations factorielles standardisées de l'ESEM}
+\label{tab:esem}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Item} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{$h^2$} & \textbf{com} \\
+\midrule
+\multicolumn{7}{l}{\textit{Émotions positives}} \\
+Bonheur & \textbf{1.00} & & & & .976 & 1.0 \\
+Réjouissance & \textbf{.93} & & & & .820 & 1.0 \\
+Plaisir & \textbf{.93} & & & & .926 & 1.0 \\
+Gratitude & \textbf{.85} & & & & .757 & 1.0 \\
+Enthousiasme & \textbf{.78} & & & & .563 & 1.0 \\
+Tranquillité & \textbf{.72} & & & & .608 & 1.1 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Indignation morale}} \\
+Colère & & \textbf{.96} & & & .942 & 1.0 \\
+Indignation & & \textbf{.95} & & & .929 & 1.0 \\
+Dépit & & \textbf{.76} & & & .797 & 1.1 \\
+Sentiment d'injustice & & \textbf{.72} & & & .543 & 1.0 \\
+Dégoût & & \textbf{.52} & & & .252 & 1.0 \\
+Insatisfaction\textsuperscript{a} & $-.38$ & .34 & & .35 & .737 & 3.0 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Anxiété}} \\
+Angoisse & & & \textbf{.98} & & 1.00 & 1.1 \\
+Anxiété & & & \textbf{.79} & & .610 & 1.0 \\
+Inquiétude & & & \textbf{.54} & & .500 & 1.3 \\
+\addlinespace
+\multicolumn{7}{l}{\textit{Déception}} \\
+Déception & & & & \textbf{.93} & .902 & 1.0 \\
+Regret & & & & \textbf{.71} & .513 & 1.0 \\
+\midrule
+\multicolumn{7}{l}{\textit{Statistiques factorielles}} \\
+SS loadings & 5.52 & 4.85 & 2.61 & 1.85 & & \\
+Proportion Var & .32 & .29 & .15 & .11 & & \\
+Cumulative Var & .32 & .61 & .76 & .87 & & \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item \textit{Note.} $N = 63{,}524$. Seules les saturations $\geq |.30|$ sont affichées. Les saturations principales (attendues) en gras. $h^2$ = communalité (variance expliquée de l'item) ; com = complexité de Hofmann (1.0 = structure simple parfaite). Rotation géomine oblique. Estimateur MLR. Les quatre facteurs expliquent 87\% de la variance totale.
+\item \textsuperscript{a}Item à complexité élevée (charge substantiellement sur 3 facteurs).
+\end{tablenotes}
+\end{table}
+
+\end{document}
