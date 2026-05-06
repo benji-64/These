@@ -96,7 +96,7 @@ shapes.geometric, calc, fit, backgrounds, shadows, bending}
   backend=biber,
   style=apa
 ]{biblatex}
-\addbibresource{../ref.bib}
+\addbibresource{\subfix{../ref.bib}}
 
 % Mise en forme biblio
 \renewcommand*{\bibfont}{\normalsize}
@@ -171,7 +171,6 @@ shapes.geometric, calc, fit, backgrounds, shadows, bending}
   \tableofcontents
 }
 
-
 \mainmatter
 
 %\chapter{\textcolor{red}{Introduction}}
@@ -207,7 +206,11 @@ shapes.geometric, calc, fit, backgrounds, shadows, bending}
 
 \subfile{01_cadres_theoriques/ch1_relation_usager/02_relation_usager.tex}
 
-\chapter{Justice}
+\subfile{01_cadres_theoriques/satisfaction/satisfaction.tex}
+
+\subfile{01_cadres_theoriques/satisfaction/emotion_as_measure.tex}
+
+%\chapter{Justice}
 
 %\subfile{01_cadres_theoriques/ch1_relation_usager/04_justice.tex}
 
@@ -234,7 +237,7 @@ shapes.geometric, calc, fit, backgrounds, shadows, bending}
 %
 %
 %\subfile{Thèse/JPART.tex}
-\subfile{02_analyses/ch3_echelle_emotions/01_donnees_jdma.tex}
+\subfile{03_analyses/ch3_echelle_emotions/01_donnees_jdma.tex}
 
 % TODO: à réintégrer en français — version anglaise sous _publications/JPART/sections/methodology_and_results.tex
 %\subfile{02_analyses/ch3_echelle_emotions/02_methodologie_efa_esem.tex}

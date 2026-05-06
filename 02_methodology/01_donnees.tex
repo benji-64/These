@@ -1,0 +1,288 @@
+
+\documentclass[../these.tex]{subfiles}
+
+
+\begin{document}
+
+
+The empirical strategy proceeds in three stages. First, we collect open-access citizen feedback from the JDMA platform. Second, we use a multilingual zero-shot NLP model to assign emotion-label probabilities to each comment. Third, we filter candidate emotion labels and use the retained labels to estimate the latent emotional structure of citizen feedback. Figure~\ref{fig:pipeline} summarizes this data preparation and measurement pipeline.
+
+
+\begin{figure}[htbp] %pipeline
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance = 0.7cm and 2.2cm,
+    mainbox/.style = {
+        rectangle, rounded corners=5pt,
+		draw=black!50, line width=1.2pt,
+%        fill=black!8,
+        text width=4.2cm,
+        align=center,
+        font=\small,
+        inner sep=8pt,
+        minimum height=1.1cm
+    },
+    hlbox/.style = {
+        rectangle, rounded corners=5pt,    	
+        draw=black!70, line width=1.8pt,
+%    	fill=black!18,
+        text width=4.2cm,
+        align=center,
+        font=\small\bfseries,
+        inner sep=8pt,
+        minimum height=1.2cm
+    },
+    hlboxC/.style = {
+    rectangle, rounded corners=5pt,
+    draw=black!70, line width=1.8pt,
+%    fill=black!18,
+    text width=5.5cm,
+    align=center,
+    font=\small\bfseries,
+    inner sep=8pt,
+    minimum height=1.2cm
+    },
+    mainboxC/.style = {
+    rectangle, rounded corners=5pt,
+    draw=black!50, line width=1.2pt,
+%    fill=black!8,
+    text width=5.5cm,
+    align=center,
+    font=\small,
+    inner sep=8pt,
+    minimum height=1.1cm
+},
+    arrow/.style    = {->, >=stealth, line width=1.2pt, draw=black!65},
+    dasharrow/.style = {->, >=stealth, line width=0.9pt, dashed, draw=black!40},
+    header/.style   = {font=\normalsize\bfseries\scshape, text=black!75}
+]
+
+%%=============================================================
+%% COLUMN 1 — DATA COLLECTION
+%%=============================================================
+
+\node[hlbox] (jdma) {%
+    JDMA Platform\\[2pt]
+    \normalfont\footnotesize 508 agencies\\
+    March 2019 – Oct 2025};
+
+\node[mainbox, below=of jdma] (submit) {%
+    Citizens submit\\feedback anonymously};
+
+\node[mainbox, below=of submit] (moderate) {%
+    Human moderation\\
+    \normalfont\footnotesize insults, personal data,\\non-French removed};
+
+\node[mainbox, below=of moderate] (publish) {%
+    Published corpus};
+
+\node[hlbox, below=1cm of publish] (corpus) {%
+    127,095 comments\\[2pt]
+    \normalfont\footnotesize 72\% negative \quad
+    22\% positive \quad 7\% neutral};
+
+\draw[arrow] (jdma)     -- (submit);
+\draw[arrow] (submit)   -- (moderate);
+\draw[arrow] (moderate) -- (publish);
+\draw[arrow] (publish)  -- (corpus);
+
+
+
+
+%%=============================================================
+%% COLUMN 2 — NLP SCORING
+%%=============================================================
+
+\node[hlbox, anchor=north west] (model) at ([xshift=2.2cm] jdma.north east) {%
+    Multilingual AI model\\(mDeBERTa)\\[2pt]};
+
+\node[mainbox, below=0.95cm of model] (scoring) {%
+    Each comment is scored\\on each emotion label\\[2pt]
+    \normalfont\footnotesize producing a probability\\
+    between 0 and 1};
+
+\node[hlbox, below=of scoring, right= of corpus] (output) {%
+    Scored dataset\\[2pt]
+    \normalfont\footnotesize Ready for\\
+    psychometric analysis};
+
+\draw[arrow] (model)   -- (scoring);
+%\draw[arrow] (scoring) -- (output);
+
+%%=============================================================
+%% COLUMN 3 — LABEL CONSTRUCTION
+%%=============================================================
+
+\node[hlboxC, anchor= west] (labels76) at ([xshift=2.2cm] model.east) {%
+    76 candidate\\emotion labels\\[2pt]
+    \normalfont\footnotesize drawn from emotion research\\
+    and justice literature};
+
+\node[mainboxC, below=of labels76] (step1) {%
+    Filter 1: \\ Frequency check\\[2pt]
+    \footnotesize $p > .30$ in $\geq 5\%$ of texts\\
+    \footnotesize $-20$ labels};
+
+\node[mainboxC, below=of step1] (step2) {%
+    Filter 2: \\ Coherence check\\[2pt]
+    \footnotesize Two reviewers check that\\
+    each label matches the\\
+    comments it scores highest on\\
+    $-15$ labels};
+
+\node[hlboxC, below=of step2, right= of output] (labels41) {%
+    41 selected\\emotion labels};
+
+%\draw[arrow] (labels76) -- (step1);
+\draw[arrow] (step1)    -- (step2);
+\draw[arrow] (step2)    -- (labels41);
+
+%%=============================================================
+%% CROSS-COLUMN ARROWS
+%%=============================================================
+
+%% corpus feeds into scoring (col1 -> col2)
+\draw[arrow] (corpus.east) -- ++(0.4,0)
+    |-  (model.west);
+
+%% labels41 feeds into scoring (col3 -> col2)
+\draw[arrow] (labels41.west) -- (output.east);
+    
+\draw[arrow] (labels76.west) -- (model.east);
+
+\draw[arrow] (scoring.east) -- (step1.west);
+
+%%=============================================================
+%% COLUMN HEADERS
+%%=============================================================
+
+\node[header, anchor=north] (col1) 
+    at ([yshift=1.5cm] jdma.north) {\textsc{Data Collection}};
+\node[header, anchor=north] (col2) 
+    at ([yshift=1.5cm] model.north) {\textsc{NLP Scoring}};
+\node[header, anchor=north, text width=5cm, align=center] (col3) 
+    at ([yshift=1.5cm] labels76.north) 
+    {\textsc{Label Construction}\\\textsc{and Filtering}};
+
+\end{tikzpicture}
+}
+\caption{Data preparation and measurement pipeline}
+\label{fig:pipeline}
+\end{figure}
+
+
+
+
+
+
+
+
+
+\subsection{The \textit{JDMA} Platform}
+
+The data analysed in this article derive from the application of natural language processing to user comments collected by \textit{Je Donne Mon Avis}\footnote{\href{https://www.plus.transformation.gouv.fr}{https://www.plus.transformation.gouv.fr}} (JDMA) which translates to I Give My Opinion, a French public initiative for gathering citizen feedback on administrative services. The platform is managed by the Interministerial Directorate for Public Transformation (DITP) and was established with the goal of continuous improvement of public action. JDMA enables citizens to evaluate their administrative procedures, describe their experiences following an interaction with a public administration and report the sentiment they felt because of this experience (positive, neutral or negative). All submissions are made under conditions of full anonymity and are publicly visible once published. \par 
+
+
+
+Publication is subject to a moderation phase in which external human moderators verify that submissions comply with platform rules: comments must describe a genuine experience with the administration, must be free of insults and personal data, and must be written in French. Submissions may be published as submitted, published following an editorial suggestion accepted by the author, or rejected. A small proportion of sensitive cases are forwarded to the DITP for review. Following publication, the targeted administration may respond to the user, who can then rate the response as helpful or otherwise. Visitors to the site can independently indicate whether they have had a similar experience and rate the administration's response. The corpus should therefore be interpreted as a corpus of publicly submitted, moderated, and self-selected feedback rather than as a representative sample of all administrative experiences. This does not undermine its usefulness for studying emotional expression in citizen feedback, but it limits claims about the prevalence of emotions among all service users.
+
+
+
+At the time of data collection (frozen on 21\textsuperscript{st} October 2025), 127,095 experiences had been published since 22\textsuperscript{nd} March 2019, targeting 508 different agencies. Consistent with the literature on unsolicited feedback, the corpus, as reported by the users, is predominantly negative: 72\% of experiences express negative sentiment, 22\% positive, and 7\% neutral (Figure~\ref{tab:distrib_ressenti}). Because positive comments are less frequent, the model is less able to distinguish among positive emotional profiles. This imbalance may explain why positive emotions collapse onto a single dimension in the results. While the platform covers agencies including consulates and embassies in any country, 89\% originate from France. The DITP attempts to provide a response to all users. \par 
+
+
+
+%\begin{figure}[ht]
+%    \centering
+%    \begin{minipage}[t]{0.48\textwidth}
+%        \centering
+%\caption{Distribution of user sentiments as declared.}        
+%        \includegraphics[width=\linewidth]{Methodologie/Images/Distributions_sentiment}
+%        \label{fig:distrib_ressenti}
+%    \end{minipage}
+%\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Distribution of user sentiments as declared.}
+    \label{tab:distrib_ressenti}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Sentiment} & \textbf{Number} & \textbf{Frequency (\%)} \\
+        \midrule
+        Negative & 91,184 & 71.74 \\
+        Neutral  &  8,290 &  6.52 \\
+        Positive & 27,621 & 21.73 \\
+        \midrule
+        Total   & 127,095 & 100 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{2pt}
+\end{table}
+
+
+\subsection{NLP-based emotion scoring}
+
+For each comment and each candidate emotion label, the NLP model produced a probability score between 0 and 1 indicating the extent to which the label corresponded to the text.
+
+
+\subsubsection{Choice of Method and Model}
+
+NLP methods for emotion analysis fall broadly into two families: lexicon-based approaches and machine-learning-based approaches. Lexicon-based methods rely on a predefined vocabulary associating words with emotions; once constructed, the lexicon allows emotional content to be estimated by aggregating word-level scores across the text \parencite{hemmatian19}. Their performance depends heavily on how well the lexicon matches the analysis context, which limits transferability and makes domain adaptation costly \parencite{ligthart21}. They do not, however, require annotated training data. Machine-learning approaches --- and in particular deep learning methods based on neural networks --- have become dominant in recent years. They rely on training an algorithm on labelled data before applying it to new unlabelled data. Machine-learning approaches can be distinguished over their learning paradigm: supervised, unsupervised or hybrid  \parencite{ligthart21}. Supervised methods offer strong performance but require large volumes of annotated data and substantial computational resources \parencite{hemmatian19}. Unsupervised and zero-shot methods have advanced considerably with the development of natural language inference (NLI) techniques, which allow a model to estimate the semantic proximity between a text and a candidate label without having been trained on labelled examples of that label. \par 
+
+This article adopts a zero-shot learning (ZSL) approach, which eliminates the need for labelled training data in the target domain. Specifically, we use the multilingual \textit{mDeBERTa-v3-base-mnli-xnli} model \parencite{laurer22mdeberta}, which supports zero-shot inference across 100 languages including French. The model was pre-trained by Microsoft on the CC100 multilingual corpus and subsequently fine-tuned on the MNLI and XNLI datasets.  For each emotional label, the model produces a probability score between 0 and 1 indicating the estimated likelihood that the label characterises the corresponding text. All comments were kept in French. Candidate emotion labels were also provided in French, corresponding to the emotion terms listed in Table 3. For each comment-label pair, the model evaluated a natural language inference hypothesis of the form “the emotion in this text is [label].” We tested both a French and an English version of the hypothesis template. Although the labels themselves remained in French, the English template produced more coherent label assignments during manual inspection and was therefore retained for the analysis. Because template wording can affect zero-shot classification outputs, this choice should be understood as part of the measurement procedure rather than as a neutral preprocessing step. The subsequent label-coherence review was therefore used to remove labels whose highest-scoring comments did not substantively correspond to the intended emotion.
+
+\subsubsection{Label Selection}
+
+An initial set of 76 emotion-related labels was constructed to be as comprehensive as possible, drawing on three sources: (1) names of discrete emotions or feelings listed in reference lexical databases such as the Centre National de Ressources Textuelles et Lexicales (CNRTL); (2) appraisal-related constructs referenced in the emotions literature, such as \textit{mastery} (for dominance) and \textit{uncertainty}; and (3) concepts related to the sense of injustice, which figures prominently in research on public service users, such as \textit{equity}. The list was subsequently reduced in two steps. First, labels whose probability exceeded $.30$ in fewer than 5\% of comments were eliminated. Because no established threshold exists for retaining zero-shot emotion labels in this context, these cut-offs were chosen as pragmatic screening rules rather than as theoretically meaningful boundaries. Their purpose was to remove labels that were too rare or too weakly expressed to contribute reliably to the covariance structure used in factor analysis. Second, for each remaining label, two human reviewers inspected a random subset of comments drawn from the 1,000 highest-scoring comments for that label. Labels were retained only when both reviewers judged, without discussion, that the inspected comments were substantively consistent with the intended emotion label. The 41 labels retained for analysis are listed in Table~\ref{tab:label_selec}.
+
+
+
+
+
+\begin{table*}[htbp]
+\caption{Labels retained and removed at each step}
+\label{tab:label_selec}
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+\multicolumn{4}{c}{Selected labels for analysis (41)}\\
+\midrule
+Anguish & Anxiety & Appeasement & Apprehension\\
+Happiness & Calm & Anger & Confusion\\
+Trust & Discouragement & Disappointment & Disgust\\
+Resentment & Determination & Despair & Distress\\
+Doubt & Enthusiasm & Astonishment & Frustration\\
+Gratitude & Shame & Powerlessness & Uncertainty \\
+Indignation & Incomprehension & Worry & Dissatisfaction\\
+Weariness & Perseverance & Pleasure & Reassurance\\
+Regret & Delight & Renunciation & Resignation\\
+Satisfaction & Sense of abandonment & Sense of injustice & Surprise\\
+Tranquility & & &\\
+\midrule
+\multicolumn{4}{c}{Labels eliminated for low frequency (20)}\\
+\midrule
+Abandonment & Affection & Love & Amusement\\
+Belonging & Arbitrariness & Desire & Detachment\\
+Dignity & Equality & Equity & Hope (espérance)\\
+Hope (espoir) & Excitement & Humiliation & Joy\\
+Contempt & Motivation & Fear & Respect\\
+
+\midrule
+\multicolumn{4}{c}{Labels eliminated for lack of consistency with experience content (15)}\\
+\midrule
+Acceptance & Apathy & Consideration & Commitment\\
+Indifference & Administrative fatigue & Pride & Mastery\\
+Optimism & Passivity & Pessimism & Assertion\\
+Security & Relief & Sadness &\\
+\bottomrule
+
+\end{tabular}
+
+\end{table*} 
+
+
+
+\end{document}
