@@ -31,7 +31,7 @@ def clean_for_excel(val):
 df1.map(clean_for_excel).to_excel("data/processed/emotionsfinal.xlsx", index=False, engine="openpyxl")
 
 
-raw = pd.read_csv("data/raw/2026_05_08_DITP.csv", sep=';', encoding='utf-8')
+raw = pd.read_csv("data/raw/2026_05_12_DITP.csv", sep=';', encoding='utf-8')
 raw = raw.drop_duplicates()
 
 
@@ -109,3 +109,68 @@ plt.axvline(x=vline_x, color="black", linestyle="--", linewidth=1)
 plt.text(vline_x + 0.1, pivot.values.max() * 0.95, "Import dinum", fontsize=9, color="black")
 plt.tight_layout()
 plt.show()
+
+
+
+#%%
+
+id_cols = [c for c in df2.columns if c not in [
+    'Intitulé structure 1', 'Intitulé structure 2', 'Intitulé structure  3',
+    'Intitulé Typologie 1', 'Intitulé Typologie 2', 'Intitulé Typologie 3'
+]]
+
+df_struct = df2.melt(
+    id_vars=id_cols,
+    value_vars=['Intitulé structure 1', 'Intitulé structure 2', 'Intitulé structure  3'],
+    value_name='structure'
+).drop(columns='variable')
+
+df_typo = df2.melt(
+    id_vars=id_cols,
+    value_vars=['Intitulé Typologie 1', 'Intitulé Typologie 2', 'Intitulé Typologie 3'],
+    value_name='typologie'
+).drop(columns='variable')
+
+df3 = df_struct.assign(typologie=df_typo['typologie']).dropna(subset=['structure', 'typologie'])
+
+
+df4 = df3.drop(columns=[
+    'Pseudonyme usager', 'Posté comme',
+    'ID typologie 1', 'Code Postal typologie 1', 'Pays Typologie  1', 'Canaux Typologie 1',
+    'ID typologie 2', 'Code Postal typologie 2 ', 'Pays Typologie 2', 'Canaux Typologie 2 ',
+    'ID typologie 3', 'Code Postal typologie 3 ', 'Pays Typologie 3', 'Canaux Typologie 3',
+    'ID structure 1', 'Statut réponse structure  1', 'Réponse structure 1',
+    'Evaluation utile réponse structure 1 par visiteurs',
+    'Evaluation inutile réponse structure 1 par visiteurs',
+    'Evaluation  réponse structure 1 par auteur', 'Actions structure 1',
+    'ID structure 2', 'Statut réponse structure 2', 'Réponse structure 2',
+    'Evaluation utile réponse structure 2 par visiteurs',
+    'Evaluation inutile réponse structure 2 par visiteurs',
+    'Evaluation  réponse structure 2 par auteur', 'Actions structure 2',
+    'ID structure 3 ', 'Statut réponse structure 3', 'Réponse structure  3',
+    'Evaluation utile réponse structure 3 par visiteurs',
+    'Evaluation inutile réponse structure 3 par visiteurs',
+    'Evaluation  réponse structure 3 par auteur', 'Actions structure 3',
+    'Clé de tracking', 'Date de premiere réponse', 'Audio',
+    'Taux de similarité réponse IA structure 1',
+    'Taux de similarité réponse IA structure 2',
+    'Taux de similarité réponse IA structure 3',
+    'Écrit le', 'Description_y', 'Accessibilité', 'Information/Explication',
+    'Relation', 'Réactivité', 'Simplicité/Complexité',
+    'Expériences Similaires', 'Amélioration de service à considérer',
+    'Tags Métiers'
+])
+#%%
+
+foo = pd.read_excel("data/raw/structure_2026_05.xlsx", engine='openpyxl')
+
+df4=df3.merge(foo, left_on='structure', right_on='Intitulé de la structure', how='left')
+
+
+reseau_stats = (
+    df4.groupby('Reseau', dropna=False)
+    .size()
+    .reset_index(name='n')
+    .assign(pct=lambda x: (x['n'] / x['n'].sum() * 100).round(2))
+    .sort_values('n', ascending=False)
+)

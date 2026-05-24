@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/blevy/Documents/Dauphine/Ecrits/Thèse/Code/**)",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 ants_prop.py)"
+    ]
+  }
+}
