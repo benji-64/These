@@ -5,6 +5,7 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 import matplotlib.pyplot as plt
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
+import matplotlib.dates as mdates
 
 
 
@@ -174,3 +175,132 @@ reseau_stats = (
     .assign(pct=lambda x: (x['n'] / x['n'].sum() * 100).round(2))
     .sort_values('n', ascending=False)
 )
+
+
+#%%
+
+df4["Reseau"].value_counts()
+
+tags = ['satisfait', 'ecoeure', 'confus', 'desillusion', 'neutral']
+
+colors = {
+    'satisfait':  'green',
+    'ecoeure':    'red',
+    'confus':     'orange',
+    'desillusion':'steelblue',
+    'neutral':    'grey'
+}
+
+# ── Loop over each Reseau value ───────────────────────────────────────────────
+for reseau in sorted(df4["Reseau"].dropna().unique()):
+
+    subset = df4[df4["Reseau"] == reseau].copy()
+    subset["Date de publication"] = pd.to_datetime(
+        subset["Date de publication"], errors="coerce"
+    )
+    subset = subset[
+        subset["Date de publication"].notna() &
+        (subset["Date de publication"] >= "2025-05-01") &
+        (subset["Date de publication"] < "2026-05-01") &
+        subset["tag"].isin(tags)
+    ].copy()
+
+    if subset.empty:
+        continue
+
+    # ── Monthly counts ────────────────────────────────────────────────────────
+    monthly_counts = (
+        subset
+        .groupby([
+            pd.Grouper(key="Date de publication", freq="MS"),  # Month Start
+            "tag"
+        ])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(columns=tags, fill_value=0)
+    )
+
+    # ── Monthly proportions ───────────────────────────────────────────────────
+    monthly_prop = monthly_counts.div(monthly_counts.sum(axis=1), axis=0)
+
+    # ── Plot ──────────────────────────────────────────────────────────────────
+    fig, ax = plt.subplots(figsize=(13, 5))
+
+    for tag in tags:
+        ax.plot(
+            monthly_prop.index,
+            monthly_prop[tag],
+            label=tag,
+            color=colors[tag],
+            linewidth=1.8
+        )
+
+    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=3))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+    plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
+
+    ax.set_ylim(0, 1)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda y, _: f"{y:.0%}"))
+    ax.set_ylabel("Monthly proportion")
+    ax.set_xlabel("")
+    ax.set_title(f"Emotion proportions — {reseau}", pad=12)
+    ax.legend(title="Tag", bbox_to_anchor=(1.02, 1), loc="upper left", frameon=False)
+    ax.spines[["top", "right"]].set_visible(False)
+
+    plt.tight_layout()
+    plt.show()
+
+#%%
+    # ── Aggregate over full period ────────────────────────────────────────────────
+
+    reseaux_keep = [
+        "France Titres-ANTS",
+        "CNAV",
+        "CNAM",
+        "CAISSE NATIONALE DES ALLOCATIONS FAMILIALES",
+        "DGGN",
+        "INPI-Institut National de la Propriété Industrielle"
+    ]
+
+    totals = (
+        df4[
+            df4["Reseau"].isin(reseaux_keep) &
+            df4["Date de publication"].notna() &
+            (df4["Date de publication"] >= "2025-05-01") &
+            (df4["Date de publication"] < "2026-05-01") &
+            df4["tag"].isin(tags)
+            ]
+        .groupby(["Reseau", "tag"])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(columns=tags, fill_value=0)
+    )
+
+    props = totals.div(totals.sum(axis=1), axis=0)
+    props = props[totals.sum(axis=1) >= 1000]
+
+    # ── Plot ──────────────────────────────────────────────────────────────────────
+    fig, ax = plt.subplots(figsize=(13, 5))
+
+    bottom = np.zeros(len(props))
+    for tag in tags:
+        ax.bar(
+            props.index,
+            props[tag],
+            bottom=bottom,
+            label=tag,
+            color=colors[tag]
+        )
+        bottom += props[tag].values
+
+    ax.set_ylim(0, 1)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda y, _: f"{y:.0%}"))
+    ax.set_ylabel("Proportion")
+    ax.set_xlabel("")
+    ax.set_title("Proportion d'émotions par réseau (Avril 2025 – Avril 2026)", pad=12)
+    plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
+    ax.legend(title="Tag", bbox_to_anchor=(1.02, 1), loc="upper left", frameon=False)
+    ax.spines[["top", "right"]].set_visible(False)
+
+    plt.tight_layout()
+    plt.show()
