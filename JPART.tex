@@ -30,6 +30,7 @@
 %\makeatother
 
 \usepackage{siunitx}
+\usepackage{authblk}
 
 %-
 % MISE EN PAGE
@@ -150,16 +151,19 @@ shapes.geometric, calc, positioning, fit, backgrounds, shadows, arrows.meta, pos
 \vbadness=10000   % same for vertical
 \raggedbottom
 
-\title{Beyond Satisfaction: Discrete Emotions and Administrative Burden in Citizen Feedback}
+\title{Beyond Satisfaction: Discrete Emotions and Administrative Burdens in Citizen Feedback}
 
-\author{Benjamin Levy\\
-\tiny University Paris Dauphine-PSL
-\and Marcel Guenoun\\
-\tiny Ministry of Economy, Paris, France
-\and Christophe Benavent\\
-\tiny University Paris Dauphine-PSL} %\thanks{Corresponding author: email@university.edu}\\}
+\author{}
+%\author[a]{Benjamin Levy}
+%\author[b]{Marcel Guenoun}
+%\author[a]{Christophe Benavent}
 
-\date{May 2026}
+\date{}
+
+%\affil[a]{\tiny University Paris Dauphine-PSL}
+%\affil[b]{\tiny Ministry of Economy, Paris, France}
+
+
 
 \begin{document}
 
@@ -167,47 +171,70 @@ shapes.geometric, calc, positioning, fit, backgrounds, shadows, arrows.meta, pos
 	\maketitle
 %	\begin{@twocolumnfalse}
     	\begin{abstract}
-Citizen feedback is often analysed through satisfaction scores or broad sentiment measures, yet such measures obscure the different emotional meanings citizens attach to administrative encounters. This article argues that administrative burden is not only experienced as more or less costly, but as emotionally differentiated. Drawing on appraisal theory and administrative burden theory, we theorize that learning costs, psychological costs, compliance demands, and violated expectations should be associated with distinct emotional profiles in citizen feedback. Empirically, we analyse more than 125,000 comments submitted to Je Donne Mon Avis, a French public feedback platform. We use a multilingual zero-shot NLP model to generate emotion-label probabilities, then treat these outputs as observed indicators in a latent measurement framework. Exploratory factor analysis and exploratory structural equation modelling identify four emotional profiles: satisfaction, moral revulsion, distress, and disillusion. An exploratory hand-coded antecedent analysis further suggests that these profiles are associated with different features of administrative encounters: perceived injustice and blame with moral revulsion, missing information and procedural complexity with distress, and prior expectations and digital contact with disillusion. The article contributes to administrative burden research by showing that burdens are not only costly but emotionally structured. It also shows how unsolicited citizen feedback can be used for theory-driven emotion measurement when NLP outputs are validated rather than treated as direct measures of citizens’ internal states.
+Citizen feedback is typically analysed through satisfaction scores or broad sentiment, yet such measures collapse the distinct emotional meanings citizens attach to administrative encounters. Drawing on appraisal theory and administrative burden theory, this article argues that learning, compliance, and psychological costs, together with violated expectations, are not experienced as undifferentiated dissatisfaction but as theoretically distinct emotional profiles, giving each burden type an emotional signature. We analyse more than 125,000 comments submitted to Je Donne Mon Avis, a French public feedback platform. A multilingual zero-shot NLP model (mDeBERTa) generates emotion-label probabilities that we treat as observed indicators rather than direct measures of internal states; exploratory factor analysis and exploratory structural equation modelling are then used to recover their latent structure. The analysis identifies four emotional dimensions: satisfaction, moral revulsion, distress, and disillusion. These dimensions are not reducible to positive–negative sentiment. An exploratory, hand-coded antecedent analysis links these profiles to different features of encounters: perceived injustice and external blame to moral revulsion; missing information, powerlessness, and procedural complexity to distress; and prior expectations and digital contact to disillusion. The article contributes to administrative burden theory by reframing burdens through their appraised meanings rather than only accumulated costs, and shows how unsolicited citizen feedback can support theory-driven emotion measurement when NLP outputs are psychometrically validated rather than taken at face value.
 
 		\end{abstract}
     	\vspace{1cm}
 %  	\end{@twocolumnfalse}
 
-\noindent\textbf{Keywords:} administrative burden, citizen feedback, discrete emotions, appraisal theory, natural language processing, public service satisfaction
+\noindent\textbf{Keywords:} administrative burden, emotions, NLP, public service satisfaction
 
-\tableofcontents
+%\tableofcontents
 
 \section{Introduction}
-When citizens interact with public administrations, they do not merely evaluate service quality; they interpret what the encounter reveals about the state. A delayed benefit decision, an incomprehensible online form, and a disrespectful exchange with an administrative agent may all create dissatisfaction, but they do not produce the same emotional experience. One citizen may feel confused, another morally outraged, another disillusioned about the state’s competence or fairness. Treating these reactions as equivalent instances of dissatisfaction obscures variation in how citizens experience administrative burdens. This article argues that different interactions with the administrations are not only experienced as more or less costly, but also as emotionally differentiated. Citizens appraise their situation through distinct cognitive lenses: as confusion, injustice, disappointment, or reassurance. These appraisals carry different implications for public administration theory and practice.
+
+When citizens interact with public administrations, they do not merely receive a service. They interpret what the encounter reveals about the state. A delayed benefit decision, an incomprehensible online form, a disrespectful exchange with an agent: each of these situations triggers an appraisal, an evaluation of what happened in relation to the citizen's goals, expectations, resources, and sense of agency. Appraisal theory holds that it is this evaluation, not the event itself, that generates emotion \parencite{lazarus91, moors13}. The same administrative delay may produce anger if interpreted as unfair, anxiety if it threatens an important outcome, or resignation if it confirms a prior belief that the administration is unresponsive. 
 
 
-To develop this argument, we draw on appraisal theory, which explains emotions as responses to how individuals evaluate events in relation to their goals, expectations, resources, and perceived agency \parencite{lazarus91b, moors13}. From this perspective, emotions are not interchangeable expressions of positive or negative affect. They are structured responses to different interpretations of a situation.
+Satisfaction measurement is valuable precisely because it summarizes complex encounters into a comparable metric. But that synthetisation is also its limitation. A satisfaction score registers whether an encounter was evaluated positively or negatively; it does not reveal what kind of appraisal produced that evaluation. Two citizens may report identical dissatisfaction after encounters with nothing in common: one confused by missing information, another angered by a perceived injustice, a third disillusioned by a digital procedure that failed to deliver on its implicit promise of simplicity. These are not equivalent experiences. They are different interpretations of different burdens, and they imply different consequences, for whether the citizen will try again, complain, withdraw, or revise their trust in the state. Collapsing them into a single score obscures exactly the variation that administrative improvement requires. Emotions are therefore not interchangeable expressions of how good or bad an encounter felt. They are structured responses to the meaning citizens assign to it.
 
-PLUS DECRIRE ADMINISTRATIVE BURDEN ET LE DEFINIR
+This theoretical insight creates a gap at the heart of public administration research. Administrative burden theory conceptualises the diverse costs and obstacles encountered by citizens when interacting with the state. It made substantial progress in identifying the costs citizens face when interacting with the state, the effort required to find and understand information, the demands of meeting procedural requirements, the psychological toll of stigma, powerlessness, or perceived futility \parencite{moynihan15}. Yet it has paid comparatively little attention to how citizens emotionally interpret these costs. This matters firstly because the same burden may be interpreted very differently depending on context, expectation, and perceived fairness and secondly because, as appraisal theory predicts, those different interpretations should generate different emotions with different consequences for citizen behaviour and their relationship to the state.
 
-Administrative burden theory provides the public administration foundation for this argument. \textcite{moynihan15} distinguish learning costs, compliance costs, and psychological costs in citizen-state interactions. Yet the literature has paid less attention to how citizens emotionally appraise these costs. We argue that different burdens imply different appraisal structures: learning costs are likely to generate distress when citizens lack the information or resources needed to act; psychological costs are likely to generate moral revulsion when procedures are appraised as unfair, disrespectful, or futile; and repeated or severe disconfirmation of expectations may generate disillusion toward the administration itself. 
 
-This leaves an important theoretical gap. Public administration research has shown that administrative burdens shape access, compliance, and citizens' relationship to the state. It has also shown that emotions matter in public encounters \parencite{bell22, maor23}. But we still know relatively little about which emotional appraisals are associated with which types of administrative burden, and how these appraisals can be observed systematically outside survey settings. Without such a framework, citizen feedback risks being reduced to broad satisfaction or sentiment indicators that cannot distinguish between information failures, perceived injustice, procedural overload, and loss of trust.
+If emotions are structured by the appraisals that generate them, they carry information that satisfaction scores discard. A citizen expressing anger is not simply more dissatisfied than one expressing confusion ; they are communicating a different interpretation of what went wrong. Discrete emotions, if they can be measured reliably, could therefore serve as diagnostic signals: not just evidence that something failed, but evidence of what kind of failure occurred and what kind of administrative response it calls for. The theoretical argument is therefore not only that emotions are richer than satisfaction, but that they are informative in a way satisfaction is not.
 
-Large-scale digital feedback platforms make it possible to study these emotional appraisals in citizens' own words. Complaint platforms and administrative review sites contain unsolicited descriptions of citizen-state encounters, often written close to the moment of experience. %However, these corpora are too large for manual coding and too nuanced for simple positive-negative sentiment analysis. 
-Natural language processing offers a way to extract fine-grained emotional signals from these texts, provided that these signals are theoretically interpreted and empirically validated \parencite{kjell19}.
-
-Empirically, we analyse comments submitted to Je Donne Mon Avis (JDMA), a French public feedback platform managed by the Interministerial Directorate for Public Transformation. JDMA allows citizens to describe administrative experiences in their own words and to report whether the experience was positive, neutral, or negative.
+The practical obstacle has always been measurement. In survey settings, researchers can ask about specific emotions, but only if they know in advance which ones to ask about, and only at the cost of the ecological validity of spontaneous expression. Large-scale digital feedback platforms dissolve part of this constraint. Platforms like \textit{Je Donne Mon Avis} (JDMA), a French public initiative collecting citizen evaluations of administrative procedures, contain hundreds of thousands of comments written by citizens in their own words, close to the moment of experience. Such unsolicited text offers a form of ecological validity that closed-ended instruments cannot fully replicate: citizens describe administrative encounters in their own terms, without being constrained by researcher-defined categories. Prior work has shown that natural language processing applied to open-ended responses can yield valid measures of psychological constructs while preserving nuance that survey scales may suppress \parencite{kjell19}. % That promise, however, depends on a critical condition: NLP outputs must be theoretically interpreted and empirically validated rather than treated as direct measures of internal states \parencite{kjell19}. 
+A practitioner reading a single comment can often identify its emotional character and underlying causes without difficulty. The problem is scale: no human reading can systematically process 125,000 comments. NLP offers a route, but it requires a workable target. Mapping the infinite variety of specific problems citizens describe is intractable; detecting a theoretically grounded and finite set of emotions is not. If emotions function as proxies for the appraisals that generate them, and if NLP-derived emotion indicators are validated rather than taken at face value, then emotion classification provides a scalable and theoretically defensible path to diagnosing the types of burden citizens actually encounter.
 
 This article makes three contributions. First, it theorizes administrative burden as emotionally differentiated by linking burden types to appraisal mechanisms. Second, it develops and validates a four-dimensional measurement model of citizen emotions in unsolicited public service feedback, using NLP-derived indicators from more than 125,000 comments submitted to the French platform Je Donne Mon Avis (JDMA). Third, it provides an exploratory empirical assessment of the proposed appraisal mechanisms using a hand-coded sample of comments. The results show that negative citizen feedback is not emotionally homogeneous: moral revulsion, distress, and disillusion are associated with distinct situational antecedents.
 
-The article proceeds as follows. The next section reviews the limits of satisfaction-based approaches to citizen experience. We then develop a theoretical account of discrete emotions as appraisals of administrative burden. The following section explains how NLP-derived emotion indicators can be used to measure emotional expression in citizen feedback. We then describe the JDMA corpus, the emotion-classification procedure, and the validation of the four-dimensional measurement model. Finally, we examine the antecedents associated with each emotional profile and discuss the implications for administrative burden theory and public service feedback systems.
+
+The article proceeds as follows. Section~2 reviews the limits of satisfaction as a measure of citizen experience. Section~3 develops a theoretical account of discrete emotions as appraisals of administrative burden. Section~4 describes the data, NLP procedure, and analytical strategy. Section~5 presents the results of the measurement model and antecedent analysis. Section~6 discusses the theoretical and practical implications, and Section~7 concludes.
 
 
 
-A AJOUTER A L'INTRO DEPUIS METHODO
-
-If citizen feedback contains distinct emotional appraisals, the next challenge is measurement. Existing approaches to citizen experience rely heavily on closed-ended survey items, satisfaction scores, or broad sentiment indicators. These measures are valuable for comparison, but they are poorly suited to capturing the discrete emotional meanings citizens attach to administrative encounters in their own words.
-
-Survey measures remain valuable when researchers can define the relevant constructs in advance and collect data prospectively. However, they are less suited to analysing large bodies of unsolicited feedback that have already been produced by citizens. They also require respondents to translate their experience into researcher-defined categories, which may suppress the nuance of spontaneous emotional expression. Unsolicited feedback offers a complementary form of ecological validity because citizens describe administrative encounters in their own words, often close to the moment at which the experience becomes salient. These texts are not free from bias: they reflect who chooses to complain, the norms of the platform, and the rhetorical purposes of the writer. Yet they provide access to naturally occurring emotional expression that closed-ended instruments cannot fully capture. Prior work on open-ended semantic responses shows that NLP-based analysis can produce valid measures of psychological constructs while preserving nuance that closed-ended scales may suppress \parencite{kjell19}.
-
-Natural Language Processing offers a way to analyse such feedback at scale. Standard sentiment analysis classifies text primarily by polarity: positive, negative, or neutral \parencite{liu12}. This mirrors the limitation of satisfaction research. A single negative category cannot distinguish a citizen who is angry about unfair treatment from one who is confused by missing information or disillusioned by a failed digital procedure. Emotion analysis is better aligned with the theory developed above because it aims to identify the specific emotional character of a text, not merely its valence. In principle, this makes it possible to distinguish feedback expressing anger, fear, sadness, disappointment, or joy even when several of these emotions share the same negative or positive polarity.
-
+%
+%\section{Introductionprevious}
+%When citizens interact with public administrations, they do not merely evaluate service quality; they interpret what the encounter reveals about the state. A delayed benefit decision, an incomprehensible online form, and a disrespectful exchange with an administrative agent may all create dissatisfaction, but they do not produce the same emotional experience. One citizen may feel confused, another morally outraged, another disillusioned about the state’s competence or fairness. Treating these reactions as equivalent instances of dissatisfaction obscures variation in how citizens experience administrative burdens. This article argues that different interactions with the administrations are not only experienced as more or less costly, but also as emotionally differentiated. Citizens appraise their situation through distinct cognitive lenses: as confusion, injustice, disappointment, or reassurance. These appraisals carry different implications for public administration theory and practice.
+%
+%
+%To develop this argument, we draw on appraisal theory, which explains why different individuals may react differently to the same situation \parencite{scherer01}. Appraisal theory considers emotions as responses to how individuals evaluate events in relation to their goals, expectations, resources, and perceived agency \parencite{lazarus91b, moors13}. From this perspective, emotions are not interchangeable expressions of positive or negative affect. They are structured responses to different interpretations of a situation.
+%
+%PLUS DECRIRE ADMINISTRATIVE BURDEN ET LE DEFINIR
+%
+%Administrative burden theory provides the public administration foundation for this argument. \textcite{moynihan15} distinguish learning costs, compliance costs, and psychological costs in citizen-state interactions. Yet the literature has paid less attention to how citizens emotionally appraise these costs. We argue that different burdens imply different appraisal structures: learning costs are likely to generate distress when citizens lack the information or resources needed to act; psychological costs are likely to generate moral revulsion when procedures are appraised as unfair, disrespectful, or futile; and repeated or severe disconfirmation of expectations may generate disillusion toward the administration itself. 
+%
+%This leaves an important theoretical gap. Public administration research has shown that administrative burdens shape access, compliance, and citizens' relationship to the state. It has also shown that emotions matter in public encounters \parencite{bell22, maor23}. But we still know relatively little about which emotional appraisals are associated with which types of administrative burden, and how these appraisals can be observed systematically outside survey settings. Without such a framework, citizen feedback risks being reduced to broad satisfaction or sentiment indicators that cannot distinguish between information failures, perceived injustice, procedural overload, and loss of trust.
+%
+%Large-scale digital feedback platforms make it possible to study these emotional appraisals in citizens' own words. Complaint platforms and administrative review sites contain unsolicited descriptions of citizen-state encounters, often written close to the moment of experience. %However, these corpora are too large for manual coding and too nuanced for simple positive-negative sentiment analysis. 
+%Natural language processing offers a way to extract fine-grained emotional signals from these texts, provided that these signals are theoretically interpreted and empirically validated \parencite{kjell19}.
+%
+%Empirically, we analyse comments submitted to Je Donne Mon Avis (JDMA), a French public feedback platform managed by the Interministerial Directorate for Public Transformation. JDMA allows citizens to describe administrative experiences in their own words and to report whether the experience was positive, neutral, or negative.
+%
+%This article makes three contributions. First, it theorizes administrative burden as emotionally differentiated by linking burden types to appraisal mechanisms. Second, it develops and validates a four-dimensional measurement model of citizen emotions in unsolicited public service feedback, using NLP-derived indicators from more than 125,000 comments submitted to the French platform Je Donne Mon Avis (JDMA). Third, it provides an exploratory empirical assessment of the proposed appraisal mechanisms using a hand-coded sample of comments. The results show that negative citizen feedback is not emotionally homogeneous: moral revulsion, distress, and disillusion are associated with distinct situational antecedents.
+%
+%The article proceeds as follows. The next section reviews the limits of satisfaction-based approaches to citizen experience. We then develop a theoretical account of discrete emotions as appraisals of administrative burden. The following section explains how NLP-derived emotion indicators can be used to measure emotional expression in citizen feedback. We then describe the JDMA corpus, the emotion-classification procedure, and the validation of the four-dimensional measurement model. Finally, we examine the antecedents associated with each emotional profile and discuss the implications for administrative burden theory and public service feedback systems.
+%
+%
+%
+%A AJOUTER A L'INTRO DEPUIS METHODO
+%
+%If citizen feedback contains distinct emotional appraisals, the next challenge is measurement. Existing approaches to citizen experience rely heavily on closed-ended survey items, satisfaction scores, or broad sentiment indicators. These measures are valuable for comparison, but they are poorly suited to capturing the discrete emotional meanings citizens attach to administrative encounters in their own words.
+%
+%Survey measures remain valuable when researchers can define the relevant constructs in advance and collect data prospectively. However, they are less suited to analysing large bodies of unsolicited feedback that have already been produced by citizens. They also require respondents to translate their experience into researcher-defined categories, which may suppress the nuance of spontaneous emotional expression. Unsolicited feedback offers a complementary form of ecological validity because citizens describe administrative encounters in their own words, often close to the moment at which the experience becomes salient. These texts are not free from bias: they reflect who chooses to complain, the norms of the platform, and the rhetorical purposes of the writer. Yet they provide access to naturally occurring emotional expression that closed-ended instruments cannot fully capture. Prior work on open-ended semantic responses shows that NLP-based analysis can produce valid measures of psychological constructs while preserving nuance that closed-ended scales may suppress \parencite{kjell19}.
+%
+%Natural Language Processing offers a way to analyse such feedback at scale. Standard sentiment analysis classifies text primarily by polarity: positive, negative, or neutral \parencite{liu12}. This mirrors the limitation of satisfaction research. A single negative category cannot distinguish a citizen who is angry about unfair treatment from one who is confused by missing information or disillusioned by a failed digital procedure. Emotion analysis is better aligned with the theory developed above because it aims to identify the specific emotional character of a text, not merely its valence. In principle, this makes it possible to distinguish feedback expressing anger, fear, sadness, disappointment, or joy even when several of these emotions share the same negative or positive polarity.
+%
 
 %
 %\section{previous intro}
@@ -783,7 +810,7 @@ We use the multilingual zero-shot model mDeBERTa-v3-base-mnli-xnli \parencite{la
 
 \subsection{Label Selection}
 
-An initial set of 76 emotion-related labels was constructed to be as comprehensive as possible, drawing on three sources: (1) names of discrete emotions or feelings listed in reference lexical databases such as the Centre National de Ressources Textuelles et Lexicales (CNRTL); (2) appraisal-related constructs referenced in the emotions literature, such as \textit{mastery} (for dominance) and \textit{uncertainty}; and (3) concepts related to the sense of injustice, which figures prominently in research on public service users, such as \textit{equity}. The list was subsequently reduced in two steps. First, labels whose probability exceeded $.30$ in fewer than 5\% of comments were eliminated. Because no established threshold exists for retaining zero-shot emotion labels in this context, these cut-offs were chosen as pragmatic screening rules rather than as theoretically meaningful boundaries. Their purpose was to remove labels that were too rare or too weakly expressed to contribute reliably to the covariance structure used in factor analysis. Second, for each remaining label, two human reviewers inspected a random subset of comments drawn from the 1,000 highest-scoring comments for that label. Labels were retained only when both reviewers judged, without discussion, that the inspected comments were substantively consistent with the intended emotion label. The 41 labels retained for analysis are listed in Table~\ref{tab:label_selec}.
+An initial set of 76 emotion-related labels was constructed to be as comprehensive as possible, drawing on three sources: (1) names of discrete emotions or feelings listed in reference lexical databases such as the Centre National de Ressources Textuelles et Lexicales (CNRTL); (2) appraisal-related constructs referenced in the emotions literature, such as \textit{mastery} (for dominance) and \textit{uncertainty}; and (3) concepts related to the sense of injustice, which figures prominently in research on public service users, such as \textit{equity}. The list was subsequently reduced in two steps. First, labels whose probability exceeded $.30$ in fewer than 5\% of comments were eliminated. Because no established threshold exists for retaining labels in this context, these cut-offs were chosen as pragmatic  rules rather than as theoretical boundaries. Their purpose was to remove labels that were too rare to contribute reliably to factor analysis. Second, for each remaining label, two human reviewers inspected a random subset of comments drawn from the 1,000 highest-scoring comments for that label. Labels were retained when both reviewers judged, without discussion, that the comments were consistent with the intended emotion label. The 41 labels retained for analysis are listed in Table~\ref{tab:label_selec}.
 
 
 
@@ -845,7 +872,7 @@ Security & Relief & Sadness &\\
 
 \subsection{Analytical strategy}
 
-The analysis proceeds in two steps: identifying latent emotional profiles through factor analysis following the two-step approach recommended by \textcite{guenoun16}, then examining whether these profiles correspond to distinct situational appraisals through regression on hand-coded antecedents.
+The analysis proceeds in two steps: identifying latent emotional profiles through factor analysis following the two-step approach recommended by \textcite{guenoun16}, then examining whether these profiles correspond to distinct situational appraisals through regressions on hand-coded antecedents.
 
 
 %The empirical analysis proceeds in two steps. First, we identify latent emotional profiles in JDMA comments by applying factor analysis to the NLP-generated emotion scores. Second, we examine whether these profiles correspond to distinct situational appraisals by coding a purposive sample of comments for burden-related antecedents and estimating exploratory regression models. The first step evaluates the measurement structure of emotional expression in citizen feedback; the second provides exploratory evidence on the appraisal mechanisms associated with each profile.
@@ -1018,7 +1045,8 @@ Blaming someone, something or a concept* & Blame\_autrui & Stating explicitly it
 \section{Results}
 
 
-Before estimating the factor structure, we verified that the data were suitable for factor analysis. The Kaiser–Meyer–Olkin test yielded an overall measure of sampling adequacy of .97, indicating that the labels shared substantial common variance. Bartlett’s test of sphericity was also significant, $\chi^2(820) = 4{,}781{,}321$, $p < .001$, rejecting the hypothesis of an identity correlation matrix. Together, these diagnostics indicate that the correlation structure among the labels was appropriate for factor analysis.
+Before estimating the factor structure, we verified that the data were suitable for factor analysis. The Kaiser–Meyer–Olkin test yielded a measure of sampling adequacy of .97, indicating that the labels shared substantial common variance. Bartlett’s test of sphericity was also significant, $\chi^2(820) = 4{,}781{,}321$, $p < .001$%, rejecting the hypothesis of an identity correlation matrix
+. Together, these diagnostics indicate that the data were appropriate for factor analysis.
 
 
 \subsection{Measurement model of emotional profiles}
@@ -1028,7 +1056,7 @@ Before estimating the factor structure, we verified that the data were suitable 
 The EFA identifies a four-factor structure composed of 17 retained items, explaining 89\% of total variance (Table~\ref{tab:efa_results}; Figure~\ref{fig:path_efa4}). Mean item complexity is $1.1$, indicating that most items load primarily on a single factor. This structure supports the central argument that citizen feedback contains several distinct emotional profiles rather than a single negative-affect dimension.
 
 
-Model diagnostics provide a mixed but interpretable picture. The RMSR is excellent (RMSR = $.01$), and the TLI falls only slightly below the conventional $.90$ threshold (TLI = $.889$), but the RMSEA is high ($.156$, 90\% CI [$.155$, $.157$]). Given the very large estimation sample ($N = 63{,}524$), small deviations from exact fit are estimated with great precision \parencite{maccallum96}, so we do not interpret RMSEA in isolation. The substantive clarity of the factor structure, low item complexity, high explained variance, and replication in the holdout sample support the stability of the solution despite this limitation.
+Model diagnostics provide a mixed but interpretable picture. The RMSR is excellent (RMSR = $.01$), and the TLI falls slightly below the conventional $.90$ threshold (TLI = $.889$), but the RMSEA is high ($.156$, 90\% CI [$.155$, $.157$]). Given the large estimation sample ($N = 63{,}524$), small deviations from exact fit are estimated with great precision \parencite{maccallum96}, so we do not interpret RMSEA in isolation. The substantive clarity of the factor structure, low item complexity, high explained variance, and replication in the holdout sample support the stability of the solution despite this limitation.
 
 
 \begin{table*}[htbp]
@@ -1125,7 +1153,7 @@ F4: Disillusion      & 2 & .80 & .67 & [.80, .80] & Good \\
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Note.} $N = 63{,}524$. $\alpha$ = Cronbach's alpha; $\bar{r}$ = mean inter-item correlation; CI = 95\% confidence interval (Feldt, 1965 method). Assessment criteria: $\alpha \geq .90$ = excellent; $\alpha \geq .80$ = good; $\alpha \geq .70$ = acceptable. The very narrow confidence intervals reflect the precision afforded by the sample size.
+\item \textit{Note.} $N = 63{,}524$. $\alpha$ = Cronbach's alpha; $\bar{r}$ = mean inter-item correlation; CI = 95\% confidence interval (Feldt, 1965 method). Assessment criteria: $\alpha \geq .90$ = excellent; $\alpha \geq .80$ = good; $\alpha \geq .70$ = acceptable. The narrow confidence intervals reflect the precision afforded by the sample size.
 \end{tablenotes}
 \end{table*}
 
@@ -1178,7 +1206,7 @@ Cumulative Var & .32 & .61 & .76 & .87 & & \\
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Note.} $N = 63{,}524$. Only loadings $\geq |.30|$ are displayed. Primary (expected) loadings in bold. $h^2$ = communality (item variance explained); com = Hofmann complexity (1.0 = perfect simple structure). Oblique geomin rotation. MLR estimator. The four factors explain 87\% of total variance. \item \textsuperscript{a}High-complexity item (loads substantially on 3 factors).
+\item \textit{Note.} $N = 63{,}524$. Only loadings $\geq |.30|$ are displayed. Primary loadings in bold. $h^2$ = communality (item variance explained); com = Hofmann complexity (1.0 = perfect simple structure). Oblique geomin rotation. MLR estimator. The four factors explain 87\% of total variance. \item \textsuperscript{a}High-complexity item (loads substantially on 3 factors).
 \end{tablenotes}
 \end{table*}
 
@@ -1223,7 +1251,7 @@ Cumulative Var & .32 & .61 & .76 & .87 & & \\
  ============================================================
 \node[factor, anchor=west] (F1) at (-2,  -0.2)    {F1\\Satisfied};
 \node[factor, anchor=west] (F2) at (-2, -5.2)    {F2\\Morally revulsed};
-\node[factor, anchor=west] (F3) at (-2, -9.5)   {F3\\Confused};
+\node[factor, anchor=west] (F3) at (-2, -9.5)   {F3\\Distressed};
 \node[factor, anchor=west] (F4) at (-2, -12.2)  {F4\\Disillusioned};
 
 %% ============================================================
@@ -1315,36 +1343,36 @@ Internal consistency indices also support the coherence of the four dimensions (
 
 %\subsection*{Exploitation of the proposed model}
 
-\subsection{Distribution of emotional profile scores}
-
-
-Table~\ref{tab:desc_stats} reports descriptive statistics for the four unweighted emotional-profile scores. The scores are highly asymmetric. Satisfaction (F1) is strongly concentrated near zero, with a median close to zero, reflecting the predominance of negative or neutral feedback on the JDMA platform. Moral revulsion (F2) and disillusion (F4) have higher means and wider interquartile ranges, indicating that these profiles are expressed with substantial intensity in a non-negligible share of comments. Distress (F3) occupies an intermediate position: its median remains low, but the upper quartile and maximum indicate that some comments express high levels of anxious procedural uncertainty. The bounded and asymmetric nature of the scores supports the use of fractional logit models, which respect the 0--1 scale and avoid predictions outside the unit interval.
-
-
-
-
-\begin{table}[htbp]
-\centering
-\caption{Descriptive statistics of the four emotional-dimension scores}
-\label{tab:desc_stats}
-\footnotesize
-\begin{tabular}{lrrrrrrrrr}
-\toprule
-Dim. & Mean & SD & Min & Q1 & Median & Q3 & Max & Skew & Excess kurt \\
-\midrule
-F1 & 0.1119 & 0.2567 & 0.0000 & 0.0001 & 0.0002 & 0.0051 & 0.9974 & 2.220 & 3.465 \\
-F2 & 0.3325 & 0.3322 & 0.0000 & 0.0062 & 0.2186 & 0.6474 & 0.9993 & 0.4524 & -1.338 \\
-F3 & 0.1870 & 0.2452 & 0.0000 & 0.0074 & 0.0618 & 0.3114 & 0.9998 & 1.575 & 1.880 \\
-F4 & 0.3880 & 0.3577 & 0.0000 & 0.0124 & 0.3577 & 0.7248 & 0.9997 & 0.3317 & -1.407 \\
-\addlinespace[4pt]
-
-\bottomrule
-\end{tabular}
-\begin{minipage}{\linewidth}
-\smallskip\footnotesize
-\quad \textit{Note.} Scores range from 0 to 1 (proportion of maximum activation). Kurtosis is excess (Fisher). 
-\end{minipage}
-\end{table}
+%\subsection{Distribution of emotional profile scores}
+%
+%
+%Table~\ref{tab:desc_stats} reports descriptive statistics for the four unweighted emotional-profile scores. The scores are highly asymmetric. Satisfaction (F1) is strongly concentrated near zero, with a median close to zero, reflecting the predominance of negative or neutral feedback on the JDMA platform. Moral revulsion (F2) and disillusion (F4) have higher means and wider interquartile ranges, indicating that these profiles are expressed with substantial intensity in a non-negligible share of comments. Distress (F3) occupies an intermediate position: its median remains low, but the upper quartile and maximum indicate that some comments express high levels of anxious procedural uncertainty. The bounded and asymmetric nature of the scores supports the use of fractional logit models, which respect the 0--1 scale and avoid predictions outside the unit interval.
+%
+%
+%
+%
+%\begin{table}[htbp]
+%\centering
+%\caption{Descriptive statistics of the four emotional-dimension scores}
+%\label{tab:desc_stats}
+%\footnotesize
+%\begin{tabular}{lrrrrrrrrr}
+%\toprule
+%Dim. & Mean & SD & Min & Q1 & Median & Q3 & Max & Skew & Excess kurt \\
+%\midrule
+%F1 & 0.1119 & 0.2567 & 0.0000 & 0.0001 & 0.0002 & 0.0051 & 0.9974 & 2.220 & 3.465 \\
+%F2 & 0.3325 & 0.3322 & 0.0000 & 0.0062 & 0.2186 & 0.6474 & 0.9993 & 0.4524 & -1.338 \\
+%F3 & 0.1870 & 0.2452 & 0.0000 & 0.0074 & 0.0618 & 0.3114 & 0.9998 & 1.575 & 1.880 \\
+%F4 & 0.3880 & 0.3577 & 0.0000 & 0.0124 & 0.3577 & 0.7248 & 0.9997 & 0.3317 & -1.407 \\
+%\addlinespace[4pt]
+%
+%\bottomrule
+%\end{tabular}
+%\begin{minipage}{\linewidth}
+%\smallskip\footnotesize
+%\quad \textit{Note.} Scores range from 0 to 1 (proportion of maximum activation). Kurtosis is excess (Fisher). 
+%\end{minipage}
+%\end{table}
 
 
 
@@ -1473,19 +1501,19 @@ F4 is associated with prior expectations, digital contact, and complexity. It is
 
 
 
-The results support the central claim that citizen feedback should not be interpreted only through satisfaction or broad sentiment. The four-factor structure identifies four emotional profiles among citizens who leave public service feedback: satisfaction, moral revulsion, distress, and disillusion. These profiles represent distinct ways of appraising administrative encounters. Satisfaction captures positive emotional expression; moral revulsion captures a morally charged rejection of the encounter as unfair or unacceptable; distress captures anxious uncertainty about how to understand or complete a procedure; and disillusion captures disappointment and regret linked to violated expectations about the administration. Although the three negative profiles are correlated, their distinct antecedent patterns suggest that negative citizen feedback is not emotionally homogeneous. Administrative burden is therefore not only experienced as more or less costly, but as emotionally differentiated.
+The results support the central claim that citizen feedback should not be interpreted only through satisfaction or broad sentiment. The structure identifies four emotional profiles among citizens who leave public service feedback: satisfaction, moral revulsion, distress, and disillusion. These profiles represent distinct ways of appraising administrative encounters. Satisfaction captures positive emotional expression; moral revulsion captures a morally charged rejection of the encounter as unfair or unacceptable; distress captures anxious uncertainty about how to understand or complete a procedure; and disillusion captures disappointment and regret from violated expectations about the administration. Although the three negative profiles are correlated, their distinct antecedent patterns suggest that negative citizen feedback is not emotionally homogeneous. Administrative burdens have therefore each an emotional signature.
 
 
 The positive profile is less differentiated than the negative profiles. This likely reflects the valence imbalance of the JDMA corpus: positive experiences are less frequent and tend to be shorter. A more granular analysis of positive emotional expression would require a corpus with more positive feedback or a sampling strategy focused specifically on positive cases.
 
 
 
-Moral revulsion is best understood as a moralized and blame-oriented form of dissatisfaction. The factor combines anger, indignation, disgust, resentment, and perceived injustice, placing it close to what \textcite{haidt02} describes as “other-condemning” moral emotions. Following \textcite[978]{gewirth84}, Haidt defines moral issues as those that “must bear on the interest or welfare either of society as a whole or at least of persons other than the judge or agent.” This definition is important for interpreting F2 because the profile does not simply express personal inconvenience. It expresses the perception that the administrative encounter violates a broader standard of fairness, dignity, or acceptable treatment. The antecedent analysis supports this interpretation: moral revulsion is associated with perceived injustice, procedural absurdity, negative interaction with agents, and external attribution of blame. This profile therefore captures citizens who do not merely experience a procedure as difficult, but as unfair, illegitimate, or morally unacceptable.
+Moral revulsion is best understood as a moralized and blame-oriented form of dissatisfaction. The factor combines anger, indignation, disgust, resentment, and perceived injustice, placing it close to what \textcite{haidt02} describes as “other-condemning” moral emotions. Following \textcite[978]{gewirth84}, Haidt defines moral issues as those that “must bear on the interest or welfare either of society as a whole or at least of persons other than the judge or agent.” This definition shows F2 as not simply expressing personal inconvenience. It expresses the perception that the administrative encounter violates a broader standard of fairness, dignity, or acceptable treatment. The antecedent analysis supports this interpretation: moral revulsion is associated with perceived injustice, procedural absurdity, negative interaction with agents, and external attribution of blame. This profile therefore captures citizens who  experience a procedure as unfair, illegitimate, or morally unacceptable.
 
 
 
 
-Distress captures an anxious form of procedural uncertainty. Although the retained items are anguish, anxiety, and worry, the profile is not simply general anxiety. It is associated with feeling powerless, missing information, procedural complexity, and ongoing procedures, a pattern aligned with \textcite{lazarus84a}. This pattern is consistent with appraisal theories of anxiety, which link anxiety to situations in which individuals perceive that demands exceed their resources or coping capacity \parencite{zohar10}. In administrative encounters, this means that citizens are not only lacking information; they are unable to translate available information into a clear course of action. The negative association with completed procedures further supports this interpretation: distress is strongest when citizens still face uncertain next steps. The prospect of the difficulty ahead is more daunting when it is ahead. 
+Distress captures an anxious form of procedural uncertainty. Although the retained items are anguish, anxiety, and worry, the profile is not plainly anxiety. It is associated with feeling powerless, missing information, procedural complexity, and ongoing procedures, a pattern aligned with \textcite{lazarus84a}. It is consistent with appraisal theories of anxiety, which link anxiety to situations where individuals perceive that demands exceed their coping capacity \parencite{zohar10}. In administrative encounters, this means that citizens are unable to translate available information into a clear course of action. The negative association with completed procedures further supports this interpretation: distress is strongest when citizens still face uncertain next steps. The prospect of the difficulty ahead is more daunting when it is ahead. 
 
 
 

@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 import matplotlib.dates as mdates
+import numpy as np
 
 
 
@@ -252,15 +253,29 @@ for reseau in sorted(df4["Reseau"].dropna().unique()):
 
 #%%
     # ── Aggregate over full period ────────────────────────────────────────────────
+    #
+    # reseaux_keep = [
+    #     "France Titres-ANTS",
+    #     "CNAV",
+    #     "CNAM",
+    #     "CAISSE NATIONALE DES ALLOCATIONS FAMILIALES",
+    #     "DGGN",
+    #     "INPI-Institut National de la Propriété Industrielle"
+    # ]
 
     reseaux_keep = [
         "France Titres-ANTS",
         "CNAV",
+        "DGFIP",
+        "Direction des Français à l\'étranger et de l\'administration consulaire",
+        "MI-ATE-national",
         "CNAM",
+        "Services numériques du ministère de l\'Intérieur",
         "CAISSE NATIONALE DES ALLOCATIONS FAMILIALES",
-        "DGGN",
-        "INPI-Institut National de la Propriété Industrielle"
+        "DILA"
+
     ]
+
 
     totals = (
         df4[
@@ -276,8 +291,11 @@ for reseau in sorted(df4["Reseau"].dropna().unique()):
         .reindex(columns=tags, fill_value=0)
     )
 
+    mask = totals.sum(axis=1) >= 1000
+    totals = totals[mask]
     props = totals.div(totals.sum(axis=1), axis=0)
-    props = props[totals.sum(axis=1) >= 1000]
+
+
 
     # ── Plot ──────────────────────────────────────────────────────────────────────
     fig, ax = plt.subplots(figsize=(13, 5))
