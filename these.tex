@@ -1,16 +1,7 @@
 \documentclass[a4paper,12pt, openany]{book}
 
-% Subfiles : chaque fragment peut être compilé seul et hérite alors du préambule de ce maître.
 \usepackage{subfiles}
-% Les anciens imports/standalone sont remplacés par \subfile.
-% \usepackage[subpreambles=false]{standalone}
-% \usepackage{import}
-
-%----------------------------------------
-% LANGUE & TYPO
-%----------------------------------------
 \usepackage[french]{babel}
-\usepackage{csquotes}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[utf8]{inputenc}
@@ -18,134 +9,21 @@
 \else
   \usepackage{fontspec}
 \fi
-\usepackage{unicode-math}
-\usepackage{microtype}
 
-% Paragraphe : on garde l'indentation + un petit espace entre paragraphes
-\setlength{\parindent}{20pt}
-\setlength{\parskip}{0.8em}
+% longtable et datetime2 doivent précéder hyperref (chargé dans preambule.tex)
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[french]{datetime2}
 
-% Couleurs (si besoin)
-\usepackage{xcolor}
+\input{\subfix{../preambule.tex}}
 
-%----------------------------------------
-% POLICES
-%----------------------------------------
-%\setmainfont{Times New Roman}
-%\setmathfont{STIX Two Math}
-
-% Désactive toutes les small caps (évite les warnings TU/.../sc)
-%\makeatletter
-%\DeclareRobustCommand{\textsc}[1]{#1}
-%\renewcommand{\scshape}{\upshape}
-%\makeatother
-
-\usepackage{siunitx}
-
-%----------------------------------------
-% MISE EN PAGE
-%----------------------------------------
-\usepackage{geometry}
-\geometry{margin=2.5cm}
-
-\usepackage{setspace}
-\onehalfspacing % (si tu veux simple interligne : commente cette ligne)
-
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{ragged2e}
-\justifying
-\usepackage{indentfirst}
-
-\usepackage{booktabs, array, multirow}
-\usepackage{caption}
-\captionsetup{
-  labelfont={bf},      % label en gras (pas de small caps)
-  textfont={normal},
-  format=hang,
-  margin=12pt
-}
-
-\usepackage{float}
-\usepackage{wrapfig}
-\usepackage{placeins}
-\usepackage{tikz}
-\usepackage{tikz-3dplot}
-\usetikzlibrary{positioning, arrows.meta, shapes,
-shapes.geometric, calc, fit, backgrounds, shadows, bending}
-\usepackage{xurl}
-\usepackage{epigraph}
-\usepackage{enumitem}
-\usepackage{comment}
-\usepackage{mwe} % à retirer si inutile
-\raggedbottom
-\usepackage{rotating}
-\usepackage{tablefootnote}
-\usepackage{pdflscape}
-
-%----------------------------------------
-% GRAPHISMES & LIENS
-%----------------------------------------
-\usepackage{graphicx}
+\usepackage{threeparttablex}
+\usepackage{adjustbox}
 \graphicspath{%
   {./Images/}{./Code/outputs/figures/}%       % depuis le maître these.tex
   {../../Images/}{../../Code/outputs/figures/}% depuis un fragment subfile à la profondeur 2
 }
-\usepackage{longtable}
-\usepackage{tabularx}
-\usepackage{threeparttablex} 
-\usetikzlibrary{backgrounds}
-\usepackage{adjustbox}
-
-%----------------------------------------
-% BIBLIO
-%----------------------------------------
-\usepackage[
-  backend=biber,
-  style=apa
-]{biblatex}
 \addbibresource{\subfix{../ref.bib}}
-
-% Mise en forme biblio
-\renewcommand*{\bibfont}{\normalsize}
-\setlength\bibhang{1cm}
-\setlength\bibitemsep{6pt}
-\defbibheading{bibliography}{\raggedright \textbf{Références} \vspace{12pt}}
-
-% Neutralise l'usage potentiel des small caps par biblatex (selon styles)
-\AtBeginDocument{%
-  \providecommand*{\mkbibnamefamily}[1]{#1}%
-  \renewcommand*{\mkbibnamefamily}[1]{#1}% noms d'auteurs sans \textsc
-}
-
-%----------------------------------------
-% DATE
-%----------------------------------------
-\usepackage[french]{datetime2}
-
-%----------------------------------------
-% HYPERREF EN DERNIER
-%----------------------------------------
-\usepackage[hidelinks]{hyperref}
-
-%----------------------------------------
-% PIEDS DE PAGE
-%----------------------------------------
-\pagestyle{fancy}
-\fancyhf{}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
-
-% Veuves/orphelines
-\clubpenalty=100000
-\widowpenalty=100000
-\displaywidowpenalty=100000
-\brokenpenalty=100000
-% Suppress low-badness underfull warnings globally
-\hbadness=10000   % in preamble, ignores badness below 10000
-\vbadness=10000   % same for vertical
-\raggedbottom
 
 \begin{document}
 
