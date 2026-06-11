@@ -11,7 +11,13 @@
 %----------------------------------------
 \usepackage[french]{babel}
 \usepackage{csquotes}
-\usepackage{fontspec}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\else
+  \usepackage{fontspec}
+\fi
 \usepackage{unicode-math}
 \usepackage{microtype}
 
@@ -88,6 +94,8 @@ shapes.geometric, calc, fit, backgrounds, shadows, bending}
 \usepackage{longtable}
 \usepackage{tabularx}
 \usepackage{threeparttablex} 
+\usetikzlibrary{backgrounds}
+\usepackage{adjustbox}
 
 %----------------------------------------
 % BIBLIO
