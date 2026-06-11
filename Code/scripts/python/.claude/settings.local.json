@@ -3,7 +3,12 @@
     "allow": [
       "Read(//Users/blevy/Documents/Dauphine/Ecrits/Thèse/Code/**)",
       "Bash(python3 -c ' *)",
-      "Bash(python3 ants_prop.py)"
+      "Bash(python3 ants_prop.py)",
+      "Bash(xelatex -interaction=nonstopmode -halt-on-error JPART.tex)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(xelatex -interaction=nonstopmode these.tex)",
+      "Bash(xelatex -interaction=nonstopmode JPART.tex)"
     ]
   }
 }
