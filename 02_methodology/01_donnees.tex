@@ -55,7 +55,7 @@ The empirical strategy proceeds in three stages. First, we collect open-access c
 },
     arrow/.style    = {->, >=stealth, line width=1.2pt, draw=black!65},
     dasharrow/.style = {->, >=stealth, line width=0.9pt, dashed, draw=black!40},
-    header/.style   = {font=\normalsize\bfseries\scshape, text=black!75}
+    header/.style   = {font=\normalsize\bfseries, text=black!75}
 ]
 
 %%=============================================================
@@ -157,13 +157,13 @@ The empirical strategy proceeds in three stages. First, we collect open-access c
 %% COLUMN HEADERS
 %%=============================================================
 
-\node[header, anchor=north] (col1) 
-    at ([yshift=1.5cm] jdma.north) {\textsc{Data Collection}};
-\node[header, anchor=north] (col2) 
-    at ([yshift=1.5cm] model.north) {\textsc{NLP Scoring}};
-\node[header, anchor=north, text width=5cm, align=center] (col3) 
-    at ([yshift=1.5cm] labels76.north) 
-    {\textsc{Label Construction}\\\textsc{and Filtering}};
+\node[header, anchor=north] (col1)
+    at ([yshift=1.5cm] jdma.north) {Data Collection};
+\node[header, anchor=north] (col2)
+    at ([yshift=1.5cm] model.north) {NLP Scoring};
+\node[header, anchor=north, text width=5cm, align=center] (col3)
+    at ([yshift=1.5cm] labels76.north)
+    {Label Construction\\and Filtering};
 
 \end{tikzpicture}
 }

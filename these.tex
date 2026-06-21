@@ -2,6 +2,7 @@
 
 \usepackage{subfiles}
 \usepackage[french]{babel}
+\let\FBfigtabshape\relax  % suppress small-caps on Tableau/Figure labels (avoids TU/lmr/bx/sc warning)
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[utf8]{inputenc}
@@ -78,6 +79,10 @@
 %L'objectif principal de cette thèse est triple. Premièrement, elle vise à comprendre les déterminants des émotions dans la relation usager–administration. Deuxièmement, elle propose une contribution méthodologique en comparant plusieurs approches d'analyse du sentiment — lexicales et fondées sur l'apprentissage automatique — dans un contexte institutionnel non marchand. Troisièmement, elle offre une contribution empirique en exploitant à grande échelle des données issues d'un dispositif public de participation citoyenne, encore peu étudié dans la littérature académique. \par 
 %
 %La thèse est organisée de la manière suivante. La première partie propose un cadre théorique portant sur la relation usager dans le service public, les apports et les limites du NPM, ainsi que les fondements conceptuels des émotions et de leur classification. La deuxième partie est consacrée à l'analyse du sentiment, à ses différentes approches méthodologiques et à la présentation du dispositif JDMA et des données mobilisées. Enfin, la troisième partie présente les résultats empiriques, discute les performances comparées des méthodes d'analyse du sentiment et explore les implications de ces résultats pour la compréhension de l'expérience usager et pour l'action publique. 
+
+\chapter{Introduction}
+\subfile{Intro/Introduction.tex}
+
 
 \part{Cadres théoriques}
 
