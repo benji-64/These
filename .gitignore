@@ -28,3 +28,5 @@ Code/.venv/bin/pip3
 *.pdf
 .claude/worktrees*
 *.synctex(busy)
+Code/reseau_2025
+Code/reseau_annee
