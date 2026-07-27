@@ -8,7 +8,10 @@
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
       "Bash(xelatex -interaction=nonstopmode these.tex)",
-      "Bash(xelatex -interaction=nonstopmode JPART.tex)"
+      "Bash(xelatex -interaction=nonstopmode JPART.tex)",
+      "Bash(pip install *)",
+      "Bash(python3 -c \"import diptest; print\\('diptest installed'\\)\")",
+      "Bash(mkdir -p /Users/blevy/Documents/Dauphine/Ecrits/Thèse/Code/output/cluster && echo \"Created output dir\")"
     ]
   }
 }
