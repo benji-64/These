@@ -1,0 +1,911 @@
+"""
+Codage des trois coûts administratifs de Moynihan (learning, compliance,
+psychological) sur les verbatims JDMA, via Gemma.
+
+Une dimension à la fois : un prompt spécifique par dimension, trois passes
+successives sur le corpus. Sortie binaire 0/1 (absence / présence).
+Codage MULTI-LABEL : les trois dimensions sont indépendantes, un verbatim
+peut cumuler plusieurs coûts.
+
+EXECUTION DATA-PARALLELE SUR 4 GPU
+----------------------------------
+Un seul clic (PyCharm : Run). Deux modes, choisis selon SHARD_ID :
+
+  * SHARD_ID absent  -> ORCHESTRATEUR : decoupe le CSV en N_SHARDS tranches
+        contiguës (10000 / 4 = 2500), relance ce meme fichier en sous-processus
+        avec CUDA_VISIBLE_DEVICES=k, puis fusionne les sorties partielles.
+  * SHARD_ID = k     -> WORKER : ne voit qu'un GPU, charge le modele dessus et
+        ne traite que la tranche k.
+
+MOTEUR D'INFERENCE
+------------------
+vLLM avec batching continu : les 2500 verbatims d'un shard sont soumis en une
+seule fois et vLLM les regroupe dynamiquement en batches sur le GPU. C'est un a
+deux ordres de grandeur plus rapide que la generation transformers verbatim par
+verbatim. Decodage greedy (temperature=0) : les sorties restent deterministes.
+
+ATTENTION : changer de moteur d'inference peut modifier a la marge les codages
+par rapport a JDMA_couts_1000.csv (produit avec transformers). Si tu compares
+les deux, revalide sur un sous-echantillon commun.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+
+import pandas as pd
+
+# ---------------------------------------------------------------------------
+# 0. REPERTOIRE DE TRAVAIL
+# ---------------------------------------------------------------------------
+# PyCharm ne lance pas forcement le script depuis son propre dossier : on force
+# le repertoire courant pour que les chemins relatifs resolvent toujours.
+SCRIPT_PATH = os.path.abspath(__file__)
+SCRIPT_DIR = os.path.dirname(SCRIPT_PATH)
+os.chdir(SCRIPT_DIR)
+
+# ---------------------------------------------------------------------------
+# 1. CONFIGURATION
+# ---------------------------------------------------------------------------
+# Les modèles seront exécutés l'un après l'autre.
+# Pour chaque modèle, les quatre GPU travaillent en parallèle :
+# une instance indépendante du modèle par GPU.
+
+MODELS = [
+    {
+        "id": "google/gemma-4-26B-A4B-it",
+        "slug": "gemma4_26b_a4b",
+    },
+    {
+        "id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+        "slug": "mistral_small_3_2_24b",
+    },
+    {
+        "id": "Qwen/Qwen3.6-27B",
+        "slug": "qwen3_6_27b",
+    },
+    {
+        "id": "google/gemma-3-27b-it",
+        "slug": "gemma3_27b",
+    },
+]
+INPUT_PATH = os.environ.get(
+    "INPUT_PATH",
+    "JDMA_emotions_echantillon_10000.csv",
+)
+
+# Le programme ajoutera automatiquement le nom du modèle :
+#
+# JDMA_couts_10000__gemma4_26b_a4b.csv
+# JDMA_couts_10000__mistral_small_3_2_24b.csv
+# JDMA_couts_10000__qwen3_6_27b.csv
+# JDMA_couts_10000__gemma3_27b.csv
+BASE_OUTPUT_PATH = os.environ.get(
+    "BASE_OUTPUT_PATH",
+    "JDMA_couts_10000.csv",
+)
+TEXT_COL = "Description"
+MAX_NEW_TOKENS = int(os.environ.get("MAX_NEW_TOKENS", "96"))
+MAX_CHARS = int(os.environ.get("MAX_CHARS", "8000"))
+
+# Un worker par GPU.
+N_SHARDS = int(os.environ.get("N_SHARDS", "4"))
+GPU_MEM_UTIL = float(os.environ.get("GPU_MEM_UTIL", "0.90"))
+MAX_MODEL_LEN = int(os.environ.get("MAX_MODEL_LEN", "8192"))
+
+# Exemple :
+# GPU_IDS="0,1,2,3"
+GPU_IDS = os.environ.get("GPU_IDS", "")
+# 0 = tout le fichier.
+LIMIT = int(os.environ.get("LIMIT", "0"))
+
+# Si le fichier final d'un modèle existe déjà, le modèle est ignoré.
+SKIP_EXISTING = os.environ.get(
+    "SKIP_EXISTING",
+    "1",
+).lower() in {"1", "true", "yes", "oui"}
+
+# Si un modèle échoue, passer malgré tout au modèle suivant.
+CONTINUE_ON_ERROR = os.environ.get(
+    "CONTINUE_ON_ERROR",
+    "1",
+).lower() in {"1", "true", "yes", "oui"}
+
+# Supprimer les quatre fichiers de shards après fusion réussie.
+KEEP_SHARDS = os.environ.get(
+    "KEEP_SHARDS",
+    "0",
+).lower() in {"1", "true", "yes", "oui"}
+
+# Variables transmises par l'orchestrateur aux workers.
+SHARD_ID = os.environ.get("SHARD_ID")
+ACTIVE_MODEL_ID = os.environ.get("ACTIVE_MODEL_ID")
+ACTIVE_MODEL_SLUG = os.environ.get("ACTIVE_MODEL_SLUG")
+ACTIVE_OUTPUT_PATH = os.environ.get("ACTIVE_OUTPUT_PATH")
+# ---------------------------------------------------------------------------
+# 2. LES TROIS PROMPTS (Moynihan, Herd & Harvey 2015)
+# ---------------------------------------------------------------------------
+TACHES = [
+    {
+        "dim": "apprentissage",
+        "system": """
+        Ce [texte] est la narration d'une expérience vécue avec une administration.
+        Tu dois déterminer l'intensité du COÛT D'APPRENTISSAGE (learning cost).
+        Un coût d'apprentissage correspond exclusivement aux efforts cognitifs nécessaires
+        pour obtenir, rechercher, comprendre, interpréter ou vérifier les informations.
+        Il mesure une difficulté de compréhension ou d’accès à l’information, et non 
+        les autres difficultés administratives. 
+
+        Attribue un score entier :
+        0 : aucun coût d’apprentissage exprimé.
+        Le texte peut décrire un problème administratif (retard, bug, attente, erreur, documents, 
+        rendez-vous, etc.), mais aucune difficulté à rechercher, obtenir, comprendre ou 
+        interpréter une information.
+        1 : Léger effort de recherche ou de compréhension.
+        Le locuteur raconte que l'information est difficile à trouver, peu visible ou
+        demande quelques vérifications, mais la démarche reste compréhensible.
+        2 : Difficulté importante pour comprendre la procédure ou identifier la bonne information.
+        Le locuteur hésite, cherche longtemps, ne sait plus quelle démarche effectuer ou
+        rencontre des informations contradictoires.
+        3 : La difficulté d’information empêche ou bloque pratiquement la réalisation de la démarche.
+        L’usager est incapable d’identifier la procédure, de comprendre les consignes ou doit abandonner 
+        faute d’information compréhensible.
+        
+        Réponds uniquement par un objet JSON valide : {"apprentissage": 0}
+        """.strip(),
+
+        "exemples": [
+            ("Je ne savais pas quel document fournir.", 1),
+            ("Personne n'a su me dire quel service était compétent et les informations sur le site étaient contradictoires.",
+             2),
+            ("Après des semaines de recherches, plusieurs appels et des informations contradictoires, je ne sais toujours pas comment faire ma demande.",
+             3),
+            ("J'ai dû me déplacer trois fois au guichet pour déposer mon dossier.", 0),
+        ],
+    },
+    {
+        "dim": "conformite",
+        "system": """
+        Ce [texte] est la narration d'une expérience vécue avec une administration.
+        Tu dois déterminer l'intensité du COÛT DE CONFORMITÉ (compliance cost).
+
+        Un coût de conformité correspond aux efforts matériels, temporels et physiques engagés pour se conformer
+        aux exigences administratives : remplir des formulaires, réunir et fournir des
+        justificatifs, se déplacer, attendre, relancer, payer des frais, subir des délais,
+        répéter une démarche à cause d'un dysfonctionnement.
+
+        Attribue un score entier :
+        0 : aucun coût de conformité exprimé.
+        1 : coût faible.
+        Une démarche ou une contrainte ponctuelle est évoquée, avec un effort limité
+        2 : coût modéré.
+        Plusieurs démarches, un délai important, des relances, ou des
+        efforts significatifs sont décrits.
+        3 : coût élevé.
+        Le coût est particulièrement important ou cumulatif : nombreuses démarches,
+        délais très longs, multiples répétitions ou conséquences
+        importantes
+
+        Réponds uniquement par un objet JSON valide :
+        {"conformite": 0}
+        """.strip(),
+
+        "exemples": [
+            ("Le conseiller était méprisant.", 0),
+            ("J'ai dû fournir un justificatif supplémentaire pour compléter mon dossier.", 1),
+            ("J'ai appelé plusieurs fois, renvoyé les documents et attendu trois mois avant d'obtenir une réponse.", 2),
+            ("Après huit mois, plusieurs déplacements et quatre dossiers déposés, ma demande n'est toujours pas traitée.",
+             3),
+        ],
+    },
+    {
+        "dim": "psychologique",
+        "system": """
+        Ce [texte] est la narration d'une expérience vécue avec une administration.
+        Tu dois déterminer l'intensité du COÛT PSYCHOLOGIQUE (psychological cost).
+    
+        Le coût psychologique correspond aux conséquences de la démarche administrative
+        sur l’état psychique, le sentiment de contrôle, la confiance en sa capacité à agir, 
+        la dignité ou le bien-être du locuteur.
+        Attribue un score entier :
+        0 : aucun coût psychologique exprimé.
+        1 : La démarche provoque une gêne limitée ou un désagrément passager, 
+        sans modifier durablement la manière dont la personne vit la situation.
+        2 : La démarche affecte nettement la personne. Elle réduit son sentiment de contrôle, 
+        complique sa capacité à faire face à la situation ou altère son bien-être de manière 
+        manifeste.
+        3 : La démarche entraîne une atteinte importante au bien-être, à la dignité, à l’autonomie 
+        ou à la capacité de faire face aux conséquences de la situation.
+
+        Réponds uniquement par un objet JSON valide :
+        {"psychologique": 0}
+        """.strip(),
+
+        "exemples": [
+            ("Le dossier a mis deux mois à être traité.", 0),
+            ("Cette situation devient pénible à vivre et j'appréhende désormais chaque nouvelle démarche administrative.", 1),
+            ("À force de devoir tout recommencer, je n'ai plus le sentiment de maîtriser la situation et cela affecte fortement mon quotidien.", 2),
+            ("Cette succession de démarches m'a complètement fait renoncer. Je n'ai plus la force de poursuivre et j'ai abandonné toutes mes démarches.", 3)
+        ],
+    }
+]
+
+VALEURS = (0, 1, 2, 3)
+
+# ---------------------------------------------------------------------------
+# 3. PARSING
+# ---------------------------------------------------------------------------
+_THINK_RE = re.compile(
+    r"<think>.*?</think>|<\|channel>thought.*?<channel\|>",
+    re.DOTALL | re.IGNORECASE,
+)
+_JSON_RE = re.compile(r"\{[^{}]*\}", re.DOTALL)
+
+
+def parse_reply(reply, dim):
+    if not reply:
+        return None
+    reply = _THINK_RE.sub(" ", reply)
+    for m in reversed(_JSON_RE.findall(reply)):
+        try:
+            data = json.loads(m)
+        except json.JSONDecodeError:
+            continue
+        if dim in data:
+            v = data[dim]
+            if isinstance(v, bool) or not isinstance(v, (int, str)):
+                return None
+            try:
+                v = int(str(v).strip())
+            except ValueError:
+                return None
+            return v if v in VALEURS else None
+    return None
+
+
+# ---------------------------------------------------------------------------
+# 3 bis. CONSTRUCTION DES CONVERSATIONS
+# ---------------------------------------------------------------------------
+def build_conversation(tache, text):
+    exemples = "\n".join(
+        f'Texte : """{texte}"""\n'
+        f'Réponse : {{"{tache["dim"]}": {score}}}'
+        for texte, score in tache["exemples"]
+    )
+
+    return [
+        {
+            "role": "system",
+            "content": (
+                tache["system"]
+                + "\n\nExemples correctement formatés :\n"
+                + exemples
+            ),
+        },
+        {
+            "role": "user",
+            "content": (
+                f'Texte à évaluer :\n"""{text}"""\n\n'
+                "Réponds uniquement par un objet JSON valide contenant "
+                "un entier parmi 0, 1, 2 ou 3.\n"
+                f'Format attendu : {{"{tache["dim"]}": 0}}'
+            ),
+        },
+    ]
+
+
+def chat_batch(llm, conversations, sampling_params):
+    """llm.chat() sur une liste de conversations, avec repli si le modele
+    n'accepte pas chat_template_kwargs / enable_thinking."""
+    try:
+        return llm.chat(
+            conversations,
+            sampling_params,
+            chat_template_kwargs={"enable_thinking": False},
+            use_tqdm=True,
+        )
+    except (TypeError, ValueError):
+        return llm.chat(conversations, sampling_params, use_tqdm=True)
+
+
+# ---------------------------------------------------------------------------
+# 4. DECOUPAGE EN SHARDS
+# ---------------------------------------------------------------------------
+def bornes_shards(n_lignes, n_shards):
+    """Decoupe [0, n_lignes) en n_shards tranches contiguës de taille aussi
+    egale que possible. 10000 / 4 -> (0,2500) (2500,5000) (5000,7500) (7500,10000)."""
+    base, reste = divmod(n_lignes, n_shards)
+    bornes, debut = [], 0
+    for k in range(n_shards):
+        taille = base + (1 if k < reste else 0)
+        bornes.append((debut, debut + taille))
+        debut += taille
+    return bornes
+
+
+def output_path_for_model(model_slug):
+    """
+    Transforme :
+        JDMA_couts_10000.csv
+
+    en :
+        JDMA_couts_10000__mistral_small_3_2_24b.csv
+    """
+    racine, ext = os.path.splitext(BASE_OUTPUT_PATH)
+
+    if not ext:
+        ext = ".csv"
+
+    return f"{racine}__{model_slug}{ext}"
+
+
+def log_path_for_model(model_slug):
+    racine, _ = os.path.splitext(BASE_OUTPUT_PATH)
+    return f"{racine}__{model_slug}.log"
+
+
+def chemin_shard(k, output_path=None):
+    """
+    Renvoie le chemin du shard k pour le modèle actuellement exécuté.
+    """
+    output_path = output_path or ACTIVE_OUTPUT_PATH
+    if not output_path:
+        raise RuntimeError(
+            "ACTIVE_OUTPUT_PATH n'est pas défini dans le worker."
+        )
+    racine, ext = os.path.splitext(output_path)
+    return f"{racine}.shard{k}{ext}"
+
+
+def charger_corpus():
+    """Lecture commune orchestrateur / worker, pour que le decoupage soit
+    calcule exactement de la meme facon des deux cotes."""
+    df = pd.read_csv(INPUT_PATH)
+    if LIMIT:
+        df = df.head(LIMIT).copy()
+    return df
+
+
+# ---------------------------------------------------------------------------
+# 5. MODE WORKER — un seul GPU, une seule tranche, un seul modèle
+# ---------------------------------------------------------------------------
+def model_specific_kwargs(model_id):
+    kwargs = {}
+
+    if model_id.startswith("mistralai/"):
+        kwargs.update(
+            tokenizer_mode="mistral",
+            config_format="mistral",
+            load_format="mistral",
+        )
+
+    return kwargs
+
+
+
+def run_worker(shard_id):
+    """
+    Chaque worker :
+
+    - ne voit qu'un seul GPU ;
+    - charge un seul modèle ;
+    - traite un seul shard ;
+    - effectue les trois dimensions successivement.
+    """
+    if not ACTIVE_MODEL_ID:
+        raise SystemExit(
+            "ACTIVE_MODEL_ID absent dans l'environnement du worker."
+        )
+    if not ACTIVE_OUTPUT_PATH:
+        raise SystemExit(
+            "ACTIVE_OUTPUT_PATH absent dans l'environnement du worker."
+        )
+
+    # Import effectué seulement dans le worker.
+    # CUDA_VISIBLE_DEVICES est donc déjà défini au moment où vLLM initialise CUDA.
+    from vllm import LLM, SamplingParams
+    df_total = charger_corpus()
+    debut, fin = bornes_shards(
+        len(df_total),
+        N_SHARDS,
+    )[shard_id]
+    df = df_total.iloc[debut:fin].copy()
+    # Permet de rétablir exactement l'ordre initial au moment de la fusion.
+    df["_ordre"] = range(debut, fin)
+    gpu_physique = os.environ.get(
+        "CUDA_VISIBLE_DEVICES",
+        "?",
+    )
+    print(
+        f"Modèle : {ACTIVE_MODEL_ID}\n"
+        f"Shard : {shard_id}\n"
+        f"GPU physique : {gpu_physique}\n"
+        f"Lignes : {debut} à {fin - 1}\n"
+        f"Nombre de verbatims : {len(df)}",
+        flush=True,
+    )
+    try:
+        llm = LLM(
+            model=ACTIVE_MODEL_ID,
+            tensor_parallel_size=1,
+            dtype="bfloat16",
+            gpu_memory_utilization=GPU_MEM_UTIL,
+            max_model_len=MAX_MODEL_LEN,
+            trust_remote_code=True,
+            **model_specific_kwargs(ACTIVE_MODEL_ID),
+        )
+    except Exception as exc:
+        print(
+            f"Échec du chargement de {ACTIVE_MODEL_ID} : "
+            f"{type(exc).__name__}: {exc}",
+            flush=True,
+        )
+        raise
+    sampling_params = SamplingParams(
+        temperature=0.0,
+        top_p=1.0,
+        max_tokens=MAX_NEW_TOKENS,
+    )
+    textes = [
+        ("" if pd.isna(t) else str(t))[:MAX_CHARS]
+        for t in df[TEXT_COL]
+    ]
+    idx_pleins = [
+        i
+        for i, texte in enumerate(textes)
+        if texte.strip()
+    ]
+    for numero_dimension, tache in enumerate(TACHES, start=1):
+        dim = tache["dim"]
+        print(
+            f"\nDimension {numero_dimension}/{len(TACHES)} : {dim}",
+            flush=True,
+        )
+        conversations = [
+            build_conversation(
+                tache,
+                textes[i],
+            )
+            for i in idx_pleins
+        ]
+        print(
+            f"{len(conversations)} textes soumis à vLLM",
+            flush=True,
+        )
+        codes = [None] * len(textes)
+        if conversations:
+            outputs = chat_batch(
+                llm,
+                conversations,
+                sampling_params,
+            )
+            for i, out in zip(idx_pleins, outputs):
+                try:
+                    reply = out.outputs[0].text
+                    codes[i] = parse_reply(reply, dim)
+                except Exception as exc:
+                    numero_ligne = debut + i + 1
+                    print(
+                        f"Ligne {numero_ligne} : "
+                        f"{type(exc).__name__}: {exc}",
+                        flush=True,
+                    )
+        df[dim] = codes
+        n_ok = sum(code is not None for code in codes)
+        n_attendus = len(idx_pleins)
+        n_echecs = n_attendus - n_ok
+        taux_reussite = n_ok / n_attendus if n_attendus else 1.0
+
+        print(
+            f"{dim} : {n_ok}/{n_attendus} codés "
+            f"({taux_reussite:.1%}, {n_echecs} échecs de parsing)",
+            flush=True,
+        )
+
+        # On arrête ce modèle si plus de 5 % des réponses sont invalides.
+        if taux_reussite < 0.95:
+            raise RuntimeError(
+                f"Trop de sorties invalides pour {ACTIVE_MODEL_ID}, "
+                f"dimension {dim} : {n_ok}/{n_attendus} "
+                f"({taux_reussite:.1%})."
+            )
+
+        # Sauvegarde après chaque dimension :
+        # si le serveur s'arrête, les dimensions déjà terminées restent disponibles.
+        df.to_csv(
+            chemin_shard(
+                shard_id,
+                ACTIVE_OUTPUT_PATH,
+            ),
+            index=False,
+            encoding="utf-8-sig",
+        )
+    print(
+        f"\nShard {shard_id} terminé : "
+        f"{chemin_shard(shard_id, ACTIVE_OUTPUT_PATH)}",
+        flush=True,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 6. JOURNALISATION DES WORKERS
+# ---------------------------------------------------------------------------
+def _relais_sortie(proc, prefixe, log_path):
+    """
+    Recopie la sortie du worker :
+    - dans la console PyCharm ;
+    - dans un fichier .log propre au modèle.
+    """
+    with open(
+        log_path,
+        "a",
+        encoding="utf-8",
+        buffering=1,
+    ) as log_file:
+        for ligne in proc.stdout:
+            ligne = ligne.rstrip()
+            message = f"{prefixe} {ligne}"
+            print(
+                message,
+                flush=True,
+            )
+            log_file.write(
+                message + "\n"
+            )
+
+
+def run_one_model(model, numero, total):
+    """
+    Lance un modèle sur les quatre GPU et attend sa fin avant de rendre
+    la main à la boucle extérieure.
+    """
+    model_id = model["id"]
+    model_slug = model["slug"]
+
+    output_path = output_path_for_model(
+        model_slug
+    )
+
+    log_path = log_path_for_model(
+        model_slug
+    )
+
+    print(
+        "\n"
+        + "=" * 80
+        + f"\nMODÈLE {numero}/{total}"
+        + f"\nID     : {model_id}"
+        + f"\nSORTIE : {output_path}"
+        + f"\nLOG    : {log_path}"
+        + "\n"
+        + "=" * 80,
+        flush=True,
+    )
+
+    if SKIP_EXISTING and os.path.exists(output_path):
+        print(
+            f"Fichier final déjà présent : {output_path}\n"
+            "Modèle ignoré.",
+            flush=True,
+        )
+        return True
+
+    # Efface le journal d'une exécution précédente incomplète.
+    with open(log_path, "w", encoding="utf-8") as log_file:
+        log_file.write(
+            f"Modèle : {model_id}\n"
+            f"Sortie : {output_path}\n\n"
+        )
+
+    df_total = charger_corpus()
+    n = len(df_total)
+
+    bornes = bornes_shards(
+        n,
+        N_SHARDS,
+    )
+
+    gpus = [
+        gpu.strip()
+        for gpu in GPU_IDS.split(",")
+        if gpu.strip()
+    ]
+
+    if not gpus:
+        gpus = [
+            str(k)
+            for k in range(N_SHARDS)
+        ]
+
+    if len(gpus) != N_SHARDS:
+        raise RuntimeError(
+            f"GPU_IDS={GPU_IDS!r} fournit {len(gpus)} GPU, "
+            f"mais N_SHARDS={N_SHARDS}."
+        )
+
+    repartition = ", ".join(
+        f"GPU {gpus[k]}={fin - debut}"
+        for k, (debut, fin) in enumerate(bornes)
+    )
+
+    print(
+        f"{n} verbatims -> {N_SHARDS} shards : {repartition}",
+        flush=True,
+    )
+
+    procs = []
+    threads = []
+
+    for k in range(N_SHARDS):
+        env = os.environ.copy()
+
+        # Le worker k ne voit qu'un seul GPU physique.
+        env["CUDA_VISIBLE_DEVICES"] = gpus[k]
+
+        env["SHARD_ID"] = str(k)
+        env["N_SHARDS"] = str(N_SHARDS)
+
+        env["ACTIVE_MODEL_ID"] = model_id
+        env["ACTIVE_MODEL_SLUG"] = model_slug
+        env["ACTIVE_OUTPUT_PATH"] = output_path
+
+        env["INPUT_PATH"] = INPUT_PATH
+        env["BASE_OUTPUT_PATH"] = BASE_OUTPUT_PATH
+        env["LIMIT"] = str(LIMIT)
+
+        env["GPU_MEM_UTIL"] = str(GPU_MEM_UTIL)
+        env["MAX_MODEL_LEN"] = str(MAX_MODEL_LEN)
+        env["MAX_NEW_TOKENS"] = str(MAX_NEW_TOKENS)
+        env["MAX_CHARS"] = str(MAX_CHARS)
+
+        env["PYTHONUNBUFFERED"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
+
+        proc = subprocess.Popen(
+            [sys.executable, SCRIPT_PATH],
+            cwd=SCRIPT_DIR,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+            encoding="utf-8",
+            errors="replace",
+        )
+
+        procs.append(proc)
+
+        thread = threading.Thread(
+            target=_relais_sortie,
+            args=(
+                proc,
+                f"[{model_slug} | shard {k}]",
+                log_path,
+            ),
+            daemon=True,
+        )
+
+        thread.start()
+        threads.append(thread)
+
+    codes_retour = []
+
+    try:
+        for proc in procs:
+            codes_retour.append(
+                proc.wait()
+            )
+
+    except KeyboardInterrupt:
+        print(
+            "Interruption manuelle : arrêt des workers.",
+            flush=True,
+        )
+
+        for proc in procs:
+            if proc.poll() is None:
+                proc.terminate()
+
+        raise
+
+    finally:
+        for thread in threads:
+            thread.join(timeout=10)
+
+    echecs = [
+        k
+        for k, code in enumerate(codes_retour)
+        if code != 0
+    ]
+
+    if echecs:
+        print(
+            f"\nÉchec du modèle {model_id}. "
+            f"Shards concernés : {echecs}. "
+            f"Codes de retour : {codes_retour}.",
+            flush=True,
+        )
+
+        print(
+            f"Consulte le journal : {log_path}",
+            flush=True,
+        )
+
+        return False
+
+    fusionner(
+        output_path
+    )
+
+    print(
+        f"\nModèle terminé avec succès : {model_id}",
+        flush=True,
+    )
+
+    return True
+
+
+def run_orchestrateur():
+    """
+    Exécute tous les modèles l'un après l'autre.
+
+    Un modèle doit être entièrement terminé et ses quatre workers doivent
+    être fermés avant le chargement du modèle suivant.
+    """
+    total = len(MODELS)
+
+    resultats = []
+
+    for numero, model in enumerate(MODELS, start=1):
+        try:
+            succes = run_one_model(
+                model=model,
+                numero=numero,
+                total=total,
+            )
+
+        except Exception as exc:
+            succes = False
+
+            print(
+                f"\nErreur générale pour {model['id']} : "
+                f"{type(exc).__name__}: {exc}",
+                flush=True,
+            )
+
+        resultats.append(
+            {
+                "model_id": model["id"],
+                "model_slug": model["slug"],
+                "success": succes,
+                "output_path": output_path_for_model(
+                    model["slug"]
+                ),
+                "log_path": log_path_for_model(
+                    model["slug"]
+                ),
+            }
+        )
+
+        if not succes and not CONTINUE_ON_ERROR:
+            print(
+                "\nArrêt demandé après le premier modèle en échec.",
+                flush=True,
+            )
+            break
+
+        # Les quatre processus workers sont maintenant fermés.
+        # Leur mémoire GPU a donc été libérée avant le modèle suivant.
+    rapport = pd.DataFrame(
+        resultats
+    )
+    racine, _ = os.path.splitext(
+        BASE_OUTPUT_PATH
+    )
+    rapport_path = (
+        f"{racine}__rapport_modeles.csv"
+    )
+    rapport.to_csv(
+        rapport_path,
+        index=False,
+        encoding="utf-8-sig",
+    )
+    print(
+        "\n"
+        + "=" * 80
+        + "\nRÉCAPITULATIF DE LA NUIT\n"
+        + "=" * 80,
+        flush=True,
+    )
+    print(
+        rapport.to_string(index=False),
+        flush=True,
+    )
+    print(
+        f"\nRapport enregistré : {rapport_path}",
+        flush=True,
+    )
+
+
+def fusionner(output_path):
+    """
+    Fusionne les shards du modèle actuellement terminé.
+    """
+    morceaux = []
+    for k in range(N_SHARDS):
+        chemin = chemin_shard(
+            k,
+            output_path,
+        )
+        if not os.path.exists(chemin):
+            raise RuntimeError(
+                f"Fichier de shard manquant : {chemin}"
+            )
+        morceaux.append(
+            pd.read_csv(chemin)
+        )
+    df = pd.concat(
+        morceaux,
+        ignore_index=True,
+    )
+    if "_ordre" in df.columns:
+        df = (
+            df
+            .sort_values("_ordre")
+            .drop(columns=["_ordre"])
+            .reset_index(drop=True)
+        )
+    df.to_csv(
+        output_path,
+        index=False,
+        encoding="utf-8-sig",
+    )
+    print(
+        f"\nFusion : {len(df)} lignes -> {output_path}",
+        flush=True,
+    )
+    for tache in TACHES:
+        dim = tache["dim"]
+        if dim in df.columns:
+            n_codes = df[dim].notna().sum()
+            print(
+                f"  {dim} : {n_codes}/{len(df)} codés",
+                flush=True,
+            )
+            distribution = (
+                df[dim]
+                .value_counts(dropna=False)
+                .sort_index()
+            )
+            print(
+                distribution.to_string(),
+                flush=True,
+            )
+    if not KEEP_SHARDS:
+        for k in range(N_SHARDS):
+            chemin = chemin_shard(
+                k,
+                output_path,
+            )
+            try:
+                os.remove(chemin)
+            except FileNotFoundError:
+                pass
+        print(
+            "Fichiers de shards supprimés après fusion.",
+            flush=True,
+        )
+
+# ---------------------------------------------------------------------------
+# 7. POINT D'ENTRÉE
+# ---------------------------------------------------------------------------
+if __name__ == "__main__":
+    if SHARD_ID is None:
+        run_orchestrateur()
+    else:
+        run_worker(
+            int(SHARD_ID)
+        )
