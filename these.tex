@@ -62,27 +62,9 @@
 
 \mainmatter
 
-%\chapter{\textcolor{red}{Introduction}}
 
-%\section*{Introduction générale}
-
-%Depuis plusieurs décennies, la transformation de l'action publique s'accompagne d'une attention croissante portée à la relation entre l'administration et ses usagers. Sous l'influence de réformes inspirées du \textit{New Public Management} (NPM), les administrations publiques ont progressivement intégré des logiques issues du secteur privé, valorisant l'évaluation de la performance, la satisfaction des usagers et l'amélioration continue des services. Dans ce contexte, le citoyen est de plus en plus appréhendé comme un usager, voire comme un client, dont les attentes, les jugements et les retours d'expérience constituent des indicateurs clés de la qualité de l'action publique. \par 
-
-%Parallèlement à cette évolution des modes de gestion, le développement des outils numériques a profondément modifié les modalités d'expression des usagers. Les plateformes de recueil d'avis et de réclamations en ligne se sont multipliées, offrant aux citoyens de nouveaux espaces pour relater leurs expériences administratives, exprimer leurs satisfactions ou formuler leurs insatisfactions. Ces dispositifs génèrent des volumes importants de données textuelles, riches en informations évaluatives et émotionnelles, mais dont l'exploitation systématique pose d'importants défis méthodologiques. \par 
-
-%Dans la littérature en sciences de gestion et en sciences sociales, l'analyse des réclamations et des retours d'expérience est reconnue comme un levier essentiel d'amélioration des organisations. Une réclamation ne constitue pas seulement l'expression d'un dysfonctionnement : elle signale également un usager encore engagé dans la relation, disposé à faire entendre sa voix plutôt qu'à se retirer. Si ces enjeux ont été largement étudiés dans le secteur privé, leur transposition au secteur public soulève des questions spécifiques. En effet, la relation entre l'État et les citoyens ne se réduit pas à une relation marchande : elle s'inscrit dans un cadre institutionnel et normatif fondé sur des principes de justice sociale, d'égalité d'accès, de continuité du service public et de responsabilité démocratique. \par 
-
-%Au cœur de ces retours d'expérience se trouvent les émotions. Longtemps reléguées à la marge des analyses organisationnelles, les émotions sont aujourd'hui reconnues comme une composante centrale de l'expérience des individus, qu'il s'agisse de consommateurs ou d'usagers des services publics. Les sciences sociales ont connu, à partir de la seconde moitié du XX$^{\text{e}}$ siècle, un « tournant affectif » qui a mis en lumière le rôle structurant des émotions dans les jugements, les comportements et les relations sociales. Dans le champ de l'action publique, les émotions exprimées par les usagers constituent à la fois un indicateur de la qualité perçue des services et un révélateur des tensions inhérentes à la relation administrative. \par 
-
-%Toutefois, l'analyse systématique des émotions à partir de données textuelles massives reste méthodologiquement complexe. L'essor du Traitement Automatique du Langage Naturel (TALN) et des techniques d'analyse du sentiment offre de nouvelles perspectives pour appréhender ces dimensions affectives à grande échelle. Ces méthodes permettent d'identifier automatiquement la polarité, l'intensité ou la nature des sentiments exprimés dans des corpus textuels volumineux. Néanmoins, leur application au contexte du service public soulève des enjeux spécifiques, tant sur le plan conceptuel — définition des émotions, choix des échelles d'analyse — que sur le plan méthodologique — sélection des modèles, interprétation des résultats, prise en compte des biais. \par 
-
-%C'est dans ce cadre que s'inscrit cette recherche. En mobilisant un jeu de données inédit issu de la plateforme publique \emph{Je donne mon avis} (JDMA), cette thèse propose d'analyser les émotions exprimées par les usagers des services publics à travers leurs retours d'expérience en ligne. JDMA constitue un terrain empirique particulièrement riche, en ce qu'il associe des commentaires textuels libres à des métadonnées structurées et à une labellisation explicite du sentiment par les usagers eux-mêmes. Ce dispositif permet ainsi de comparer différentes méthodes d'analyse du sentiment et d'évaluer leur similarité avec le sentiment exprimé par les usagers. \par 
-
-%L'objectif principal de cette thèse est triple. Premièrement, elle vise à comprendre les déterminants des émotions dans la relation usager–administration. Deuxièmement, elle propose une contribution méthodologique en comparant plusieurs approches d'analyse du sentiment — lexicales et fondées sur l'apprentissage automatique — dans un contexte institutionnel non marchand. Troisièmement, elle offre une contribution empirique en exploitant à grande échelle des données issues d'un dispositif public de participation citoyenne, encore peu étudié dans la littérature académique. \par 
-%
-%La thèse est organisée de la manière suivante. La première partie propose un cadre théorique portant sur la relation usager dans le service public, les apports et les limites du NPM, ainsi que les fondements conceptuels des émotions et de leur classification. La deuxième partie est consacrée à l'analyse du sentiment, à ses différentes approches méthodologiques et à la présentation du dispositif JDMA et des données mobilisées. Enfin, la troisième partie présente les résultats empiriques, discute les performances comparées des méthodes d'analyse du sentiment et explore les implications de ces résultats pour la compréhension de l'expérience usager et pour l'action publique. 
-
-\chapter{Introduction}
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
 \subfile{Intro/Introduction.tex}
 
 
@@ -106,8 +88,15 @@
 
 \subfile{01_cadres_theoriques/ch2_emotions/01_emotions.tex}
 
+
+
+\chapter*{Conclusion de la première partie}
+\addcontentsline{toc}{chapter}{Conclusion de la première partie}
+\subfile{01_cadres_theoriques/conclusionI.tex}
+
 \break
-%
+
+
 %
 \part{Analyses et discussions}
 %
@@ -117,7 +106,7 @@
 \chapter{Méthodologie}
 
 \chapter{Création d'une échelle de mesure des émotions dans les réclamations des usagers du secteur public}
-
+\label{ch:4}
 
 %Construction d'échelles
 
@@ -128,18 +117,19 @@
 %
 %
 %\subfile{Thèse/JPART.tex}
-\subfile{03_analyses/ch3_echelle_emotions/01_donnees_jdma.tex}
+%\subfile{03_analyses/ch3_echelle_emotions/01_donnees_jdma.tex}
 
 \chapter{Résultats descriptifs (titre à améliorer)}
 
-Différences émotionnelles entre services, entre territoires, entre démarches
+Différences émotionnelles entre services, entre territoires, entre démarches (15 000 expériences avec démarche renseignée)
 
 
 \chapter{Analyse des dimensions de justice}
 
 \chapter{Discussion}
 
-\chapter{Conclusion}
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
 
 % TODO: à réintégrer en français — version anglaise sous _publications/JPART/sections/methodology_and_results.tex
 %\subfile{02_analyses/ch3_echelle_emotions/02_methodologie_efa_esem.tex}
