@@ -1,0 +1,858 @@
+---
+title: "AFE itérative sur les 41 émotions — règle .40 / .30 / .20 (Howard, 2016)"
+subtitle: "Chapitre 4 — construction de l'échelle d'émotions administratives"
+author: "Benjamin Levy"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: show
+    number-sections: true
+    df-print: kable
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+editor: visual
+---
+
+```{r setup}
+#| code-fold: true
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(psych)
+library(GPArotation)
+library(ggplot2)
+library(corrplot)
+library(knitr)
+
+options(scipen = 999)
+```
+
+# Paramètres
+
+```{r params}
+PARAMS <- list(
+  fichier          = "emotions41_travail.csv",  # scores continus, 41 labels
+  seed             = 123,
+  n_echantillon    = 70000,
+  retirer_tronques = TRUE,   # verbatims coupés à 512 tokens
+
+  # --- Règle .40 / .30 / .20 (Howard, 2016) ---
+  seuil_principal  = 0.40,   # étape 1 : charge principale minimale
+  seuil_secondaire = 0.30,   # étape 2 : charge secondaire maximale
+  seuil_ecart      = 0.20,   # étape 3 : écart minimal principale − secondaire
+
+  # --- Filtre de prévalence (préalable, une seule fois) ---
+  seuil_presence   = 0.30,
+  seuil_prevalence = 0.05,
+
+  # --- Estimation ---
+  max_iterations   = 60,
+  fa_parallel_iter = 20,
+  critere_k        = "permutation", # "permutation" | "simulation" | "map" | "min"
+  k_max            = NA,            # plafond dur (NA = aucun)
+  rotation         = "oblimin",
+  fm               = "minres",
+  methode_cor      = "spearman"
+)
+
+set.seed(PARAMS$seed)
+```
+
+# La règle .40 / .30 / .20
+
+Howard (2016) propose de ne retenir un item que s'il satisfait **simultanément** trois conditions :
+
+| \# | Condition de rétention | Ce qu'elle écarte |
+|----|----|----|
+| 1 | charge principale ≥ **.40** | item qui ne se rattache à aucune dimension |
+| 2 | charge secondaire ≤ **.30** | item saturant nettement sur une seconde dimension |
+| 3 | écart (λ₁ − λ₂) ≥ **.20** | item partagé, sans dimension dominante |
+
+# Données
+
+```{r donnees}
+brut <- read_csv(PARAMS$fichier, locale = locale(encoding = "UTF-8"),
+                 show_col_types = FALSE)
+
+meta_cols <- c("id_experience", "date_publication", "n_car", "tronque")
+items_all <- setdiff(names(brut), meta_cols)
+
+cat("Corpus complet :", nrow(brut), "verbatims ×", length(items_all), "émotions\n")
+```
+
+## Retrait des verbatims tronqués
+
+Les textes dépassant 512 tokens ont été coupés avant classification
+
+```{r tronques}
+if (PARAMS$retirer_tronques) {
+  n_av <- nrow(brut)
+  corpus <- brut %>% filter(tronque == 0)
+  cat(sprintf("Tronqués retirés : %d (%.2f %%)\n",
+              n_av - nrow(corpus), 100 * (n_av - nrow(corpus)) / n_av))
+} else corpus <- brut
+
+cat("Corpus retenu :", nrow(corpus), "verbatims\n")
+stopifnot(nrow(corpus) >= PARAMS$n_echantillon)
+```
+
+## Tirage de l'échantillon
+
+```{r echantillon}
+set.seed(PARAMS$seed)
+idx <- sample(seq_len(nrow(corpus)), size = PARAMS$n_echantillon)
+ech <- corpus[idx, ]
+
+ids_efa     <- ech$id_experience
+ids_holdout <- setdiff(corpus$id_experience, ids_efa)
+
+cat("Échantillon AFE :", nrow(ech), "verbatims\n")
+cat("Réserve pour validation croisée :", length(ids_holdout), "verbatims\n")
+
+emotions0 <- ech %>% select(all_of(items_all)) %>% as.data.frame()
+```
+
+```{r descriptif}
+#| tbl-cap: "Échantillon vs corpus sur les variables de contrôle"
+
+data.frame(
+  Indicateur = c("N", "Longueur médiane (car.)", "Année médiane"),
+  Corpus = c(nrow(corpus), median(corpus$n_car),
+             median(as.integer(format(as.Date(corpus$date_publication), "%Y")))),
+  Echantillon = c(nrow(ech), median(ech$n_car),
+                  median(as.integer(format(as.Date(ech$date_publication), "%Y"))))
+) |> kable()
+```
+
+# Filtre préalable de prévalence
+
+```{r prevalence}
+#| tbl-cap: "Prévalence des 41 émotions (score > 0,30) dans l'échantillon"
+
+prevalence <- data.frame(
+  Emotion    = items_all,
+  Moyenne    = round(colMeans(emotions0), 4),
+  Prevalence = round(colMeans(emotions0 > PARAMS$seuil_presence), 4),
+  row.names  = NULL
+) %>% arrange(Prevalence)
+
+prevalence %>%
+  mutate(Statut = ifelse(Prevalence < PARAMS$seuil_prevalence, "RETIRÉ", "conservé")) %>%
+  kable()
+
+items_retires_prev <- prevalence$Emotion[prevalence$Prevalence < PARAMS$seuil_prevalence]
+emotions <- emotions0[, setdiff(items_all, items_retires_prev), drop = FALSE]
+
+cat("\nRetirés sur prévalence :",
+    ifelse(length(items_retires_prev) == 0, "aucun",
+           paste(items_retires_prev, collapse = ", ")), "\n")
+cat("Items entrant dans la boucle :", ncol(emotions), "\n")
+```
+
+# Adéquation de la matrice
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+kmo0 <- KMO(cor0)
+
+bart0 <- cortest.bartlett(cor0, n = nrow(emotions))
+cat(sprintf("KMO global : %.3f\n", kmo0$MSA))
+cat(sprintf("Bartlett : chi2(%d) = %.0f, p = %s\n",
+            bart0$df, bart0$chisq, format.pval(bart0$p.value, eps = 1e-300)))
+
+msa_faibles <- sort(kmo0$MSAi[kmo0$MSAi < 0.60])
+if (length(msa_faibles) > 0) {
+  cat("\nItems à MSA < 0.60 :\n"); print(round(msa_faibles, 3))
+} else cat("\nAucun item à MSA < 0.60.\n")
+
+
+```
+
+# Analyse factorielle
+
+## iter 1
+
+### Parallel analysis
+
+```{r}
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot=FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 8 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 8, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.39, sort = TRUE)
+```
+
+#### Items à retirer parce que aucun loading ≥0.4 :
+
+Sentiment d'abandon
+
+Désespoir
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Sentiment d'abandon", "Désespoir")]
+```
+
+## iter 2 (38 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 8 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 8, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Incompréhension
+Appréhension
+Détresse
+Incertitude
+Résignation
+Doute
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Incompréhension", "Appréhension", "Détresse", "Incertitude", "Résignation", "Doute")]
+```
+
+## iter 3 (32 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 8 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 8, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Satisfaction
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Satisfaction")]
+```
+
+## iter 4 (31 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 8 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 8, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Réjouissance
+Enthousiasme
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Réjouissance", "Enthousiasme")]
+```
+
+## iter 5 (29 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 7 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 7, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Renoncement
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Renoncement")]
+```
+
+## iter 6 (28 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 7 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 7, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.39, sort = TRUE)
+```
+
+#### Items à retirer parce que pas de loading ≥0.4 :
+
+```         
+Impuissance
+Lassitude
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Impuissance", "Lassitude")]
+```
+
+## Iter 7 (26 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 7 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 7, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Plaisir
+Bonheur
+Frustration
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Plaisir", "Bonheur", "Frustration")]
+```
+
+## Iter 8 (23 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Calme
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Calme")]
+```
+
+## Iter 9 (22 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+            rotate = "oblimin", fm = "minres")
+print(efa, cut = NA, sort = TRUE)
+```
+
+### Heatmap des saturations
+
+```{r heatmap-finale}
+#| fig-cap: "Saturations factorielles de la solution retenue (22 items, 5 facteurs)"
+#| fig-width: 7
+#| fig-height: 9
+
+L_heat <- unclass(efa$loadings)
+
+# Ordre : items regroupés par facteur dominant, puis par saturation décroissante
+ordre_items <- data.frame(
+  Item    = rownames(L_heat),
+  Facteur = colnames(L_heat)[apply(abs(L_heat), 1, which.max)],
+  Charge  = apply(abs(L_heat), 1, max),
+  row.names = NULL
+) %>% arrange(Facteur, desc(Charge))
+
+# Ordre des facteurs : du plus au moins peuplé
+ordre_facteurs <- names(sort(table(ordre_items$Facteur), decreasing = TRUE))
+ordre_items <- ordre_items %>%
+  mutate(Facteur = factor(Facteur, levels = ordre_facteurs)) %>%
+  arrange(Facteur, desc(Charge))
+
+heat <- as.data.frame(L_heat) %>%
+  tibble::rownames_to_column("Item") %>%
+  pivot_longer(-Item, names_to = "Facteur", values_to = "Loading") %>%
+  mutate(Item    = factor(Item, levels = rev(ordre_items$Item)),
+         Facteur = factor(Facteur, levels = ordre_facteurs))
+
+p_heat <- ggplot(heat, aes(Facteur, Item, fill = Loading)) +
+  geom_tile(colour = "white", linewidth = 0.6) +
+  geom_text(aes(label = ifelse(abs(Loading) >= PARAMS$seuil_secondaire,
+                               sprintf("%.2f", Loading), ""),
+                colour = abs(Loading) >= 0.60),
+            size = 3.1, fontface = "bold", show.legend = FALSE) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15")) +
+  scale_fill_gradient2(low = "#2980b9", mid = "white", high = "#c0392b",
+                       midpoint = 0, limits = c(-1, 1),
+                       breaks = c(-1, -0.5, 0, 0.5, 1)) +
+  scale_x_discrete(position = "top") +
+  labs(x = NULL, y = NULL, fill = "Saturation",
+       caption = paste0("Valeurs affichées au-delà de |",
+                        PARAMS$seuil_secondaire, "|. Rotation oblimin, extraction minres.")) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid = element_blank(),
+        axis.text.x = element_text(face = "bold"),
+        legend.position = "right",
+        plot.caption = element_text(hjust = 0, colour = "grey40", size = 9))
+
+p_heat
+```
+
+```{r heatmap-simple}
+#| fig-cap: "Structure simple : saturation principale de chaque item, cases vides sous le seuil de rétention"
+#| fig-width: 7
+#| fig-height: 9
+
+heat %>%
+  group_by(Item) %>%
+  mutate(Principale = abs(Loading) == max(abs(Loading))) %>%
+  ungroup() %>%
+  mutate(Affiche = ifelse(Principale | abs(Loading) >= PARAMS$seuil_secondaire,
+                          Loading, NA_real_)) %>%
+  ggplot(aes(Facteur, Item, fill = abs(Affiche))) +
+  geom_tile(colour = "white", linewidth = 0.6) +
+  geom_text(aes(label = ifelse(is.na(Affiche), "", sprintf("%.2f", Affiche)),
+                colour = abs(Affiche) >= 0.60),
+            size = 3.1, show.legend = FALSE) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15"),
+                      na.value = "grey15") +
+  scale_fill_gradient(low = "#fdf2ec", high = "#c0392b",
+                      limits = c(0, 1), na.value = "grey96") +
+  scale_x_discrete(position = "top") +
+  labs(x = NULL, y = NULL, fill = "|Saturation|",
+       caption = paste0("Seules la saturation principale et les charges croisées >= |",
+                        PARAMS$seuil_secondaire, "| sont affichées.")) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid = element_blank(),
+        axis.text.x = element_text(face = "bold"),
+        plot.caption = element_text(hjust = 0, colour = "grey40", size = 9))
+```
+
+```{r heatmap-export}
+dir.create("sorties_efa_howard", showWarnings = FALSE)
+ggsave("sorties_efa_howard/heatmap_saturations.png",
+       plot = p_heat, width = 7, height = 9, dpi = 300, bg = "white")
+```
+
+### Heatmap des corrélations inter-facteurs
+
+La rotation `oblimin` étant oblique, les facteurs sont libres de corréler. La matrice Phi indique à quel point les dimensions retenues sont distinctes.
+
+```{r heatmap-phi}
+#| fig-cap: "Corrélations entre facteurs (matrice Phi, rotation oblimin)"
+#| fig-width: 6.5
+#| fig-height: 5.5
+
+if (!is.null(efa$Phi) && ncol(efa$Phi) > 1) {
+
+  Phi <- efa$Phi
+  dimnames(Phi) <- list(colnames(efa$loadings), colnames(efa$loadings))
+
+  # Étiquettes descriptives : les deux items les plus saturés de chaque facteur
+  etiquettes <- sapply(colnames(efa$loadings), function(f) {
+    dom <- rownames(L_heat)[apply(abs(L_heat), 1, which.max) == which(colnames(L_heat) == f)]
+    if (!length(dom)) return(f)
+    top <- dom[order(-abs(L_heat[dom, f]))][1:min(2, length(dom))]
+    paste0(f, "\n", paste(top, collapse = " / "))
+  })
+
+  niveaux <- ordre_facteurs
+  lab     <- etiquettes[niveaux]
+
+  phi_long <- as.data.frame(Phi) %>%
+    tibble::rownames_to_column("F1") %>%
+    pivot_longer(-F1, names_to = "F2", values_to = "r") %>%
+    filter(F1 %in% niveaux, F2 %in% niveaux) %>%
+    mutate(F1 = factor(F1, levels = niveaux),
+           F2 = factor(F2, levels = niveaux)) %>%
+    # triangle inférieur + diagonale seulement
+    filter(as.integer(F1) >= as.integer(F2))
+
+  p_phi <- ggplot(phi_long, aes(F2, F1, fill = r)) +
+    geom_tile(colour = "white", linewidth = 0.8) +
+    geom_text(aes(label = sprintf("%.2f", r),
+                  colour = abs(r) >= 0.55),
+              size = 3.6, fontface = "bold", show.legend = FALSE) +
+    scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15")) +
+    scale_fill_gradient2(low = "#2980b9", mid = "white", high = "#c0392b",
+                         midpoint = 0, limits = c(-1, 1),
+                         breaks = c(-1, -0.5, 0, 0.5, 1)) +
+    scale_x_discrete(labels = lab, position = "top") +
+    scale_y_discrete(labels = lab, limits = rev(niveaux)) +
+    coord_fixed() +
+    labs(x = NULL, y = NULL, fill = "r",
+         caption = "Rotation oblique : des corrélations élevées signalent des dimensions faiblement séparées.") +
+    theme_minimal(base_size = 10) +
+    theme(panel.grid = element_blank(),
+          axis.text.x = element_text(face = "bold", lineheight = 1.1),
+          axis.text.y = element_text(face = "bold", lineheight = 1.1),
+          plot.caption = element_text(hjust = 0, colour = "grey40", size = 9))
+
+  print(p_phi)
+
+  ggsave("sorties_efa_howard/heatmap_phi.png", plot = p_phi,
+         width = 6.5, height = 5.5, dpi = 300, bg = "white")
+
+} else {
+  cat("Pas de matrice Phi : rotation orthogonale ou solution unifactorielle.\n")
+}
+```
+
+```{r phi-tableau}
+#| tbl-cap: "Corrélations inter-facteurs, triées par intensité décroissante"
+
+if (!is.null(efa$Phi) && ncol(efa$Phi) > 1) {
+  Ph <- efa$Phi
+  dimnames(Ph) <- list(colnames(efa$loadings), colnames(efa$loadings))
+  iu <- upper.tri(Ph)
+  data.frame(
+    Facteur_1 = rownames(Ph)[row(Ph)[iu]],
+    Facteur_2 = colnames(Ph)[col(Ph)[iu]],
+    r         = round(Ph[iu], 3)
+  ) %>%
+    mutate(r_abs = abs(r)) %>%
+    arrange(desc(r_abs)) %>%
+    select(-r_abs) %>%
+    kable()
+}
+```
+
+# Réplication
+
+Le modèle retenu à l'itération 9 — `r ncol(emotions)` items, `r efa$factors` facteurs — a été construit *sur* l'échantillon 1. Ses saturations y sont donc optimales par construction. La seule question qui vaille est de savoir si la même structure se retrouve sur des données que la procédure n'a jamais vues.
+
+On tire un second échantillon de même taille dans la réserve disjointe (`ids_holdout`), on y estime une AFE à `r efa$factors` facteurs sur **les mêmes items**, sans aucune sélection, et on compare.
+
+```{r rep-parametres}
+PARAMS$seed_replication <- 2024
+
+items_finaux <- colnames(emotions)
+cat("Items du modèle final :", length(items_finaux), "\n")
+cat("Facteurs :", efa$factors, "\n")
+```
+
+## Tirage de l'échantillon de réplication
+
+```{r rep-echantillon}
+reserve <- corpus %>% filter(id_experience %in% ids_holdout)
+stopifnot(nrow(reserve) >= PARAMS$n_echantillon)
+
+set.seed(PARAMS$seed_replication)
+idx_rep <- sample(seq_len(nrow(reserve)), size = PARAMS$n_echantillon)
+ech_rep <- reserve[idx_rep, ]
+
+emotions_rep <- ech_rep %>% select(all_of(items_finaux)) %>% as.data.frame()
+
+# Contrôle : les deux échantillons doivent être strictement disjoints
+stopifnot(length(intersect(ech_rep$id_experience, ids_efa)) == 0)
+
+cat("Échantillon 1 (construction) :", nrow(emotions), "verbatims\n")
+cat("Échantillon 2 (réplication)  :", nrow(emotions_rep), "verbatims\n")
+cat("Réserve restante :", nrow(reserve) - PARAMS$n_echantillon, "verbatims\n")
+```
+
+```{r rep-descriptif}
+#| tbl-cap: "Les deux échantillons sur les variables de contrôle"
+
+annee <- function(d) as.integer(format(as.Date(d), "%Y"))
+data.frame(
+  Indicateur   = c("N", "Longueur médiane (car.)", "Année médiane"),
+  Construction = c(nrow(ech), median(ech$n_car), median(annee(ech$date_publication))),
+  Replication  = c(nrow(ech_rep), median(ech_rep$n_car), median(annee(ech_rep$date_publication)))
+) |> kable()
+```
+
+## Estimation sur l'échantillon 2
+
+```{r rep-efa}
+cor_rep <- cor(emotions_rep, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+cor_ech1 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+
+cat(sprintf("KMO : %.3f (échantillon 1 : %.3f)\n",
+            KMO(cor_rep)$MSA, KMO(cor_ech1)$MSA))
+
+efa_rep <- fa(cor_rep, nfactors = efa$factors, n.obs = nrow(emotions_rep),
+              rotate = "oblimin", fm = "minres")
+
+print(efa_rep, cut = 0.39, sort = TRUE)
+```
+
+```{r rep-ajustement}
+#| tbl-cap: "Indices d'ajustement des deux solutions"
+
+data.frame(
+  Echantillon = c("1 — construction", "2 — réplication"),
+  RMSEA    = round(c(efa$RMSEA[1], efa_rep$RMSEA[1]), 4),
+  TLI      = round(c(efa$TLI, efa_rep$TLI), 4),
+  BIC      = round(c(efa$BIC, efa_rep$BIC), 1),
+  Var_expl = round(c(sum(efa$Vaccounted["Proportion Var", ]),
+                     sum(efa_rep$Vaccounted["Proportion Var", ])), 3)
+) |> kable()
+```
+
+## Fiabilité comparée
+
+# Vérification ESEM
+
+Estimé sur **l'échantillon de réplication** (échantillon 2), disjoint de l'échantillon de construction. Modèle ESEM à `r efa$factors` facteurs sur les `r ncol(emotions)` items retenus, sous lavaan, rotation cible sur la structure de l'AFE, `information = "observed"`, estimateur MLR.
+
+```{r esem-echantillon}
+library(lavaan)
+library(semTools)
+
+# Même échantillon que la réplication : l'ESEM porte sur les mêmes verbatims,
+# donc sur exactement les données qui alimenteront la régression.
+ech_esem <- ech_rep
+esem <- ech_esem %>% select(all_of(items_finaux)) %>% as.data.frame()
+
+# Contrôle : disjonction avec l'échantillon de construction
+stopifnot(length(intersect(ech_esem$id_experience, ids_efa)) == 0)
+stopifnot(identical(sort(ech_esem$id_experience), sort(ech_rep$id_experience)))
+
+cat("Échantillon ESEM = échantillon de réplication\n")
+cat("  N :", nrow(esem), "verbatims ×", ncol(esem), "items\n")
+cat("  chevauchement avec l'échantillon de construction :",
+    length(intersect(ech_esem$id_experience, ids_efa)), "\n")
+```
+
+## Noms de variables compatibles lavaan
+
+```{r esem-noms}
+#| tbl-cap: "Correspondance entre noms d'items et noms lavaan"
+
+nettoyer <- function(x) {
+  x <- gsub(" ", "_", x)
+  x <- gsub("'", "", x)
+  x <- gsub("[éèêë]", "e", x); x <- gsub("[ÉÈÊË]", "E", x)
+  x <- gsub("[àâä]", "a", x);  x <- gsub("[ÀÂÄ]", "A", x)
+  x <- gsub("[ôö]", "o", x);   x <- gsub("[ÔÖ]", "O", x)
+  x <- gsub("[ûùü]", "u", x);  x <- gsub("[ÛÙÜ]", "U", x)
+  x <- gsub("[îï]", "i", x);   x <- gsub("[ÎÏ]", "I", x)
+  x <- gsub("ç", "c", x);      x <- gsub("Ç", "C", x)
+  x
+}
+
+noms_lavaan <- nettoyer(items_finaux)
+stopifnot(!any(duplicated(noms_lavaan)))
+stopifnot(all(grepl("^[A-Za-z][A-Za-z0-9_]*$", noms_lavaan)))
+
+colnames(esem) <- noms_lavaan
+
+data.frame(Item = items_finaux, Variable_lavaan = noms_lavaan) |> kable()
+```
+
+## Structure cible issue de l'AFE
+
+```{r esem-cible}
+#| tbl-cap: "Affectation des items aux facteurs, reprise de la solution AFE"
+
+L_afe <- unclass(efa$loadings)
+k     <- efa$factors
+dominant <- apply(abs(L_afe), 1, which.max)
+
+affectation <- data.frame(
+  Item     = items_finaux,
+  Variable = noms_lavaan,
+  Facteur  = paste0("f", dominant),
+  Charge   = round(apply(abs(L_afe), 1, max), 3),
+  row.names = NULL
+) %>% arrange(Facteur, desc(Charge))
+
+kable(affectation)
+
+# Matrice cible : 1 sur le facteur dominant, 0 ailleurs (convention du script d'origine).
+# Pour une cible partiellement spécifiée, remplacer 1 par NA.
+cible <- matrix(0, nrow = length(noms_lavaan), ncol = k,
+                dimnames = list(noms_lavaan, paste0("f", seq_len(k))))
+for (i in seq_along(noms_lavaan)) cible[i, dominant[i]] <- 1
+
+kable(cible)
+```
+
+## Syntaxe du modèle
+
+```{r esem-syntaxe}
+bloc <- paste0('efa("block1")*f', seq_len(k), collapse = " +\n  ")
+esem_syntax <- paste0(
+  "  ", bloc, " =~\n    ",
+  paste(noms_lavaan, collapse = " + "), "\n"
+)
+cat(esem_syntax)
+```
+
+## Estimation — rotation cible
+
+```{r esem-fit-target}
+esem_target <- sem(esem_syntax,
+                   data          = esem,
+                   rotation      = "target",
+                   rotation.args = list(target = cible),
+                   information   = "observed",
+                   estimator     = "MLR")
+
+summary(esem_target, fit.measures = TRUE, standardized = TRUE)
+```
+
+## Estimation — rotation geomin oblique
+
+```{r esem-fit-geomin}
+esem_geomin <- sem(esem_syntax,
+                   data          = esem,
+                   rotation      = "geomin",
+                   rotation.args = list(geomin.epsilon = 0.01, orthogonal = FALSE),
+                   information   = "observed",
+                   estimator     = "MLR")
+
+summary(esem_geomin, fit.measures = TRUE, standardized = TRUE)
+```
+
+## Référence
+
+Howard, M. C. (2016). A review of exploratory factor analysis decisions and overview of current practices: What we are doing and how can we improve? *International Journal of Human–Computer Interaction*, 32(1), 51–62.
+
+```{r sessioninfo}
+#| code-fold: true
+sessionInfo()
+```

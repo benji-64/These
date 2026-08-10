@@ -1,0 +1,10 @@
+date,libelle,court,source
+# Jalons de la chronologie France Titres - ANTS, établis À PARTIR DE SOURCES
+# EXTERNES et AVANT tout examen des séries émotionnelles. Une ligne par jalon.
+#   date    : AAAA-MM-JJ (ou AAAA-MM-01 si seul le mois est connu)
+#   libelle : formulation complète, telle qu'elle apparaîtra en note de figure
+#   court   : 2 à 4 mots, étiquette portée sur le graphique
+#   source  : référence vérifiable (rapport, décret, article de presse daté)
+# Les lignes commençant par # sont ignorées. Supprimer les exemples ci-dessous.
+#
+# 2022-04-01,Exemple de jalon à remplacer,Exemple,À COMPLÉTER

@@ -1,0 +1,977 @@
+---
+title: "Structure de corrélation des 37 labels émotionnels"
+subtitle: "Chapitre 4 — section 1 : avant l'analyse factorielle"
+author: "Benjamin Levy"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: show
+    number-sections: true
+    df-print: kable
+    embed-resources: true
+    fig-width: 11
+    fig-height: 9
+execute:
+  warning: false
+  message: false
+  cache: true
+editor: visual
+---
+
+```{r setup}
+#| code-fold: true
+#| cache: false
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(ggplot2)
+library(scales)
+library(patchwork)
+library(knitr)
+
+options(scipen = 999)
+
+dir.create("sorties_correlations", showWarnings = FALSE)
+
+# Enregistre chaque figure en PNG (lecture écran) et PDF vectoriel (LaTeX)
+exporter <- function(p, nom, w = 11, h = 9.5) {
+  ggsave(file.path("sorties_correlations", paste0(nom, ".png")), p,
+         width = w, height = h, dpi = 300)
+  ggsave(file.path("sorties_correlations", paste0(nom, ".pdf")), p,
+         width = w, height = h, device = cairo_pdf)
+  invisible(p)
+}
+```
+
+# Paramètres
+
+```{r params}
+#| cache: false
+
+PARAMS <- list(
+  fichier          = "emotions41_travail.csv",   # scores continus, 41 labels
+  retirer_tronques = TRUE,                       # verbatims coupés à 512 tokens
+  labels_exclus    = c("Satisfaction", "Insatisfaction", "Honte", "Persévérance"),
+  methode_cor      = "spearman",
+  seuil_presence   = 0.30,   # seuil « label présent » (tableau descriptif)
+  seuil_activation = 0.10,   # seuil « label activé » (calcul conditionnel)
+  n_min_paire      = 200     # sous-échantillon minimal pour estimer r conditionnel
+)
+```
+
+Quatre des 41 labels sont supprimés définitivement, avant toute analyse. Ils n'apparaissent donc ni dans les distributions, ni dans les matrices de corrélation, ni dans la factorisation qui suit.
+
+**Satisfaction** et **Insatisfaction** ne sont pas des émotions mais le jugement évaluatif global dont ce chapitre cherche précisément à se démarquer. Les conserver ferait émerger un facteur de valence qui ne serait que la variable dépendante déguisée.
+
+**Honte** est écartée pour un problème de validité de construit. Le label ne capte pas la honte *éprouvée par l'usager* : il se déclenche sur des formulations où la honte est imputée à l'administration ou au service (« c'est une honte », « c'est honteux »), c'est-à-dire un jugement indigné adressé à un tiers. Le référent n'est pas le répondant, et ce contenu est de toute façon porté par Indignation.
+
+**Persévérance** est supprimée pour présence insuffisante : c'est le label le moins fréquent des 41 (moins de 5 % des verbatims au-dessus de 0,30), et sa faible occurrence le rend instable d'un tirage à l'autre.
+
+# Données
+
+```{r donnees}
+brut <- read_csv(PARAMS$fichier, locale = locale(encoding = "UTF-8"),
+                 show_col_types = FALSE)
+
+meta_cols <- c("id_experience", "date_publication", "n_car", "tronque")
+items_all <- setdiff(names(brut), meta_cols)
+
+cat("Fichier :", nrow(brut), "verbatims ×", length(items_all), "labels\n")
+```
+
+```{r tronques}
+if (PARAMS$retirer_tronques) {
+  n_av   <- nrow(brut)
+  corpus <- brut %>% filter(tronque == 0)
+  cat(sprintf("Tronqués retirés : %d (%.2f %%)\n",
+              n_av - nrow(corpus), 100 * (n_av - nrow(corpus)) / n_av))
+} else corpus <- brut
+```
+
+```{r suppression}
+items <- setdiff(items_all, PARAMS$labels_exclus)
+X     <- as.matrix(corpus[, items])
+
+cat("Labels supprimés :", paste(PARAMS$labels_exclus, collapse = ", "), "\n")
+cat("Matrice d'analyse :", nrow(X), "verbatims ×", ncol(X), "labels\n")
+```
+
+# Distribution des scores {#sec-distributions}
+
+Les scores sont continus, issus des sorties sigmoïdes du classifieur : une valeur entre 0 et 1 par label et par verbatim, sans contrainte de somme. Rien ne garantit *a priori* qu'ils se comportent comme des variables ordinaires, et la suite du chapitre — corrélations, puis factorisation — suppose au minimum que chaque label discrimine, c'est-à-dire qu'il ne reste pas collé à zéro sur la quasi-totalité du corpus.
+
+## Tableau descriptif
+
+```{r tableau_distribution}
+#| tbl-cap: "Distribution des 37 labels retenus — corpus complet, verbatims tronqués exclus"
+
+distrib <- data.frame(
+  Label        = items,
+  Moyenne      = round(colMeans(X), 3),
+  `Écart-type` = round(apply(X, 2, sd), 3),
+  Q3           = round(apply(X, 2, quantile, 0.75), 3),
+  `% > 0,30`   = round(100 * colMeans(X > PARAMS$seuil_presence), 1),
+  `% ≥ 0,10`   = round(100 * colMeans(X >= PARAMS$seuil_activation), 1),
+  row.names    = NULL,
+  check.names  = FALSE
+) %>% arrange(desc(Moyenne))
+
+kable(distrib)
+```
+
+```{r ecarts_distribution}
+cat(sprintf("Moyenne : de %.3f (%s) à %.3f (%s)\n",
+            min(distrib$Moyenne), distrib$Label[which.min(distrib$Moyenne)],
+            max(distrib$Moyenne), distrib$Label[which.max(distrib$Moyenne)]))
+cat(sprintf("Présence (%% > 0,30) : de %.1f %% à %.1f %%, médiane %.1f %%\n",
+            min(distrib$`% > 0,30`), max(distrib$`% > 0,30`),
+            median(distrib$`% > 0,30`)))
+cat(sprintf("Corrélation moyenne ~ %% > 0,30 : %.3f\n",
+            cor(distrib$Moyenne, distrib$`% > 0,30`)))
+```
+
+## Code LaTeX du tableau
+
+Le bloc ci-dessous est à copier tel quel dans `chapitre4.tex`, sous `\subsection{Distribution}`. Il est aussi écrit dans `sorties_correlations/tableau_distribution.tex`, ce qui permet de l'appeler par `\input{}` et de le régénérer sans recopier.
+
+```{r tableau_latex}
+#| cache: false
+#| results: asis
+
+tex_tableau <- kable(
+  distrib,
+  format    = "latex",
+  booktabs  = TRUE,
+  longtable = TRUE,
+  escape    = FALSE,
+  linesep   = "",
+  align     = c("l", rep("r", ncol(distrib) - 1)),
+  col.names = c("Label", "Moyenne", "Écart-type", "Q3",
+                "\\% $>$ 0,30", "\\% $\\geq$ 0,10"),
+  caption   = paste("Distribution des scores des", length(items),
+                    "labels émotionnels retenus, par moyenne décroissante.",
+                    "\\label{tab:distribution-labels}")
+)
+
+writeLines(tex_tableau, "sorties_correlations/tableau_distribution.tex")
+
+cat("``` latex\n")
+cat(tex_tableau, sep = "\n")
+cat("\n```\n")
+```
+
+::: callout-tip
+Le tableau utilise `booktabs` et `longtable` — les deux sont déjà chargés par le préambule de la thèse. Sur 37 lignes, `longtable` permet la coupure sur deux pages sans intervention.
+:::
+
+## Violons
+
+Un violon par label, de la moyenne la plus forte à la plus faible. La largeur donne la densité des scores, le point marque la médiane, le trait pointillé le seuil de présence de 0,30. Le calcul porte sur **la totalité du corpus** : aucun tirage, donc aucun paramètre arbitraire à justifier sur une figure purement descriptive.
+
+```{r donnees_violon}
+#| code-fold: true
+
+# distrib est trié par moyenne décroissante ; rev() met le plus fort en haut
+# une fois l'axe basculé par coord_flip()
+ordre_desc <- rev(distrib$Label)
+presence   <- setNames(distrib$`% > 0,30`, distrib$Label)
+
+long_v <- as.data.frame(X) %>%
+  pivot_longer(everything(), names_to = "Label", values_to = "score") %>%
+  mutate(Label    = factor(Label, levels = ordre_desc),
+         presence = presence[as.character(Label)])
+
+cat(sprintf("Points tracés : %s (%s verbatims × %d labels)\n",
+            format(nrow(long_v), big.mark = " "),
+            format(nrow(X), big.mark = " "), length(items)))
+```
+
+```{r fig_violons}
+#| fig-height: 11
+#| fig-width: 9
+#| fig-cap: "Distribution des scores par label, ordonnés par moyenne décroissante"
+
+p0 <- ggplot(long_v, aes(x = Label, y = score, fill = presence)) +
+  geom_violin(scale = "width", width = 0.95, colour = NA, trim = TRUE) +
+  stat_summary(fun = median, geom = "point", size = 0.9, colour = "grey15") +
+  geom_hline(yintercept = PARAMS$seuil_presence,
+             linetype = "dashed", colour = "grey40", linewidth = 0.3) +
+  scale_fill_distiller(palette = "YlGnBu", direction = 1,
+                       name = "% > 0,30") +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25)) +
+  coord_flip() +
+  labs(title = "Distribution des scores émotionnels",
+       subtitle = sprintf("%d labels, corpus complet (N = %s) ; pointillés = seuil de présence 0,30",
+                          length(items), format(nrow(X), big.mark = " ")),
+       x = NULL, y = "Score du classifieur") +
+  theme_minimal(base_size = 9) +
+  theme(panel.grid.major.y = element_blank(),
+        legend.position    = "right",
+        legend.key.height  = unit(1.2, "cm"),
+        plot.title         = element_text(face = "bold"))
+
+exporter(p0, "violons_distribution", w = 9, h = 11)
+p0
+```
+
+```{r fig_violons_actifs}
+#| fig-height: 11
+#| fig-width: 9
+#| fig-cap: "Distribution conditionnelle aux verbatims où le label est activé (score ≥ 0,10)"
+
+p0b <- long_v %>%
+  filter(score >= PARAMS$seuil_activation) %>%
+  ggplot(aes(x = Label, y = score, fill = presence)) +
+  geom_violin(scale = "width", width = 0.95, colour = NA, trim = TRUE) +
+  stat_summary(fun = median, geom = "point", size = 0.9, colour = "grey15") +
+  scale_fill_distiller(palette = "YlGnBu", direction = 1, name = "% > 0,30") +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25)) +
+  coord_flip() +
+  labs(title = "Distribution des scores, verbatims activés seulement",
+       subtitle = "Conditionnellement à un score ≥ 0,10 : ce qui reste une fois la masse nulle retirée",
+       x = NULL, y = "Score du classifieur") +
+  theme_minimal(base_size = 9) +
+  theme(panel.grid.major.y = element_blank(),
+        legend.position    = "right",
+        legend.key.height  = unit(1.2, "cm"),
+        plot.title         = element_text(face = "bold"))
+
+exporter(p0b, "violons_distribution_actifs", w = 9, h = 11)
+p0b
+```
+
+::: callout-note
+## Ce que les violons montrent, et ce qu'il faut en faire
+
+Les distributions sont **bimodales**, pas étalées : la masse se concentre près de 0 et près de 1, avec peu de scores intermédiaires. C'est le comportement attendu d'une sortie sigmoïde entraînée sur des étiquettes binaires — le modèle tranche plutôt qu'il ne gradue. Deux conséquences pour la suite.
+
+D'abord, la moyenne d'un label n'est pas un niveau d'intensité mais approximativement une fréquence : les deux colonnes du tableau ci-dessus sont presque colinéaires, ce qui rend le choix précis du seuil de présence largement indifférent. Ensuite, cette bimodalité justifie le recours à **Spearman** plutôt qu'à Pearson dans toute la suite : les scores portent un ordre fiable, pas une échelle d'intervalle.
+:::
+
+# Heatmap 1 — matrice de corrélation brute
+
+Corrélation de Spearman sur l'ensemble du corpus, tous verbatims confondus. L'ordre des labels est fixé par une classification ascendante hiérarchique sur la distance $1 - r$ ; **ce même ordre est réutilisé dans toutes les figures suivantes** pour que les matrices soient superposables à l'œil. Aucun découpage n'est superposé à la matrice : le regroupement des labels se lit dans la couleur, et c'est l'AFE, plus loin, qui tranche le nombre de dimensions.
+
+```{r cor_brute}
+R_brut <- cor(X, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+
+hc    <- hclust(as.dist(1 - R_brut), method = "average")
+ordre <- items[hc$order]
+
+R_brut <- R_brut[ordre, ordre]
+
+cat("Ordre retenu :\n", paste(ordre, collapse = ", "), "\n")
+```
+
+```{r fonction_heatmap}
+#| code-fold: true
+#| cache: false
+
+# Triangle strict, orienté en bas à gauche : la diagonale descend de
+# haut-gauche vers bas-droite, et le quart supérieur droit reste libre
+# pour y loger la légende.
+en_long <- function(M, ordre) {
+  as.data.frame(as.table(M)) %>%
+    setNames(c("i", "j", "r")) %>%
+    mutate(i = as.character(i), j = as.character(j),
+           ri = match(i, ordre), rj = match(j, ordre)) %>%
+    filter(ri < rj, !is.na(r)) %>%
+    transmute(x = factor(i, levels = ordre),
+              y = factor(j, levels = rev(ordre)),
+              r = r)
+}
+
+heatmap_cor <- function(M, ordre, titre, sous_titre = NULL,
+                        etiquettes = FALSE,
+                        limites = NULL, nom_legende = "rho") {
+
+  d <- en_long(M, ordre)
+  if (is.null(limites)) {
+    lim <- ceiling(max(abs(d$r), na.rm = TRUE) * 10) / 10
+    limites <- c(-lim, lim)
+  }
+
+  p <- ggplot(d, aes(x, y, fill = r)) +
+    geom_tile(colour = "white", linewidth = 0.3)
+
+  if (etiquettes) {
+    p <- p + geom_text(aes(label = sub("^(-?)0\\.", "\\1.", sprintf("%.2f", r))),
+                       size = 1.7, colour = "grey20")
+  }
+
+  p +
+    scale_fill_gradient2(low = "#2166AC", mid = "#F7F7F7", high = "#B2182B",
+                         midpoint = 0, limits = limites,
+                         breaks = seq(-1, 1, by = 0.2),
+                         labels = function(b) sub("^(-?)0\\.", "\\1.",
+                                                  sprintf("%.1f", b)),
+                         oob = scales::squish, na.value = "grey92",
+                         name = nom_legende,
+                         guide = guide_colourbar(barheight = unit(4.8, "cm"),
+                                                 barwidth  = unit(0.45, "cm"),
+                                                 ticks.colour = "white")) +
+    scale_x_discrete(expand = expansion(0)) +
+    scale_y_discrete(expand = expansion(0)) +
+    coord_fixed(clip = "off") +
+    labs(title = titre, subtitle = sous_titre, x = NULL, y = NULL) +
+    theme_minimal(base_size = 8.5) +
+    theme(
+      axis.text.x           = element_text(angle = 45, hjust = 1, vjust = 1),
+      axis.text.y           = element_text(hjust = 1),
+      panel.grid            = element_blank(),
+      legend.position       = c(0.86, 0.74),
+      legend.justification  = c(0.5, 0.5),
+      legend.title          = element_text(size = 8.5),
+      plot.title            = element_text(face = "bold", size = 12),
+      plot.subtitle         = element_text(colour = "grey30", size = 9),
+      plot.title.position   = "plot",
+      plot.margin           = margin(6, 6, 6, 6)
+    )
+}
+```
+
+```{r fig_brute}
+#| fig-width: 8.5
+#| fig-height: 8.5
+#| fig-cap: "Corrélations de Spearman entre les 37 labels émotionnels, corpus complet"
+
+p1 <- heatmap_cor(
+  R_brut, ordre,
+  titre      = "Corrélations entre labels émotionnels",
+  sous_titre = sprintf("Spearman, N = %s verbatims, %d labels ; ordre issu de la CAH sur 1 − r",
+                       format(nrow(X), big.mark = " "), length(items))
+)
+exporter(p1, "heatmap_correlations_brutes", w = 8.5, h = 8.5)
+p1
+```
+
+```{r desc_brute}
+#| tbl-cap: "Distribution des corrélations bivariées"
+
+v <- R_brut[lower.tri(R_brut)]
+data.frame(
+  Indicateur = c("Nombre de paires", "Minimum", "1er quartile", "Médiane",
+                 "3e quartile", "Maximum", "Part |r| ≥ .30", "Part r < 0"),
+  Valeur = c(length(v), round(min(v), 3), round(quantile(v, .25), 3),
+             round(median(v), 3), round(quantile(v, .75), 3), round(max(v), 3),
+             sprintf("%.1f %%", 100 * mean(abs(v) >= 0.30)),
+             sprintf("%.1f %%", 100 * mean(v < 0)))
+) %>% kable()
+```
+
+## Les valeurs : tableau des paires pour l'annexe
+
+Les 666 coefficients ne tiennent pas dans une matrice imprimée — 37 colonnes sur une justification de 16 cm laissent 3,5 mm par cellule, où un nombre à trois caractères ne rentre pas. Et un lecteur qui cherche une valeur cherche *une paire précise*, pas une matrice à croiser du doigt.
+
+D'où ce tableau : toutes les paires, triées par corrélation décroissante, sur deux blocs côte à côte pour tenir en portrait.
+
+```{r seuil_annexe}
+#| tbl-cap: "Nombre de paires selon le seuil retenu, si l'on veut raccourcir l'annexe"
+
+data.frame(
+  Seuil  = c("toutes", "|r| ≥ .40", "|r| ≥ .50", "|r| ≥ .60", "|r| ≥ .70"),
+  Paires = c(length(v), sum(abs(v) >= .40), sum(abs(v) >= .50),
+             sum(abs(v) >= .60), sum(abs(v) >= .70))
+) %>%
+  mutate(`Pages estimées` = ceiling(Paires / 2 / 50)) %>%
+  kable()
+
+SEUIL_ANNEXE <- 0   # 0 = toutes les paires ; sinon p. ex. 0.70
+```
+
+```{r paires_annexe}
+sans_zero <- function(x) sub("^(-?)0\\.", "\\1.", sprintf("%.2f", x))
+
+paires_brutes <- en_long(R_brut, ordre) %>%
+  transmute(`Label A` = as.character(x), `Label B` = as.character(y), r = r) %>%
+  filter(abs(r) >= SEUIL_ANNEXE) %>%
+  arrange(desc(r))
+
+cat("Paires retenues pour l'annexe :", nrow(paires_brutes), "\n")
+
+# Deux blocs côte à côte, pour diviser par deux le nombre de pages
+h <- ceiling(nrow(paires_brutes) / 2)
+b1 <- paires_brutes[seq_len(h), ]
+b2 <- paires_brutes[h + seq_len(nrow(paires_brutes) - h), ]
+if (nrow(b2) < h) b2[(nrow(b2) + 1):h, ] <- list("", "", NA_real_)
+
+annexe <- data.frame(
+  b1$`Label A`, b1$`Label B`, sans_zero(b1$r),
+  b2$`Label A`, b2$`Label B`, ifelse(is.na(b2$r), "", sans_zero(b2$r)),
+  check.names = FALSE, stringsAsFactors = FALSE
+)
+names(annexe) <- c("Label A", "Label B", "rho", "Label A ", "Label B ", "rho ")
+
+head(annexe, 10) %>% kable()
+```
+
+```{r annexe_latex}
+#| cache: false
+#| results: asis
+
+tex_paires <- kable(
+  annexe,
+  format    = "latex",
+  booktabs  = TRUE,
+  longtable = TRUE,
+  escape    = TRUE,
+  linesep   = "",
+  row.names = FALSE,
+  align     = c("l", "l", "r", "l", "l", "r"),
+  col.names = c("Label A", "Label B", "$\\rho$",
+                "Label A", "Label B", "$\\rho$"),
+  caption   = paste0("Corrélations de Spearman entre les ", length(items),
+                     " labels émotionnels, par ordre décroissant. Lecture en ",
+                     "deux colonnes : le tableau se poursuit à droite avant de ",
+                     "passer à la ligne suivante. \\label{tab:paires-correlations}")
+)
+
+writeLines(tex_paires, "sorties_correlations/tableau_paires.tex")
+
+cat("``` latex\n")
+cat(substr(paste(tex_paires, collapse = "\n"), 1, 1200))
+cat("\n... [tableau complet dans sorties_correlations/tableau_paires.tex]\n")
+cat("```\n")
+```
+
+::: callout-tip
+Le tableau est long : encadre-le de `\footnotesize` … `\normalsize` dans l'annexe, et appelle-le par `\input{../Code/Chapitre4/sorties_correlations/tableau_paires.tex}` plutôt que de le recopier. Si tu préfères une annexe courte, mets `SEUIL_ANNEXE` à `0.70` — 143 paires, une page et demie.
+:::
+
+# Heatmap 2 — corrélations conditionnelles paire à paire
+
+## Principe et limite
+
+Pour chaque paire $(A, B)$, la corrélation est recalculée sur le seul sous-ensemble de verbatims où **au moins un des deux labels est activé** ($s_A \geq 0{,}10$ **ou** $s_B \geq 0{,}10$). L'intention est de neutraliser la masse de verbatims quasi nuls sur les deux labels, qui gonfle mécaniquement les corrélations brutes en créant un point d'accumulation commun près de l'origine.
+
+::: callout-warning
+## Ce que ce conditionnement fait aussi, et qu'il faut dire
+
+Sélectionner sur une **disjonction** ($A$ actif *ou* $B$ actif) revient à conditionner sur un collisionneur : dans le sous-échantillon retenu, savoir que $A$ est bas implique presque nécessairement que $B$ est haut, puisque l'un des deux devait l'être pour que le verbatim y figure. C'est le paradoxe de Berkson. Les corrélations conditionnelles sont donc **biaisées vers le bas**, et une valeur négative dans cette seconde matrice ne signifie pas que les deux émotions s'excluent : elle peut n'être que l'artefact de la sélection.
+
+Deux conséquences pratiques. D'abord, cette matrice ne peut pas alimenter une AFE — chaque cellule repose sur un sous-échantillon différent, la matrice n'est plus une matrice de Gram et n'a aucune raison d'être définie positive (c'est vérifié plus bas). Ensuite, elle se lit en **écart** à la matrice brute, pas en niveau : ce qui est informatif, c'est qu'une paire résiste au conditionnement, pas la valeur absolue qu'elle atteint.
+
+La section @sec-global teste la prémisse empirique du procédé, et la section suivante propose une alternative sans biais de sélection.
+:::
+
+## Calcul
+
+```{r cor_conditionnelle}
+X_ord <- X[, ordre]
+A     <- X_ord >= PARAMS$seuil_activation   # matrice logique d'activation
+p     <- length(ordre)
+
+R_cond <- matrix(NA_real_,    p, p, dimnames = list(ordre, ordre))
+N_cond <- matrix(NA_integer_, p, p, dimnames = list(ordre, ordre))
+diag(R_cond) <- 1
+diag(N_cond) <- as.integer(colSums(A))
+
+for (i in seq_len(p - 1)) {
+  for (j in (i + 1):p) {
+    sel <- A[, i] | A[, j]
+    n   <- sum(sel)
+    N_cond[i, j] <- N_cond[j, i] <- as.integer(n)
+    if (n >= PARAMS$n_min_paire) {
+      xi <- X_ord[sel, i]; xj <- X_ord[sel, j]
+      if (sd(xi) > 0 && sd(xj) > 0) {
+        r <- cor(xi, xj, method = PARAMS$methode_cor)
+        R_cond[i, j] <- R_cond[j, i] <- r
+      }
+    }
+  }
+}
+
+cat(sprintf("Paires estimées : %d / %d\n",
+            sum(!is.na(R_cond[lower.tri(R_cond)])), p * (p - 1) / 2))
+cat(sprintf("Taille des sous-échantillons : médiane %s, min %s, max %s\n",
+            format(median(N_cond[lower.tri(N_cond)]), big.mark = " "),
+            format(min(N_cond[lower.tri(N_cond)]),    big.mark = " "),
+            format(max(N_cond[lower.tri(N_cond)]),    big.mark = " ")))
+```
+
+```{r fig_conditionnelle}
+#| fig-width: 8.5
+#| fig-height: 8.5
+#| fig-cap: "Corrélations conditionnelles : chaque paire estimée sur les verbatims où au moins un des deux labels est activé (score ≥ 0,10)"
+
+p2 <- heatmap_cor(
+  R_cond, ordre,
+  titre      = "Corrélations conditionnelles paire à paire",
+  sous_titre = "Sous-échantillon propre à chaque paire : s_A ≥ .10 ou s_B ≥ .10 — à lire en écart à la figure 1"
+)
+exporter(p2, "heatmap_correlations_conditionnelles", w = 8.5, h = 8.5)
+p2
+```
+
+## Les dix paires les plus corrélées, avant et après conditionnement
+
+```{r paires_completes}
+paires <- en_long(R_brut, ordre) %>%
+  rename(r_brut = r) %>%
+  left_join(en_long(R_cond, ordre) %>% rename(r_cond = r), by = c("x", "y")) %>%
+  left_join(en_long(N_cond, ordre) %>% rename(N = r),      by = c("x", "y")) %>%
+  mutate(ecart = r_cond - r_brut) %>%
+  arrange(desc(r_brut))
+```
+
+```{r tab_top10}
+#| tbl-cap: "Dix paires les plus corrélées sur le corpus complet, et leur estimation sur le sous-échantillon où au moins un des deux labels atteint 0,10"
+
+top10 <- paires %>%
+  slice_head(n = 10) %>%
+  transmute(
+    `Label A`      = as.character(x),
+    `Label B`      = as.character(y),
+    `r corpus`     = round(r_brut, 3),
+    `r conditionnel` = round(r_cond, 3),
+    `écart`        = round(ecart, 3),
+    `N conditionnel` = format(N, big.mark = " "),
+    `% du corpus`  = sprintf("%.1f", 100 * N / nrow(X))
+  )
+
+kable(top10)
+```
+
+```{r top10_latex}
+#| cache: false
+#| results: asis
+
+tex_top10 <- kable(
+  top10, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "",
+  row.names = FALSE,
+  align     = c("l", "l", "r", "r", "r", "r", "r"),
+  col.names = c("Label A", "Label B", "$r$ corpus", "$r$ cond.",
+                "Écart", "$N$ cond.", "\\% corpus"),
+  caption   = paste("Dix paires les plus corrélées sur le corpus complet,",
+                    "et leur estimation sur le sous-échantillon où au moins",
+                    "un des deux labels atteint 0,10.",
+                    "\\label{tab:top10-paires}")
+)
+
+writeLines(tex_top10, "sorties_correlations/tableau_top10_paires.tex")
+
+cat("``` latex\n"); cat(tex_top10, sep = "\n"); cat("\n```\n")
+```
+
+La colonne `% du corpus` est celle qui désamorce l'objection : si le sous-échantillon retient l'essentiel du corpus, le conditionnement ne retire pas une masse de verbatims vides — il ne fait que sélectionner sur la disjonction, avec l'effet de collisionneur décrit plus haut. L'écart observé mesure alors le biais, pas un artefact corrigé.
+
+## Diagnostics
+
+```{r diag_pd}
+ev <- eigen(R_cond, symmetric = TRUE, only.values = TRUE)$values
+cat(sprintf("Valeurs propres extrêmes : %.3f … %.3f\n", max(ev), min(ev)))
+cat(sprintf("Matrice définie positive : %s\n",
+            ifelse(min(ev) > 0, "oui", "NON — inutilisable pour une AFE")))
+cat(sprintf("Nombre de valeurs propres négatives : %d\n", sum(ev <= 0)))
+```
+
+```{r fig_n}
+#| fig-width: 8.5
+#| fig-height: 8.5
+#| fig-cap: "Taille du sous-échantillon mobilisé pour chaque paire"
+
+p2b <- en_long(N_cond, ordre) %>%
+  ggplot(aes(x, y, fill = r)) +
+  geom_tile(colour = "white", linewidth = 0.3) +
+  scale_fill_viridis_c(trans = "log10", name = "N", option = "mako",
+                       direction = -1, labels = scales::label_number(big.mark = " "),
+                       guide = guide_colourbar(barheight = unit(4.2, "cm"),
+                                               barwidth  = unit(0.45, "cm"))) +
+  scale_x_discrete(expand = expansion(0)) +
+  scale_y_discrete(expand = expansion(0)) +
+  coord_fixed(clip = "off") +
+  labs(title = "Effectif par paire (échelle logarithmique)",
+       subtitle = "Un contraste marqué signale que les cellules ne sont pas comparables entre elles",
+       x = NULL, y = NULL) +
+  theme_minimal(base_size = 8.5) +
+  theme(axis.text.x         = element_text(angle = 45, hjust = 1, vjust = 1),
+        panel.grid          = element_blank(),
+        legend.position     = c(0.86, 0.74),
+        plot.title          = element_text(face = "bold", size = 12),
+        plot.subtitle       = element_text(colour = "grey30", size = 9),
+        plot.title.position = "plot")
+
+exporter(p2b, "heatmap_effectifs_paires", w = 8.5, h = 8.5)
+p2b
+```
+
+```{r fig_ecart}
+#| fig-width: 8.5
+#| fig-height: 8.5
+#| fig-cap: "Écart entre corrélation conditionnelle et corrélation brute (r_cond − r_brut)"
+
+D <- R_cond - R_brut
+p3 <- heatmap_cor(
+  D, ordre, nom_legende = "écart",
+  titre      = "Effet du conditionnement",
+  sous_titre = "r conditionnel − r brut : le bleu marque les paires dont l'association se dissout une fois les verbatims inactifs retirés"
+)
+exporter(p3, "heatmap_ecart_conditionnel", w = 8.5, h = 8.5)
+p3
+```
+
+## Le biais de sélection, sur les 666 paires
+
+Le tableau des dix paires ne suffit pas à établir le mécanisme : toutes y sont au-dessus de .89, l'étendue est trop restreinte. Sur l'ensemble des paires, la prédiction du paradoxe de Berkson est testable — plus la disjonction sélectionne, plus l'estimation conditionnelle doit être tirée vers le bas ; à l'inverse, quand elle retient presque tout le corpus, l'écart doit tendre vers zéro.
+
+```{r nuage_conditionnement}
+#| fig-width: 11
+#| fig-height: 4.8
+#| fig-cap: "Effet du conditionnement sur les 666 paires"
+
+
+pts <- paires %>% mutate(pct = 100 * N / nrow(X))
+
+gA <- ggplot(pts, aes(r_brut, r_cond, colour = pct)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey55") +
+  geom_hline(yintercept = 0, colour = "grey80", linewidth = 0.3) +
+  geom_vline(xintercept = 0, colour = "grey80", linewidth = 0.3) +
+  geom_point(size = 1.1, alpha = 0.75) +
+  scale_colour_viridis_c(name = "% du corpus\nretenu") +
+  coord_fixed(xlim = c(-1, 1), ylim = c(-1, 1)) +
+  labs(title = "A. Toutes les paires chutent sous la diagonale",
+       x = "r sur le corpus complet",
+       y = "r conditionnel (A ≥ .10 ou B ≥ .10)") +
+  theme_minimal(base_size = 9) +
+  theme(plot.title = element_text(face = "bold"))
+
+gB <- ggplot(pts, aes(pct, ecart)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey55") +
+  geom_point(size = 1.1, alpha = 0.45, colour = "#4C72B0") +
+  stat_summary_bin(fun = mean, bins = 11, geom = "line",
+                   colour = "#C44E52", linewidth = 1) +
+  stat_summary_bin(fun = mean, bins = 11, geom = "point",
+                   colour = "#C44E52", size = 1.8) +
+  labs(title = "B. Le biais s'atténue à mesure qu'on sélectionne moins",
+       x = "% du corpus retenu par la disjonction",
+       y = "écart (r conditionnel − r corpus)") +
+  theme_minimal(base_size = 9) +
+  theme(plot.title = element_text(face = "bold"))
+
+p_nuage <- gA + gB +
+  plot_annotation(
+    title = sprintf("Effet du conditionnement paire à paire — %d paires, N = %s verbatims",
+                    nrow(pts), format(nrow(X), big.mark = " ")),
+    theme = theme(plot.title = element_text(face = "bold", size = 11)))
+
+exporter(p_nuage, "nuage_conditionnement", w = 11, h = 4.8)
+p_nuage
+```
+
+```{r nuage_diagnostics}
+#| tbl-cap: "Écart moyen selon la part du corpus retenue, et selon le signe de la corrélation brute"
+
+bind_rows(
+  pts %>%
+    mutate(Tranche = cut(pct, c(0, 30, 45, 60, 75, 100))) %>%
+    group_by(Groupe = paste("% du corpus :", Tranche)) %>%
+    summarise(Paires = n(), `r corpus` = round(mean(r_brut), 3),
+              `r cond.` = round(mean(r_cond), 3),
+              `écart moyen` = round(mean(ecart), 3), .groups = "drop"),
+  pts %>%
+    group_by(Groupe = ifelse(r_brut > 0, "r corpus > 0", "r corpus < 0")) %>%
+    summarise(Paires = n(), `r corpus` = round(mean(r_brut), 3),
+              `r cond.` = round(mean(r_cond), 3),
+              `écart moyen` = round(mean(ecart), 3), .groups = "drop")
+) %>% kable()
+
+cat(sprintf("\nCorrélation (%% du corpus, écart) : %.3f\n", cor(pts$pct, pts$ecart)))
+cat(sprintf("Corrélation de rang r corpus ~ r conditionnel : %.3f\n",
+            cor(pts$r_brut, pts$r_cond, method = "spearman")))
+```
+
+```{r tab_ecarts_extremes}
+#| tbl-cap: "Paires dont le conditionnement modifie le plus l'estimation, dans les deux sens"
+
+bind_rows(
+  paires %>% slice_min(ecart, n = 5) %>% mutate(Sens = "chute la plus forte"),
+  paires %>% slice_max(ecart, n = 5) %>% mutate(Sens = "hausse la plus forte")
+) %>%
+  transmute(Sens, `Label A` = as.character(x), `Label B` = as.character(y),
+            `r corpus` = round(r_brut, 3), `r cond.` = round(r_cond, 3),
+            `écart` = round(ecart, 3), N = format(N, big.mark = " ")) %>%
+  kable()
+```
+
+# Le filtre global ne filtre rien {#sec-global}
+
+Le conditionnement paire à paire repose sur une prémisse : les corrélations brutes seraient portées par une masse de verbatims sans contenu émotionnel. On peut la tester directement, avec un filtre unique pour toute la matrice — garder les verbatims portant au moins un label activé parmi les 37. Même seuil, mais mêmes lignes pour toutes les cellules : pas de biais de collisionneur.
+
+```{r cor_globale}
+#| tbl-cap: "Sensibilité au seuil du filtre « au moins un label activé »"
+
+seuils <- c(0.10, 0.20, 0.30, 0.40, 0.50)
+v_brut <- R_brut[lower.tri(R_brut)]
+
+sens <- lapply(seuils, function(s) {
+  sel <- rowSums(X_ord >= s) >= 1
+  Rg  <- cor(X_ord[sel, ], method = PARAMS$methode_cor,
+             use = "pairwise.complete.obs")[ordre, ordre]
+  vg  <- Rg[lower.tri(Rg)]
+  data.frame(Seuil = s,
+             `Verbatims retenus` = sprintf("%.1f %%", 100 * mean(sel)),
+             `Médiane r`         = round(median(vg), 3),
+             `Corr. avec la matrice brute` = round(cor(v_brut, vg), 3),
+             check.names = FALSE)
+}) %>% bind_rows()
+
+kable(sens)
+```
+
+Le filtre est **vide de sens ici** : avec 37 labels, presque tout verbatim porte au moins un score au-dessus du seuil, quel que soit le seuil retenu. La matrice filtrée est indiscernable de la matrice brute. Autrement dit, la prémisse est fausse — le corpus ne contient pas de réserve de verbatims émotionnellement vides qui gonflerait les corrélations. Ce résultat négatif mérite d'être rapporté tel quel : il enlève sa motivation empirique au conditionnement paire à paire, dont l'effet spectaculaire (§5) n'est alors imputable qu'à la sélection.
+
+# Robustesse : contrôle de l'intensité émotionnelle globale
+
+Reste une objection légitime, et distincte : les verbatims longs ou expressifs obtiennent des scores élevés sur *tous* les labels à la fois, ce qui crée une composante commune sans rapport avec le contenu émotionnel. La réponse propre n'est pas de sélectionner des lignes mais de **partialiser** — corréler les labels à intensité constante, en contrôlant le rang moyen du verbatim sur les 37 labels. Aucune observation n'est écartée, donc aucun biais de sélection.
+
+```{r cor_partielle}
+Rk     <- apply(X_ord, 2, rank)              # rangs : équivalent Spearman
+intens <- rowMeans(Rk)                       # intensité émotionnelle globale
+
+C  <- cor(cbind(Rk, intensite = intens))
+pp <- length(ordre)
+rz <- C[seq_len(pp), pp + 1]                 # corrélation label ~ intensité
+
+R_part <- (C[seq_len(pp), seq_len(pp)] - outer(rz, rz)) /
+           sqrt(outer(1 - rz^2, 1 - rz^2))
+dimnames(R_part) <- list(ordre, ordre)
+diag(R_part) <- 1
+
+cat(sprintf("Corrélation label ~ intensité : min %.3f, médiane %.3f, max %.3f\n",
+            min(rz), median(rz), max(rz)))
+```
+
+```{r fig_partielle}
+#| fig-width: 8.5
+#| fig-height: 8.5
+#| fig-cap: "Corrélations partielles entre labels, à intensité émotionnelle globale constante"
+
+p4 <- heatmap_cor(
+  R_part, ordre,
+  titre      = "Corrélations partielles",
+  sous_titre = "Contrôle du rang moyen du verbatim sur les 37 labels — aucune observation écartée"
+)
+exporter(p4, "heatmap_correlations_partielles", w = 8.5, h = 8.5)
+p4
+```
+
+::: callout-note
+La matrice partielle est quasi singulière par construction (la variable de contrôle est une combinaison linéaire des items eux-mêmes). Elle sert à lire la structure, pas à alimenter une AFE : c'est la matrice brute qui entre dans la factorisation.
+:::
+
+```{r comparaison}
+#| tbl-cap: "Les trois matrices résumées"
+
+resume <- function(M, nom) {
+  v <- M[lower.tri(M)]; v <- v[!is.na(v)]
+  data.frame(Matrice = nom, Paires = length(v),
+             Médiane = round(median(v), 3),
+             `Part |r| ≥ .30` = sprintf("%.1f %%", 100 * mean(abs(v) >= 0.30)),
+             `Part r < 0`     = sprintf("%.1f %%", 100 * mean(v < 0)),
+             check.names = FALSE)
+}
+bind_rows(
+  resume(R_brut, "Brute (corpus complet)"),
+  resume(R_cond, "Conditionnelle paire à paire"),
+  resume(R_part, "Partielle (intensité contrôlée)")
+) %>% kable()
+
+cat(sprintf("\nCorrélation entre vecteurs de paires — brute vs partielle : %.3f\n",
+            cor(R_brut[lower.tri(R_brut)], R_part[lower.tri(R_part)])))
+```
+
+La corrélation élevée entre les deux vecteurs indique que la partialisation déplace le **niveau** général sans réordonner les paires : les associations fortes le restent. C'est l'argument à faire valoir — la structure qui sortira de l'AFE n'est pas un artefact d'intensité. \# Vérification des chiffres cités au chapitre {#sec-verif}
+
+Cette section ne produit aucune figure : elle recalcule, une à une, toutes les valeurs numériques citées dans la section 1 du chapitre 4, et les confronte à ce qui y est écrit. Toute divergence apparaît en clair dans la colonne `OK`. Elle sert de garde-fou : si un paramètre en amont change, le tableau signale immédiatement quelles phrases du chapitre sont devenues fausses.
+
+```{r verif_helper}
+#| code-fold: true
+
+# Renvoie une ligne de comparaison entre la valeur calculée et celle du texte.
+chk <- function(nom, calcule, cite, tol = 0.001) {
+  data.frame(
+    Quantite = nom,
+    Cite     = cite,
+    Calcule  = round(calcule, 3),
+    Ecart    = round(calcule - cite, 3),
+    OK       = ifelse(abs(calcule - cite) <= tol, "ok", "ECART"),
+    row.names = NULL
+  )
+}
+
+# Registre positif de la solution retenue (11 labels), couple de la nouveauté,
+# et tout le reste. `items` et `R_brut` proviennent des sections précédentes ;
+# R_brut est indexée par nom, l'ordre de la CAH est donc sans effet ici.
+pos  <- c("Plaisir", "Rassurance", "Confiance", "Bonheur", "Gratitude",
+          "Apaisement", "Calme", "Tranquillité", "Réjouissance",
+          "Détermination", "Enthousiasme")
+surp <- c("Étonnement", "Surprise")
+neg  <- setdiff(items, c(pos, surp))
+
+stopifnot(length(pos) == 11, length(neg) == 24, all(surp %in% items))
+
+# Corrélation moyenne à l'intérieur d'un bloc (triangle strict) ou entre deux.
+moy_bloc <- function(A, B) {
+  M <- R_brut[A, B, drop = FALSE]
+  if (identical(A, B)) mean(M[lower.tri(M)]) else mean(M)
+}
+
+# Corrélation moyenne à l'intérieur d'un groupe de labels.
+moy_groupe <- function(g) moy_bloc(g, g)
+
+toutes_paires <- R_brut[lower.tri(R_brut)]
+```
+
+## Sous-section 1.1 — ce qu'un score contient
+
+```{r verif_11}
+#| tbl-cap: "Valeurs citées en 1.1"
+
+moyennes   <- colMeans(X)
+prevalence <- 100 * colMeans(X > PARAMS$seuil_presence)
+
+# Les deux classements que le chapitre déclare quasi identiques.
+rang_moy <- rank(-moyennes)
+rang_pre <- rank(-prevalence)
+
+v11 <- rbind(
+  chk("Part des scores < 0,05 (%)",
+      100 * mean(X < 0.05), 58.1, tol = 0.05),
+  chk("Part des scores > 0,95 (%)",
+      100 * mean(X > 0.95), 9.6, tol = 0.05),
+  chk("Part des scores dans ]0,20 ; 0,80[ (%)",
+      100 * mean(X > 0.20 & X < 0.80), 12.9, tol = 0.05),
+  chk("Corrélation moyenne ~ prévalence",
+      cor(moyennes, prevalence), 0.996),
+  chk("Idem, corrélation de rang",
+      cor(moyennes, prevalence, method = "spearman"), 0.992),
+  chk("Écart de rang maximal entre les deux classements",
+      max(abs(rang_moy - rang_pre)), 4, tol = 0),
+  chk("Moyenne du label le plus fréquent (Frustration)",
+      moyennes[["Frustration"]], 0.677),
+  chk("Prévalence du label le plus fréquent (%)",
+      max(prevalence), 71.7, tol = 0.05),
+  chk("Prévalence du label le plus rare (%)",
+      min(prevalence), 5.9, tol = 0.05)
+)
+kable(v11)
+
+cat("\nLabel le plus fréquent :", names(which.max(prevalence)),
+    "— le plus rare :", names(which.min(prevalence)), "\n")
+cat("Label au plus fort écart de rang :",
+    names(which.max(abs(rang_moy - rang_pre))), "\n")
+```
+
+## Sous-section 1.3 — les corrélations
+
+```{r verif_13}
+#| tbl-cap: "Valeurs citées en 1.3"
+
+pn <- R_brut[pos, neg]
+
+v13 <- rbind(
+  chk("Corrélation moyenne intra-positifs",
+      moy_bloc(pos, pos), 0.844),
+  chk("Corrélation moyenne intra-négatifs",
+      moy_bloc(neg, neg), 0.620),
+  chk("Corrélation moyenne positifs x négatifs",
+      mean(pn), -0.540),
+  chk("Corrélation minimale positifs x négatifs",
+      min(pn), -0.801),
+  chk("Étonnement – Surprise",
+      R_brut["Étonnement", "Surprise"], 0.857),
+  chk("|r| moyen du couple avec les 35 autres labels",
+      mean(abs(R_brut[surp, c(pos, neg)])), 0.257),
+  chk("|r| moyen sur les 666 paires",
+      mean(abs(toutes_paires)), 0.569),
+  chk("Couple x registre positif",
+      mean(R_brut[surp, pos]), -0.021),
+  chk("Couple x registre négatif",
+      mean(R_brut[surp, neg]), 0.338),
+  chk("Triade indignation / colère / injustice",
+      moy_groupe(c("Indignation", "Colère", "Sentiment d'injustice")), 0.898),
+  chk("Triade anxiété / angoisse / inquiétude",
+      moy_groupe(c("Anxiété", "Angoisse", "Inquiétude")), 0.876),
+  chk("Triade détresse / découragement / désespoir",
+      moy_groupe(c("Détresse", "Découragement", "Désespoir")), 0.919),
+  chk("Confusion – Doute",
+      R_brut["Confusion", "Doute"], 0.822),
+  chk("Confusion – Incertitude",
+      R_brut["Confusion", "Incertitude"], 0.816),
+  chk("Confusion – Étonnement",
+      R_brut["Confusion", "Étonnement"], 0.765),
+  chk("Découragement – Désespoir",
+      R_brut["Découragement", "Désespoir"], 0.931),
+  chk("Découragement – Résignation",
+      R_brut["Découragement", "Résignation"], 0.838)
+)
+kable(v13)
+
+# La paire la plus opposée entre les deux registres, citée à -0,801.
+i <- which(pn == min(pn), arr.ind = TRUE)
+cat("\nPaire la plus opposée :", rownames(pn)[i[1, "row"]], "/",
+    colnames(pn)[i[1, "col"]], sprintf("(%.3f)", min(pn)), "\n")
+cat("Nombre de paires :", length(toutes_paires), "\n")
+```
+
+## Bilan
+
+```{r verif_bilan}
+ecarts <- rbind(v11, v13)
+ecarts <- ecarts[ecarts$OK != "ok", ]
+
+if (nrow(ecarts) == 0) {
+  cat("Toutes les valeurs citées au chapitre sont retrouvées.\n")
+} else {
+  cat("ATTENTION —", nrow(ecarts), "valeur(s) du chapitre à corriger :\n\n")
+  print(ecarts, row.names = FALSE)
+}
+```
+
+# Exports
+
+```{r exports}
+#| cache: false
+
+write.csv(distrib, "sorties_correlations/distributions_37_labels.csv",
+          row.names = FALSE)
+write.csv(round(R_brut, 4), "sorties_correlations/matrice_brute.csv")
+write.csv(round(R_cond, 4), "sorties_correlations/matrice_conditionnelle.csv")
+write.csv(N_cond,           "sorties_correlations/effectifs_paires.csv")
+write.csv(round(R_part, 4), "sorties_correlations/matrice_partielle.csv")
+write.csv(paires, "sorties_correlations/paires_completes.csv", row.names = FALSE)
+saveRDS(list(items = items, ordre = ordre, distrib = distrib,
+             R_brut = R_brut, R_cond = R_cond, N_cond = N_cond, R_part = R_part),
+        "sorties_correlations/correlations.rds")
+
+cat(paste(list.files("sorties_correlations"), collapse = "\n"))
+```
+
+Les figures sont en PDF vectoriel, les tableaux en `.tex` prêts à inclure. Depuis `chapitre4.tex` :
+
+``` latex
+% --- corps du chapitre ---
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../Code/Chapitre4/sorties_correlations/violons_distribution.pdf}
+  \caption{Distribution des scores des 37 labels émotionnels retenus.}
+  \label{fig:violons-distribution}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../Code/Chapitre4/sorties_correlations/heatmap_correlations_brutes.pdf}
+  \caption{Corrélations de Spearman entre les 37 labels émotionnels.}
+  \label{fig:heatmap-correlations}
+\end{figure}
+
+\input{../Code/Chapitre4/sorties_correlations/tableau_distribution.tex}
+
+% --- annexe ---
+{\footnotesize
+\input{../Code/Chapitre4/sorties_correlations/tableau_paires.tex}
+}
+```

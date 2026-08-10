@@ -1,0 +1,31 @@
+nohup: ignoring input
+[18:06:23] tranche 3 : lignes 120722..160961 (40,240 verbatims)
+[18:06:23] a traiter : 40,240
+[18:06:42] modele charge (435 M param., torch.bfloat16)
+You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset
+[18:12:09]   2,048/40,240    6.26 txt/s  reste ~101.7 min
+[18:18:26]   4,096/40,240    5.82 txt/s  reste ~103.5 min
+[18:20:23] OOM -> pair_batch reduit a 384
+[18:25:34]   6,016/40,240    5.31 txt/s  reste ~107.3 min
+[18:31:41] OOM -> pair_batch reduit a 192
+[18:34:32]   8,064/40,240    4.83 txt/s  reste ~111.0 min
+[18:43:53]  10,112/40,240    4.53 txt/s  reste ~110.8 min
+[18:53:27]  12,032/40,240    4.29 txt/s  reste ~109.6 min
+[19:04:39]  14,080/40,240    4.05 txt/s  reste ~107.7 min
+[19:15:56]  16,000/40,240    3.85 txt/s  reste ~104.9 min
+[19:29:13]  18,048/40,240    3.65 txt/s  reste ~101.5 min
+[19:43:59]  20,096/40,240    3.44 txt/s  reste ~ 97.5 min
+[19:59:42]  22,016/40,240    3.25 txt/s  reste ~ 93.5 min
+[20:18:00]  24,064/40,240    3.05 txt/s  reste ~ 88.3 min
+[20:38:05]  26,112/40,240    2.87 txt/s  reste ~ 81.9 min
+[20:57:47] OOM -> pair_batch reduit a 96
+[20:59:20]  28,032/40,240    2.71 txt/s  reste ~ 75.2 min
+[21:25:08]  30,080/40,240    2.53 txt/s  reste ~ 67.0 min
+[21:52:42]  32,000/40,240    2.36 txt/s  reste ~ 58.2 min
+[22:26:51]  34,048/40,240    2.18 txt/s  reste ~ 47.3 min
+[23:07:28]  36,096/40,240    2.00 txt/s  reste ~ 34.5 min
+[23:20:49] OOM -> pair_batch reduit a 48
+[23:58:37]  38,016/40,240    1.80 txt/s  reste ~ 20.6 min
+[01:11:40]  40,064/40,240    1.57 txt/s  reste ~  1.9 min
+[01:18:21]  40,240/40,240    1.55 txt/s  reste ~  0.0 min
+[01:18:22] tranche 3 terminee en 431.7 min

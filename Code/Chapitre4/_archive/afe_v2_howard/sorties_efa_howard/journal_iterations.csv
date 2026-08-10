@@ -1,0 +1,2 @@
+Iteration,N_items,N_facteurs,k_perm,k_sim,k_MAP,N_singletons,V1,V2,V3,Etape,Retire,RMSEA,TLI,BIC,Var_expl
+1,22,6,6,6,5,1,0,0,0,—,—,0.1125,0.9191,99888.9,0.885

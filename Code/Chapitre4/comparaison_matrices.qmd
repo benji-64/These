@@ -1,0 +1,530 @@
+---
+title: "Choix de la matrice de corrélations : Spearman, Pearson, tétrachorique"
+subtitle: "Chapitre 4 — comparaison des trois structures obtenues sous la même règle de sélection"
+author: "Benjamin Levy"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: show
+    number-sections: true
+    df-print: kable
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+  cache: true
+editor: visual
+---
+
+```{r setup}
+#| code-fold: true
+#| cache: false
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(psych)
+library(GPArotation)
+library(ggplot2)
+library(knitr)
+
+options(scipen = 999)
+```
+
+# Objet
+
+Les scores DeBERTa sont massés près de zéro sur une grande partie des items : Honte est sous 0,05 dans 85 % des verbatims, Dégoût dans 80 %. Trois mesures d'association sont possibles sur de telles variables, et elles ne décrivent pas le même objet.
+
+| Matrice | Ce qu'elle mesure | Risque |
+|----|----|----|
+| **Spearman** | ordre des scores, y compris à l'intérieur de la masse de quasi-zéros | l'ordre entre 0,0031 et 0,0029 est du bruit de classifieur ; s'il co-varie entre items, il crée de la structure |
+| **Pearson** | co-variation linéaire des scores bruts | bornes \[0,1\] et forte asymétrie : la linéarité est une hypothèse forte |
+| **Tétrachorique** | co-occurrence des émotions au-delà d'un seuil de présence | perte de l'information d'intensité ; sensible au choix du seuil |
+
+Ce document applique **la même règle de sélection** — .40 / .30 / .20, un item par itération, analyse parallèle relancée à chaque tour — aux trois matrices, et compare les échelles obtenues. Aucune n'est privilégiée a priori.
+
+# Paramètres
+
+```{r params}
+#| cache: false
+
+PARAMS <- list(
+  fichier          = "emotions41_travail.csv",
+  seed             = 123,
+  n_echantillon    = 70000,
+  retirer_tronques = TRUE,
+
+  seuil_presence   = 0.30,   # seuil de présence, sert aussi à la dichotomisation
+  seuil_prevalence = 0.05,
+
+  seuil_principal  = 0.40,
+  seuil_secondaire = 0.30,
+  seuil_ecart      = 0.20,
+
+  max_iterations   = 40,
+  fa_parallel_iter = 20,
+  rotation         = "oblimin",
+  fm               = "minres",
+
+  # tetrachoric() sur 70 000 x 40 peut prendre plusieurs minutes.
+  # Mettre un entier ici pour l'estimer sur un sous-échantillon (NA = tout).
+  n_tetra          = NA
+)
+
+set.seed(PARAMS$seed)
+```
+
+# Données
+
+```{r donnees}
+brut <- read_csv(PARAMS$fichier, locale = locale(encoding = "UTF-8"),
+                 show_col_types = FALSE)
+
+meta_cols <- c("id_experience", "date_publication", "n_car", "tronque")
+items_all <- setdiff(names(brut), meta_cols)
+
+corpus <- if (PARAMS$retirer_tronques) brut %>% filter(tronque == 0) else brut
+stopifnot(nrow(corpus) >= PARAMS$n_echantillon)
+
+set.seed(PARAMS$seed)
+idx <- sample(seq_len(nrow(corpus)), size = PARAMS$n_echantillon)
+ech <- corpus[idx, ]
+X0  <- ech %>% select(all_of(items_all)) %>% as.data.frame()
+
+cat("Corpus non tronqué :", nrow(corpus), "\n")
+cat("Échantillon :", nrow(X0), "×", ncol(X0), "\n")
+```
+
+## Filtre de prévalence
+
+Appliqué une seule fois, identique pour les trois matrices.
+
+```{r prevalence}
+#| tbl-cap: "Prévalence des items (score > 0,30)"
+
+prevalence <- data.frame(
+  Emotion    = items_all,
+  Prevalence = round(colMeans(X0 > PARAMS$seuil_presence), 4),
+  row.names  = NULL
+) %>% arrange(Prevalence)
+
+kable(prevalence)
+
+items0 <- setdiff(items_all,
+                  prevalence$Emotion[prevalence$Prevalence < PARAMS$seuil_prevalence])
+X <- X0[, items0, drop = FALSE]
+cat("\nItems retenus :", ncol(X), "\n")
+```
+
+# Diagnostic : la masse de zéros
+
+```{r masse-zeros}
+#| tbl-cap: "Concentration des scores près de zéro"
+
+masse <- data.frame(
+  Item      = items0,
+  Sous_0.01 = round(colMeans(X < 0.01), 3),
+  Sous_0.05 = round(colMeans(X < 0.05), 3),
+  Mediane   = round(apply(X, 2, median), 4),
+  Moyenne   = round(colMeans(X), 3),
+  row.names = NULL
+) %>% arrange(desc(Sous_0.05))
+
+kable(masse)
+```
+
+```{r masse-plot}
+#| fig-cap: "Part des scores sous 0,05, par item"
+#| fig-width: 8
+#| fig-height: 7
+
+masse %>%
+  mutate(Item = factor(Item, levels = rev(Item))) %>%
+  ggplot(aes(Sous_0.05, Item)) +
+  geom_col(fill = "#2c3e50") +
+  geom_vline(xintercept = 0.5, linetype = "dashed", colour = "#c0392b") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(x = "Part des verbatims dont le score est < 0,05", y = NULL) +
+  theme_minimal(base_size = 11)
+```
+
+## Effet du seuillage sur les corrélations
+
+Si l'association entre deux items est portée par l'ordre à l'intérieur de la masse de quasi-zéros, elle doit s'effondrer dès qu'on restreint l'analyse aux verbatims où l'émotion est effectivement détectée.
+
+```{r conditionnel}
+#| tbl-cap: "Corrélations selon le sous-ensemble considéré"
+
+paires <- list(c("Honte", "Colère"), c("Honte", "Dégoût"),
+               c("Dégoût", "Colère"), c("Colère", "Indignation"),
+               c("Anxiété", "Angoisse"), c("Apaisement", "Tranquillité"))
+paires <- Filter(function(p) all(p %in% items0), paires)
+
+bind_rows(lapply(paires, function(p) {
+  a <- X[[p[1]]]; b <- X[[p[2]]]
+  bind_rows(lapply(c(0, 0.05, 0.30), function(s) {
+    k <- a >= s
+    if (sum(k) < 500) return(NULL)
+    data.frame(Paire = paste(p, collapse = " / "),
+               Seuil = paste0(p[1], " >= ", s),
+               n = sum(k),
+               Pearson  = round(cor(a[k], b[k]), 3),
+               Spearman = round(cor(a[k], b[k], method = "spearman"), 3))
+  }))
+})) |> kable()
+```
+
+# Les trois matrices
+
+```{r matrices}
+#| cache: true
+
+R_spearman <- cor(X, method = "spearman", use = "pairwise.complete.obs")
+R_pearson  <- cor(X, method = "pearson",  use = "pairwise.complete.obs")
+
+# --- Tétrachorique -----------------------------------------------------------
+# Binarisation au seuil de présence.
+B <- as.data.frame(lapply(X, function(v) as.integer(v > PARAMS$seuil_presence)))
+colnames(B) <- items0
+
+# Contrôle préalable : une prévalence trop extrême vide une case du tableau 2x2
+# et rend l'estimation instable.
+pb <- colMeans(B)
+if (any(pb < 0.02 | pb > 0.98)) {
+  cat("Items à prévalence extrême (< 2 % ou > 98 %) :\n")
+  print(round(pb[pb < 0.02 | pb > 0.98], 4))
+}
+
+# tetrachoric() est coûteux : calculé une seule fois sur l'ensemble des items.
+# Les corrélations étant estimées par paire, les sous-matrices restent valides.
+B_tet <- if (is.na(PARAMS$n_tetra)) B else {
+  set.seed(PARAMS$seed); B[sample(seq_len(nrow(B)), PARAMS$n_tetra), ]
+}
+cat("Tétrachorique estimée sur", nrow(B_tet), "observations\n")
+
+tet <- psych::tetrachoric(B_tet, smooth = TRUE, correct = 0.5)
+R_tetra <- tet$rho
+
+# --- Contrôles de validité ---------------------------------------------------
+n_na <- sum(is.na(R_tetra))
+if (n_na > 0) {
+  cat("[!] ", n_na, "corrélations tétrachoriques non estimées (NA).\n")
+  R_tetra[is.na(R_tetra)] <- 0
+}
+
+vp <- eigen(R_tetra, only.values = TRUE)$values
+if (min(vp) <= 0) {
+  cat("[!] Matrice tétrachorique non définie positive (vp min =",
+      round(min(vp), 5), ") — lissage par cor.smooth().\n")
+  R_tetra <- psych::cor.smooth(R_tetra)
+  cat("    après lissage : vp min =",
+      round(min(eigen(R_tetra, only.values = TRUE)$values), 5), "\n")
+}
+diag(R_tetra) <- 1
+
+MATRICES <- list(Spearman = R_spearman, Pearson = R_pearson, Tetrachorique = R_tetra)
+```
+
+```{r matrices-diagnostic}
+#| tbl-cap: "Propriétés des trois matrices"
+
+bind_rows(lapply(names(MATRICES), function(nm) {
+  M <- MATRICES[[nm]]
+  ev <- eigen(M, only.values = TRUE)$values
+  hors <- M[upper.tri(M)]
+  data.frame(
+    Matrice        = nm,
+    KMO            = round(KMO(M)$MSA, 3),
+    vp_min         = round(min(ev), 5),
+    conditionnement = round(max(ev) / max(min(ev), 1e-10), 0),
+    det_log10      = round(log10(max(det(M), 1e-300)), 1),
+    r_moy_abs      = round(mean(abs(hors)), 3),
+    r_max          = round(max(hors), 3),
+    n_r_sup_090    = sum(hors > 0.90)
+  )
+})) |> kable()
+```
+
+```{r matrices-ecarts}
+#| tbl-cap: "Paires dont Spearman et Pearson divergent le plus"
+
+iu <- upper.tri(R_spearman)
+data.frame(
+  Item_1   = rownames(R_spearman)[row(R_spearman)[iu]],
+  Item_2   = colnames(R_spearman)[col(R_spearman)[iu]],
+  Spearman = round(R_spearman[iu], 3),
+  Pearson  = round(R_pearson[iu], 3),
+  Tetra    = round(R_tetra[iu], 3)
+) %>%
+  mutate(Ecart_Sp_Pe = round(Spearman - Pearson, 3)) %>%
+  arrange(desc(abs(Ecart_Sp_Pe))) %>%
+  head(25) %>%
+  kable()
+```
+
+# Règle de sélection
+
+Identique pour les trois matrices : à chaque itération, l'analyse parallèle fixe le nombre de facteurs, l'AFE est estimée, et **un seul** item est retiré selon la première étape violée — charge principale \< .40, puis charge secondaire \> .30, puis écart \< .20.
+
+```{r fonctions}
+#| code-fold: true
+#| cache: false
+
+diagnostiquer <- function(efa_obj, p) {
+  L <- unclass(efa_obj$loadings); A <- abs(L)
+  if (ncol(A) == 1) { l1 <- A[, 1]; l2 <- rep(0, nrow(A)) }
+  else { o <- t(apply(A, 1, sort, decreasing = TRUE)); l1 <- o[, 1]; l2 <- o[, 2] }
+  data.frame(
+    Item    = rownames(L),
+    Facteur = colnames(L)[apply(A, 1, which.max)],
+    Charge1 = round(l1, 3), Charge2 = round(l2, 3),
+    Ecart   = round(l1 - l2, 3),
+    h2      = round(efa_obj$communality, 3),
+    V1 = l1 < p$seuil_principal,
+    V2 = l2 > p$seuil_secondaire,
+    V3 = (l1 - l2) < p$seuil_ecart,
+    row.names = NULL
+  )
+}
+
+choisir <- function(d, p) {
+  if (any(d$V1)) return(list(item = d$Item[d$V1][which.min(d$Charge1[d$V1])], etape = "E1"))
+  if (any(d$V2)) return(list(item = d$Item[d$V2][which.max(d$Charge2[d$V2])], etape = "E2"))
+  if (any(d$V3)) return(list(item = d$Item[d$V3][which.min(d$Ecart[d$V3])],   etape = "E3"))
+  list(item = NA_character_, etape = "—")
+}
+
+selection <- function(R_complet, n_obs, p, etiquette) {
+  cur <- colnames(R_complet); journal <- list(); efa_c <- NULL
+  for (it in seq_len(p$max_iterations)) {
+    R <- R_complet[cur, cur, drop = FALSE]
+    set.seed(p$seed + it)
+    pa <- fa.parallel(R, n.obs = n_obs, fa = "fa", fm = p$fm,
+                      n.iter = p$fa_parallel_iter, error.bars = FALSE, plot = FALSE)
+    k <- max(1, min(pa$nfact, length(cur) - 1))
+    efa <- fa(R, nfactors = k, n.obs = n_obs, rotate = p$rotation, fm = p$fm)
+    d <- diagnostiquer(efa, p); ch <- choisir(d, p)
+
+    journal[[it]] <- data.frame(
+      Matrice = etiquette, Iteration = it, N_items = length(cur), k = k,
+      Heywood = sum(efa$communality > 1),
+      RMSEA = round(efa$RMSEA[1], 4), TLI = round(efa$TLI, 4),
+      V1 = sum(d$V1), V2 = sum(d$V2), V3 = sum(d$V3),
+      Etape = ch$etape, Retire = ifelse(is.na(ch$item), "—", ch$item)
+    )
+    efa_c <- efa
+    cat(sprintf("[%-13s] it %2d | %2d items | k=%2d | Heywood=%d | %s -> %s\n",
+                etiquette, it, length(cur), k, sum(efa$communality > 1),
+                ch$etape, ifelse(is.na(ch$item), "CONVERGENCE", ch$item)))
+    if (is.na(ch$item)) break
+    cur <- setdiff(cur, ch$item)
+    if (length(cur) < 4) break
+  }
+  list(items = cur, efa = efa_c, journal = bind_rows(journal),
+       diagnostic = diagnostiquer(efa_c, p))
+}
+```
+
+# Les trois parcours
+
+```{r parcours}
+#| cache: true
+#| results: hold
+
+RES <- lapply(names(MATRICES), function(nm)
+  selection(MATRICES[[nm]], nrow(X), PARAMS, nm))
+names(RES) <- names(MATRICES)
+```
+
+## Journaux
+
+```{r journaux}
+#| tbl-cap: "Trajectoire de chaque parcours"
+bind_rows(lapply(RES, `[[`, "journal")) |> kable()
+```
+
+```{r journaux-plot}
+#| fig-cap: "Items restants et dimensions retenues, par matrice"
+#| fig-width: 9
+#| fig-height: 4
+
+bind_rows(lapply(RES, `[[`, "journal")) %>%
+  select(Matrice, Iteration, Items = N_items, Facteurs = k) %>%
+  pivot_longer(c(Items, Facteurs)) %>%
+  ggplot(aes(Iteration, value, colour = Matrice)) +
+  geom_line(linewidth = 0.9) + geom_point(size = 1.6) +
+  facet_wrap(~name, scales = "free_y") +
+  scale_colour_manual(values = c(Spearman = "#c0392b", Pearson = "#2980b9",
+                                 Tetrachorique = "#16a085")) +
+  labs(x = "Itération", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 11) + theme(legend.position = "bottom")
+```
+
+## Solutions retenues
+
+```{r solutions}
+#| results: asis
+
+for (nm in names(RES)) {
+  cat("\n\n### ", nm, "\n\n")
+  r <- RES[[nm]]
+  cat("Items :", length(r$items), " — facteurs :", r$efa$factors,
+      " — cas de Heywood :", sum(r$efa$communality > 1), "\n\n")
+  print(kable(r$diagnostic %>%
+                select(Facteur, Item, Charge1, Charge2, Ecart, h2) %>%
+                arrange(Facteur, desc(Charge1))))
+  cat("\n\n")
+}
+```
+
+```{r loadings-complets}
+#| results: asis
+
+for (nm in names(RES)) {
+  cat("\n\n#### Saturations —", nm, "\n\n```\n")
+  print(RES[[nm]]$efa, cut = PARAMS$seuil_principal, sort = TRUE)
+  cat("\n```\n")
+}
+```
+
+# Comparaison
+
+## Items retenus
+
+```{r comparaison-items}
+#| tbl-cap: "Quels items survivent, selon la matrice"
+
+tous <- sort(unique(unlist(lapply(RES, `[[`, "items"))))
+presence <- data.frame(Item = tous)
+for (nm in names(RES)) presence[[nm]] <- ifelse(tous %in% RES[[nm]]$items, "x", "")
+presence$N <- rowSums(presence[, names(RES)] == "x")
+
+presence %>%
+  left_join(prevalence, by = c("Item" = "Emotion")) %>%
+  left_join(masse %>% select(Item, Sous_0.05), by = "Item") %>%
+  arrange(desc(N), Item) %>%
+  kable()
+```
+
+```{r comparaison-jaccard}
+#| tbl-cap: "Recouvrement des échelles (indice de Jaccard)"
+
+J <- outer(names(RES), names(RES), Vectorize(function(a, b) {
+  x <- RES[[a]]$items; y <- RES[[b]]$items
+  round(length(intersect(x, y)) / length(union(x, y)), 3)
+}))
+dimnames(J) <- list(names(RES), names(RES))
+kable(J)
+```
+
+## Synthèse
+
+```{r synthese}
+#| tbl-cap: "Les trois solutions côte à côte"
+
+bind_rows(lapply(names(RES), function(nm) {
+  r <- RES[[nm]]; d <- r$diagnostic
+  data.frame(
+    Matrice       = nm,
+    N_items       = length(r$items),
+    N_facteurs    = r$efa$factors,
+    Facteurs_peuples = length(unique(d$Facteur)),
+    Iterations    = nrow(r$journal),
+    Heywood       = sum(r$efa$communality > 1),
+    Charge_max    = round(max(abs(unclass(r$efa$loadings))), 3),
+    h2_max        = round(max(r$efa$communality), 3),
+    RMSEA         = round(r$efa$RMSEA[1], 4),
+    TLI           = round(r$efa$TLI, 4),
+    Var_expl      = round(sum(r$efa$Vaccounted["Proportion Var", ]), 3)
+  )
+})) |> kable()
+```
+
+## Congruence entre solutions
+
+Calculée sur les items communs à deux solutions ; les facteurs sont appariés par congruence absolue maximale.
+
+```{r congruence}
+#| tbl-cap: "Congruence de Tucker entre paires de solutions, sur items communs"
+
+congr <- function(a, b) {
+  ia <- RES[[a]]$items; ib <- RES[[b]]$items
+  com <- intersect(ia, ib)
+  if (length(com) < 5) return(NULL)
+  La <- unclass(RES[[a]]$efa$loadings)[com, , drop = FALSE]
+  Lb <- unclass(RES[[b]]$efa$loadings)[com, , drop = FALSE]
+  C  <- psych::factor.congruence(La, Lb)
+  dispo <- seq_len(ncol(C)); out <- c()
+  for (j in seq_len(nrow(C))) {
+    if (!length(dispo)) break
+    best <- dispo[which.max(abs(C[j, dispo]))]
+    dispo <- setdiff(dispo, best); out <- c(out, abs(C[j, best]))
+  }
+  data.frame(Comparaison = paste(a, "vs", b), N_items_communs = length(com),
+             Phi_moyen = round(mean(out), 3), Phi_min = round(min(out), 3))
+}
+
+bind_rows(lapply(combn(names(RES), 2, simplify = FALSE),
+                 function(p) congr(p[1], p[2]))) |> kable()
+```
+
+## Facteur d'appartenance de chaque item
+
+```{r appartenance}
+#| tbl-cap: "Facteur dominant de chaque item, par matrice"
+
+etiq <- function(nm) {
+  d <- RES[[nm]]$diagnostic
+  # nommer chaque facteur par ses deux items les plus saturés
+  lab <- sapply(split(d, d$Facteur), function(g)
+    paste(head(g$Item[order(-g$Charge1)], 2), collapse = "+"))
+  setNames(lab[d$Facteur], d$Item)
+}
+
+app <- data.frame(Item = tous)
+for (nm in names(RES)) {
+  e <- etiq(nm)
+  app[[nm]] <- unname(ifelse(tous %in% names(e), e[tous], "—"))
+}
+kable(app)
+```
+
+# Exports
+
+```{r exports}
+#| cache: false
+
+dir.create("sorties_comparaison", showWarnings = FALSE)
+
+write_csv(bind_rows(lapply(RES, `[[`, "journal")), "sorties_comparaison/journaux.csv")
+write_csv(presence, "sorties_comparaison/items_par_matrice.csv")
+write_csv(app,      "sorties_comparaison/appartenance_facteurs.csv")
+write_csv(masse,    "sorties_comparaison/masse_zeros.csv")
+for (nm in names(RES))
+  write_csv(RES[[nm]]$diagnostic,
+            paste0("sorties_comparaison/loadings_", tolower(nm), ".csv"))
+
+saveRDS(list(params = PARAMS, matrices = MATRICES, resultats = RES,
+             ids = ech$id_experience),
+        "sorties_comparaison/comparaison.rds")
+
+cat("Sorties écrites dans sorties_comparaison/\n")
+```
+
+# Points de lecture
+
+Ce document ne conclut pas. Les éléments à confronter avant de trancher :
+
+- **Cas de Heywood et unicités négatives.** Une matrice qui en produit systématiquement signale une redondance que la solution ne peut pas absorber.
+- **Prévalence des items retenus.** Si une matrice conserve préférentiellement les items rares (colonne `Sous_0.05` élevée), c'est le signe qu'elle exploite la masse de zéros.
+- **Recouvrement des échelles.** Un Jaccard faible entre deux matrices signifie que le choix de mesure d'association détermine l'échelle davantage que la règle de sélection.
+- **Cohérence avec l'ESEM.** L'ESEM sous lavaan estimé sur données brutes travaille sur des covariances de Pearson. Une AFE construite sur une autre matrice ne sera pas confirmée sur la même information.
+- **Interprétabilité substantielle des facteurs**, qui ne se lit dans aucun indice.
+
+```{r sessioninfo}
+#| code-fold: true
+#| cache: false
+sessionInfo()
+```

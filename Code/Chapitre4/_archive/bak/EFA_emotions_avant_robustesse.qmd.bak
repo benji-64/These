@@ -1,0 +1,497 @@
+---
+title: "AFE itérative sur les émotions — règle .40 / .30 / .20 (Howard, 2016)"
+subtitle: "Chapitre 4 — construction de l'échelle d'émotions administratives"
+author: "Benjamin Levy"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: show
+    number-sections: true
+    df-print: kable
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+editor: visual
+---
+
+```{r setup}
+#| code-fold: true
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(psych)
+library(GPArotation)
+library(ggplot2)
+library(corrplot)
+library(knitr)
+
+options(scipen = 999)
+```
+
+# Paramètres
+
+```{r params}
+PARAMS <- list(
+  fichier          = "emotions41_travail.csv",  # scores continus, 41 labels
+  seed             = 123,
+  n_echantillon    = 70000,
+  retirer_tronques = TRUE,   # verbatims coupés à 512 tokens
+  
+  # --- Règle .40 / .30 / .20 (Howard, 2016) ---
+  seuil_principal  = 0.40,   # étape 1 : charge principale minimale
+  seuil_secondaire = 0.30,   # étape 2 : charge secondaire maximale
+  seuil_ecart      = 0.20,   # étape 3 : écart minimal principale − secondaire
+  
+  # --- Filtre de prévalence (préalable, une seule fois) ---
+  seuil_presence   = 0.30,
+  seuil_prevalence = 0.05,
+  
+  # --- Estimation ---
+  max_iterations   = 60,
+  fa_parallel_iter = 20,
+  critere_k        = "permutation", # "permutation" | "simulation" | "map" | "min"
+  k_max            = NA,            # plafond dur (NA = aucun)
+  rotation         = "oblimin",
+  fm               = "minres",
+  methode_cor      = "spearman"
+)
+
+set.seed(PARAMS$seed)
+```
+
+# La règle .40 / .30 / .20
+
+Howard (2016) propose de ne retenir un item que s'il satisfait **simultanément** trois conditions :
+
+| \# | Condition de rétention | Ce qu'elle écarte |
+|----|----|----|
+| 1 | charge principale ≥ **.40** | item qui ne se rattache à aucune dimension |
+| 2 | charge secondaire ≤ **.30** | item saturant nettement sur une seconde dimension |
+| 3 | écart (λ₁ − λ₂) ≥ **.20** | item partagé, sans dimension dominante |
+
+# Données
+
+Chaque label a été confirmé par deux annotateurs humains indépendamment.
+
+```{r donnees}
+brut <- read_csv(PARAMS$fichier, locale = locale(encoding = "UTF-8"),
+                 show_col_types = FALSE)
+brut <- brut[, !colnames(brut) %in% c("Honte", "Insatisfaction", "Satisfaction")]
+meta_cols <- c("id_experience", "date_publication", "n_car", "tronque")
+items_all <- setdiff(names(brut), meta_cols)
+
+cat("Corpus complet :", nrow(brut), "verbatims ×", length(items_all), "émotions\n")
+```
+
+## Retrait des verbatims tronqués
+
+Les textes dépassant 512 tokens ont été coupés avant classification
+
+```{r tronques}
+if (PARAMS$retirer_tronques) {
+  n_av <- nrow(brut)
+  corpus <- brut %>% filter(tronque == 0)
+  cat(sprintf("Tronqués retirés : %d (%.2f %%)\n",
+              n_av - nrow(corpus), 100 * (n_av - nrow(corpus)) / n_av))
+} else corpus <- brut
+
+cat("Corpus retenu :", nrow(corpus), "verbatims\n")
+stopifnot(nrow(corpus) >= PARAMS$n_echantillon)
+```
+
+## Tirage de l'échantillon
+
+```{r echantillon}
+set.seed(PARAMS$seed)
+idx <- sample(seq_len(nrow(corpus)), size = PARAMS$n_echantillon)
+ech <- corpus[idx, ]
+
+ids_efa     <- ech$id_experience
+ids_holdout <- setdiff(corpus$id_experience, ids_efa)
+
+cat("Échantillon AFE :", nrow(ech), "verbatims\n")
+cat("Réserve pour validation croisée :", length(ids_holdout), "verbatims\n")
+
+emotions0 <- ech %>% select(all_of(items_all)) %>% as.data.frame()
+```
+
+```{r descriptif}
+#| tbl-cap: "Échantillon vs corpus sur les variables de contrôle"
+
+data.frame(
+  Indicateur = c("N", "Longueur médiane (car.)", "Année médiane"),
+  Corpus = c(nrow(corpus), median(corpus$n_car),
+             median(as.integer(format(as.Date(corpus$date_publication), "%Y")))),
+  Echantillon = c(nrow(ech), median(ech$n_car),
+                  median(as.integer(format(as.Date(ech$date_publication), "%Y"))))
+) |> kable()
+```
+
+# Filtre préalable de prévalence
+
+```{r prevalence}
+#| tbl-cap: "Prévalence des 41 émotions (score > 0,30) dans l'échantillon"
+
+prevalence <- data.frame(
+  Emotion    = items_all,
+  Moyenne    = round(colMeans(emotions0), 4),
+  Prevalence = round(colMeans(emotions0 > PARAMS$seuil_presence), 4),
+  row.names  = NULL
+) %>% arrange(Prevalence)
+
+prevalence %>%
+  mutate(Statut = ifelse(Prevalence < PARAMS$seuil_prevalence, "RETIRÉ", "conservé")) %>%
+  kable()
+
+items_retires_prev <- prevalence$Emotion[prevalence$Prevalence < PARAMS$seuil_prevalence]
+emotions <- emotions0[, setdiff(items_all, items_retires_prev), drop = FALSE]
+
+cat("\nRetirés sur prévalence :",
+    ifelse(length(items_retires_prev) == 0, "aucun",
+           paste(items_retires_prev, collapse = ", ")), "\n")
+cat("Items entrant dans la boucle :", ncol(emotions), "\n")
+```
+
+# Adéquation de la matrice
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+kmo0 <- KMO(cor0)
+
+bart0 <- cortest.bartlett(cor0, n = nrow(emotions))
+cat(sprintf("KMO global : %.3f\n", kmo0$MSA))
+cat(sprintf("Bartlett : chi2(%d) = %.0f, p = %s\n",
+            bart0$df, bart0$chisq, format.pval(bart0$p.value, eps = 1e-300)))
+
+msa_faibles <- sort(kmo0$MSAi[kmo0$MSAi < 0.60])
+if (length(msa_faibles) > 0) {
+  cat("\nItems à MSA < 0.60 :\n"); print(round(msa_faibles, 3))
+} else cat("\nAucun item à MSA < 0.60.\n")
+```
+
+# Analyse factorielle
+
+Par itération avec retrait d'un seul item à la fois selon la règle de 40-30-20. Parmi les items concernés, celuis avec le score de complexité le plus élevé.
+
+## iter 1
+
+### Parallel analysis
+
+```{r}
+fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = "minres",
+  n.iter = 20,
+  error.bars = FALSE,
+  plot=FALSE,
+  main = paste("Parallel analysis –", "Deberta"))
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+### FA avec 6 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 6, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0, sort = TRUE)
+```
+
+### FA avec 7 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 7, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0, sort = TRUE)
+```
+
+### FA avec 8 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 8, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0, sort = TRUE)
+```
+
+### FA avec 9 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 9, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0, sort = TRUE)
+```
+
+#### Calcul des résidus
+
+```{r iter 1 résidus}
+
+# fit = ton objet fa()
+res <- residuals(efa, diag = FALSE)     # matrice des résidus, diagonale exclue
+res[upper.tri(res, diag = TRUE)] <- NA  # on ne garde que le triangle inférieur
+
+idx <- which(!is.na(res), arr.ind = TRUE)
+pairs <- data.frame(
+  item1 = rownames(res)[idx[, 1]],
+  item2 = colnames(res)[idx[, 2]],
+  resid = res[idx]
+)
+pairs <- pairs[order(-abs(pairs$resid)), ]
+head(pairs, 20)
+
+# distribution complète, pour situer le seuil
+summary(abs(pairs$resid))
+quantile(abs(pairs$resid), c(.5, .95, .99, 1))
+```
+
+```{r}
+L <- unclass(efa$loadings)
+d <- as.matrix(dist(L))
+d[upper.tri(d, diag = TRUE)] <- NA
+i <- which(!is.na(d), arr.ind = TRUE)
+prof <- data.frame(item1 = rownames(d)[i[,1]], item2 = colnames(d)[i[,2]], dist = d[i])
+head(prof[order(prof$dist), ], 20)
+```
+
+#### Items à retirer parce que cross loading :
+
+Détresse
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Détresse")]
+```
+
+## iter 2 (36 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading :
+
+```         
+Désespoir
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Désespoir")]
+```
+
+## iter 3 (35 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Incompréhension
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Incompréhension")]
+```
+
+## iter 4 (34 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.299999, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Frustration
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Frustration")]
+```
+
+## iter 5 (34 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading ≥0.3 :
+
+```         
+Lassitude
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Lassitude")]
+```
+
+## iter 6 (32 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading
+
+```         
+Appréhension
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Appréhension")]
+```
+
+## Iter 7 (31 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.299999, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading
+
+```         
+Dépit
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Dépit")]
+```
+
+## Iter 8 (31 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading
+
+```         
+Incertitude
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Incertitude")]
+```
+
+## Iter 9 (29 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+#### Items à retirer parce que cross loading
+
+```         
+Dégoût
+```
+
+```{r}
+emotions <- emotions[, !colnames(emotions) %in% c("Dégoût")]
+```
+
+## Iter 10 (28 items)
+
+### Parallel analysis
+
+```{r}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+```
+
+### FA avec 5 facteurs
+
+```{r}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions), 
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.299999, sort = TRUE)
+```

@@ -1,0 +1,23 @@
+Item,Facteur_1,Lambda_1,Facteur_2,Lambda_2,Delta,Stable
+Tranquillité,MR3,0.758,MR3,0.752,0.006,oui
+Confiance,MR3,0.861,MR3,0.858,0.003,oui
+Découragement,MR5,0.662,MR5,0.659,0.003,oui
+Détermination,MR3,0.954,MR3,0.951,0.003,oui
+Honte,MR1,0.768,MR1,0.771,0.003,oui
+Insatisfaction,MR1,0.737,MR1,0.734,0.003,oui
+Sentiment d'injustice,MR1,0.763,MR1,0.766,0.003,oui
+Anxiété,MR4,0.981,MR4,0.979,0.002,oui
+Dépit,MR1,0.734,MR1,0.732,0.002,oui
+Inquiétude,MR4,0.778,MR4,0.78,0.002,oui
+Surprise,MR2,0.825,MR2,0.827,0.002,oui
+Angoisse,MR4,0.878,MR4,0.877,0.001,oui
+Apaisement,MR3,0.785,MR3,0.784,0.001,oui
+Colère,MR1,0.966,MR1,0.965,0.001,oui
+Confusion,MR2,0.673,MR2,0.672,0.001,oui
+Déception,MR5,0.811,MR5,0.812,0.001,oui
+Dégoût,MR1,0.835,MR1,0.836,0.001,oui
+Étonnement,MR2,0.961,MR2,0.962,0.001,oui
+Gratitude,MR3,0.663,MR3,0.662,0.001,oui
+Indignation,MR1,1.025,MR1,1.024,0.001,oui
+Rassurance,MR3,0.908,MR3,0.907,0.001,oui
+Regret,MR5,0.781,MR5,0.781,0,oui

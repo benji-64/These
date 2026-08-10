@@ -1,0 +1,13 @@
+correlation,extraction,rotation,u2_min,lambda_max,SS_min,Congr_min,Congr_moy,Items_deplaces,Degeneree
+pearson,ml,oblimin,0.005,0.995,2.382,0.08,0.466,14,TRUE
+pearson,ml,promax,0.005,1.022,2.343,0.13,0.486,14,TRUE
+pearson,ml,geominQ,0.005,1.011,2.379,0.17,0.47,15,TRUE
+spearman,ml,geominQ,0.0049,1.005,1.373,0.92,0.968,1,TRUE
+spearman,minres,geominQ,0.0294,1.06,1.403,0.94,0.978,3,FALSE
+pearson,minres,geominQ,0.0152,0.985,2.065,0.95,0.96,0,FALSE
+pearson,minres,promax,0.0152,1.016,2.171,0.95,0.96,0,FALSE
+pearson,minres,oblimin,0.0152,0.985,2.02,0.96,0.964,0,FALSE
+spearman,ml,oblimin,0.0049,0.946,2.312,0.98,0.992,0,TRUE
+spearman,ml,promax,0.0049,1.001,2.279,0.98,0.99,0,TRUE
+spearman,minres,promax,0.0294,1.024,2.105,0.99,0.996,0,FALSE
+spearman,minres,oblimin,0.0294,0.975,1.784,1,1,0,FALSE

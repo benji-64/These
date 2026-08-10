@@ -1,0 +1,14 @@
+Etape,Item,Motif,Items_restants
+a priori,Satisfaction,variable dépendante du dispositif,40
+a priori,Insatisfaction,variable dépendante du dispositif,39
+a priori,Honte,validité d'annotation insuffisante,38
+prévalence,Persévérance,prévalence < .05,37
+itération 1,Détresse,charge croisée ≥ .30 (règle Howard),36
+itération 2,Désespoir,charge croisée ≥ .30 (règle Howard),35
+itération 3,Incompréhension,charge croisée ≥ .30 (règle Howard),34
+itération 4,Frustration,charge croisée ≥ .30 (règle Howard),33
+itération 5,Lassitude,charge croisée ≥ .30 (règle Howard),32
+itération 6,Appréhension,charge croisée ≥ .30 (règle Howard),31
+itération 7,Dépit,charge croisée ≥ .30 (règle Howard),30
+itération 8,Incertitude,charge croisée ≥ .30 (règle Howard),29
+itération 9,Dégoût,charge croisée ≥ .30 (règle Howard),28

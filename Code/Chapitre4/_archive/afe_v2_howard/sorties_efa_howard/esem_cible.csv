@@ -1,0 +1,23 @@
+Item,Variable,Facteur,Charge
+Indignation,Indignation,f1,1.025
+Colère,Colere,f1,0.966
+Dégoût,Degout,f1,0.835
+Honte,Honte,f1,0.768
+Sentiment d'injustice,Sentiment_dinjustice,f1,0.763
+Insatisfaction,Insatisfaction,f1,0.737
+Dépit,Depit,f1,0.734
+Détermination,Determination,f2,0.954
+Rassurance,Rassurance,f2,0.908
+Confiance,Confiance,f2,0.861
+Apaisement,Apaisement,f2,0.785
+Tranquillité,Tranquillite,f2,0.758
+Gratitude,Gratitude,f2,0.663
+Anxiété,Anxiete,f3,0.981
+Angoisse,Angoisse,f3,0.878
+Inquiétude,Inquietude,f3,0.778
+Déception,Deception,f4,0.811
+Regret,Regret,f4,0.781
+Découragement,Decouragement,f4,0.662
+Étonnement,Etonnement,f5,0.961
+Surprise,Surprise,f5,0.825
+Confusion,Confusion,f5,0.673

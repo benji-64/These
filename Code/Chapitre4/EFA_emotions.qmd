@@ -1,0 +1,1576 @@
+---
+title: "Construction d'une échelle d'émotions administratives"
+subtitle: "Analyse factorielle exploratoire itérative, règle .40 / .30 / .20 (Howard, 2016), et vérifications de robustesse"
+author: "Benjamin Levy"
+date: today
+lang: fr
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    toc-title: "Sommaire"
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    code-summary: "Code"
+    df-print: kable
+    embed-resources: true
+    fig-align: center
+    fig-width: 7
+    fig-height: 5
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+  cache: false
+editor: visual
+---
+
+# Objet du document {.unnumbered}
+
+Ce document construit une échelle d'émotions à partir de verbatims d'usagers de l'administration française, puis en éprouve la solidité. Il est autoportant : toutes les décisions, tous les seuils et tous les critères d'arrêt y sont explicités, et le code produisant chaque résultat est visible (bouton *Code*).
+
+::: callout-note
+## Comment lire ce document
+
+| Section | Question à laquelle elle répond |
+|------------------------------------|------------------------------------|
+| @sec-donnees – @sec-adequation | Sur quelles données travaille-t-on, et sont-elles factorisables ? |
+| @sec-nfacteurs – @sec-boucle | Combien de dimensions, et quels items les portent ? |
+| @sec-finale | Quelle est la solution retenue ? |
+| @sec-validite | Chaque facteur est-il fiable, convergent, discriminant ? |
+| @sec-robustesse-k – @sec-robustesse-estim | La solution dépend-elle du nombre de facteurs ou des choix d'estimation ? |
+| @sec-esem | La structure tient-elle sous un modèle d'équations structurelles ? |
+
+Aucune interprétation substantielle des facteurs n'est proposée ici : le document s'arrête à la démonstration psychométrique. La lecture théorique des dimensions est traitée dans le corps du chapitre.
+:::
+
+# Chaîne de production des données
+
+Les données proviennent du dispositif **Je Donne Mon Avis** (JDMA), qui recueille les avis libres déposés par les usagers à l'issue d'une démarche administrative en ligne. Chaque verbatim a été annoté automatiquement sur 41 étiquettes émotionnelles par classification *zero-shot* (modèle `MoritzLaurer/deberta-v3-large-zeroshot-v2.0`, He et al., 2021 ; Laurer et al., 2024). La sortie du classifieur est un **score continu** dans \[0 ; 1\] par étiquette et par verbatim, et non une décision binaire : c'est ce score qui alimente l'analyse factorielle.
+
+La liste des 41 étiquettes a été établie a priori, puis chaque étiquette a été confirmée par deux annotateurs humains travaillant indépendamment.
+
+Deux propriétés de cette chaîne conditionnent la suite :
+
+1.  Les textes dépassant **512 tokens** ont été tronqués avant classification. Leurs scores portent sur un fragment de verbatim et non sur le verbatim entier ; ils sont retirés (§ @sec-tronques).
+2.  Les scores étant continus et fortement asymétriques (la plupart des émotions sont absentes de la plupart des verbatims), les corrélations sont estimées par le **rho de Spearman** et non par le r de Pearson.
+
+# Paramètres
+
+Tous les choix méthodologiques sont regroupés ici. Modifier une valeur et recompiler suffit à rejouer l'ensemble de l'analyse.
+
+```{r setup}
+#| code-fold: true
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(psych)
+library(GPArotation)
+library(ggplot2)
+library(corrplot)
+library(knitr)
+
+options(scipen = 999)
+```
+
+```{r params}
+PARAMS <- list(
+  fichier          = "emotions41_travail.csv",  # scores continus, 41 labels
+  seed             = 123,
+  n_echantillon    = 70000,
+  retirer_tronques = TRUE,   # verbatims coupés à 512 tokens
+
+  # --- Règle .40 / .30 / .20 (Howard, 2016) ---
+  seuil_principal  = 0.40,   # étape 1 : charge principale minimale
+  seuil_secondaire = 0.30,   # étape 2 : charge secondaire maximale
+  seuil_ecart      = 0.20,   # étape 3 : écart minimal principale − secondaire
+
+  # --- Filtre de prévalence (préalable, une seule fois) ---
+  seuil_presence   = 0.30,
+  seuil_prevalence = 0.05,
+
+  # --- Estimation ---
+  max_iterations   = 60,
+  fa_parallel_iter = 20,
+  critere_k        = "permutation", # "permutation" | "simulation" | "map" | "min"
+  k_max            = NA,            # plafond dur (NA = aucun)
+  rotation         = "oblimin",
+  fm               = "minres",
+  methode_cor      = "spearman",
+
+  # --- Affichage ---
+  cut_affichage    = 0.2999, # charges masquées sous ce seuil dans les tableaux
+
+  # --- Vérifications de robustesse ---
+  k_retenu         = 5,      # nombre de facteurs de la solution finale
+  n_items_attendu  = 28,     # garde-fou : voir §"Solution retenue"
+  grille_k         = 2:8,    # solutions comparées dans le test du nombre de facteurs
+  esem_horschamp   = TRUE,   # ré-estimer l'ESEM sur la réserve jamais utilisée
+  dossier_sorties  = "sorties_efa"
+)
+
+set.seed(PARAMS$seed)
+dir.create(PARAMS$dossier_sorties, showWarnings = FALSE)
+```
+
+# La règle .40 / .30 / .20
+
+Howard (2016) propose de ne retenir un item que s'il satisfait **simultanément** trois conditions :
+
+| \# | Condition de rétention | Ce qu'elle écarte |
+|------------------------|------------------------|------------------------|
+| 1 | charge principale ≥ **.40** | item qui ne se rattache à aucune dimension |
+| 2 | charge secondaire ≤ **.30** | item saturant nettement sur une seconde dimension |
+| 3 | écart (λ₁ − λ₂) ≥ **.20** | item partagé, sans dimension dominante |
+
+La règle est appliquée **item par item** : à chaque itération, un seul item est retiré — parmi ceux qui violent la règle, celui dont l'indice de complexité de Hoffman est le plus élevé. Retirer plusieurs items d'un coup reviendrait à juger un item sur une matrice que le retrait des autres aura modifiée.
+
+# Données {#sec-donnees}
+
+Trois étiquettes sont écartées en amont de toute analyse : **Satisfaction** et **Insatisfaction**, qui constituent la variable dépendante du dispositif et dont l'inclusion confondrait prédicteur et critère ; **Honte**, dont la validité d'annotation n'a pas été jugée suffisante.
+
+```{r donnees}
+brut <- read_csv(PARAMS$fichier, locale = locale(encoding = "UTF-8"),
+                 show_col_types = FALSE)
+brut <- brut[, !colnames(brut) %in% c("Honte", "Insatisfaction", "Satisfaction")]
+meta_cols <- c("id_experience", "date_publication", "n_car", "tronque")
+items_all <- setdiff(names(brut), meta_cols)
+
+cat("Corpus complet :", nrow(brut), "verbatims ×", length(items_all), "émotions\n")
+```
+
+## Retrait des verbatims tronqués {#sec-tronques}
+
+Les textes dépassant 512 tokens ont été coupés avant classification : leurs scores ne décrivent qu'un fragment du verbatim.
+
+```{r tronques}
+if (PARAMS$retirer_tronques) {
+  n_av <- nrow(brut)
+  corpus <- brut %>% filter(tronque == 0)
+  cat(sprintf("Tronqués retirés : %d (%.2f %%)\n",
+              n_av - nrow(corpus), 100 * (n_av - nrow(corpus)) / n_av))
+} else corpus <- brut
+
+cat("Corpus retenu :", nrow(corpus), "verbatims\n")
+stopifnot(nrow(corpus) >= PARAMS$n_echantillon)
+```
+
+## Tirage de l'échantillon
+
+L'analyse porte sur un échantillon aléatoire de 70 000 verbatims. Le reste du corpus est mis en réserve : il ne sert à aucune décision de sélection et n'est mobilisé qu'à la fin, pour vérifier l'ajustement du modèle sur des données que la procédure n'a jamais vues (@sec-esem-horschamp).
+
+```{r echantillon}
+set.seed(PARAMS$seed)
+idx <- sample(seq_len(nrow(corpus)), size = PARAMS$n_echantillon)
+ech <- corpus[idx, ]
+
+ids_efa     <- ech$id_experience
+ids_holdout <- setdiff(corpus$id_experience, ids_efa)
+
+cat("Échantillon AFE :", nrow(ech), "verbatims\n")
+cat("Réserve pour validation croisée :", length(ids_holdout), "verbatims\n")
+
+emotions0 <- ech %>% select(all_of(items_all)) %>% as.data.frame()
+n_ech <- nrow(emotions0)
+```
+
+```{r descriptif}
+#| tbl-cap: "Échantillon vs corpus sur les variables de contrôle"
+
+data.frame(
+  Indicateur = c("N", "Longueur médiane (car.)", "Année médiane"),
+  Corpus = c(nrow(corpus), median(corpus$n_car),
+             median(as.integer(format(as.Date(corpus$date_publication), "%Y")))),
+  Echantillon = c(nrow(ech), median(ech$n_car),
+                  median(as.integer(format(as.Date(ech$date_publication), "%Y"))))
+) |> kable()
+```
+
+# Filtre préalable de prévalence
+
+Une émotion présente dans moins de 5 % des verbatims produit une colonne quasi constante : sa variance est trop faible pour qu'une corrélation soit informative. Ce filtre est appliqué **une seule fois**, avant la boucle, sur le critère « score \> 0,30 ».
+
+```{r prevalence}
+#| tbl-cap: "Prévalence des émotions (score > 0,30) dans l'échantillon"
+
+prevalence <- data.frame(
+  Emotion    = items_all,
+  Moyenne    = round(colMeans(emotions0), 4),
+  Prevalence = round(colMeans(emotions0 > PARAMS$seuil_presence), 4),
+  row.names  = NULL
+) %>% arrange(Prevalence)
+
+prevalence %>%
+  mutate(Statut = ifelse(Prevalence < PARAMS$seuil_prevalence, "RETIRÉ", "conservé")) %>%
+  kable()
+
+items_retires_prev <- prevalence$Emotion[prevalence$Prevalence < PARAMS$seuil_prevalence]
+emotions <- emotions0[, setdiff(items_all, items_retires_prev), drop = FALSE]
+
+cat("\nRetirés sur prévalence :",
+    ifelse(length(items_retires_prev) == 0, "aucun",
+           paste(items_retires_prev, collapse = ", ")), "\n")
+cat("Items entrant dans la boucle :", ncol(emotions), "\n")
+```
+
+# Adéquation de la matrice {#sec-adequation}
+
+Trois vérifications préalables : l'indice KMO (Kaiser, 1974) mesure la part de variance commune ; le test de Bartlett (1951) écarte l'hypothèse d'une matrice identité ; les MSA individuels signalent les items qui ne partagent de variance avec aucun autre.
+
+```{r adequation}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+kmo0 <- KMO(cor0)
+
+bart0 <- cortest.bartlett(cor0, n = nrow(emotions))
+cat(sprintf("KMO global : %.3f\n", kmo0$MSA))
+cat(sprintf("Bartlett : chi2(%d) = %.0f, p = %s\n",
+            bart0$df, bart0$chisq, format.pval(bart0$p.value, eps = 1e-300)))
+
+msa_faibles <- sort(kmo0$MSAi[kmo0$MSAi < 0.60])
+if (length(msa_faibles) > 0) {
+  cat("\nItems à MSA < 0.60 :\n"); print(round(msa_faibles, 3))
+} else cat("\nAucun item à MSA < 0.60.\n")
+```
+
+# Choix du nombre de facteurs {#sec-nfacteurs}
+
+L'analyse parallèle de Horn (1965) compare les valeurs propres observées à celles de matrices aléatoires de même dimension. Elle fixe une borne haute ; les solutions voisines sont ensuite inspectées, car l'analyse parallèle sur-extrait à grand N.
+
+## Analyse parallèle
+
+```{r pa-iter1}
+pa_init <- fa.parallel(
+  cor0,
+  n.obs = nrow(emotions),
+  fa = "fa",
+  fm = PARAMS$fm,
+  n.iter = PARAMS$fa_parallel_iter,
+  error.bars = FALSE,
+  plot = FALSE,
+  main = "Analyse parallèle")
+```
+
+## Solutions à 5, 6, 7, 8 et 9 facteurs
+
+Les cinq solutions sont estimées sur la même matrice. Ce qui les départage n'est pas l'ajustement — qui augmente mécaniquement avec le nombre de facteurs — mais la lisibilité de la structure : un facteur qui ne porte pas au moins trois items propres n'est pas une dimension.
+
+```{r iter1-k5}
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+```{r iter1-k6}
+efa6 <- fa(cor0, nfactors = 6, n.obs = nrow(emotions),
+           rotate = "oblimin", fm = "minres")
+print(efa6, cut = 0, sort = TRUE)
+```
+
+```{r iter1-k7}
+efa7 <- fa(cor0, nfactors = 7, n.obs = nrow(emotions),
+           rotate = "oblimin", fm = "minres")
+print(efa7, cut = 0, sort = TRUE)
+```
+
+```{r iter1-k8}
+efa8 <- fa(cor0, nfactors = 8, n.obs = nrow(emotions),
+           rotate = "oblimin", fm = "minres")
+print(efa8, cut = 0, sort = TRUE)
+```
+
+```{r iter1-k9}
+efa9 <- fa(cor0, nfactors = 9, n.obs = nrow(emotions),
+           rotate = "oblimin", fm = "minres")
+print(efa9, cut = 0, sort = TRUE)
+```
+
+## Diagnostics de la solution de départ
+
+Deux diagnostics, calculés sur la solution à cinq facteurs — celle sur laquelle les décisions de retrait sont prises. Les résidus de corrélation repèrent les paires d'items que le modèle n'explique pas ; la distance entre profils de charges repère les paires d'items factoriellement indiscernables, c'est-à-dire deux étiquettes qui, en pratique, mesurent la même chose.
+
+```{r iter1-residus}
+res <- residuals(efa, diag = FALSE)     # matrice des résidus, diagonale exclue
+res[upper.tri(res, diag = TRUE)] <- NA  # triangle inférieur seulement
+
+idx_res <- which(!is.na(res), arr.ind = TRUE)
+pairs <- data.frame(
+  item1 = rownames(res)[idx_res[, 1]],
+  item2 = colnames(res)[idx_res[, 2]],
+  resid = res[idx_res]
+)
+pairs <- pairs[order(-abs(pairs$resid)), ]
+head(pairs, 20)
+
+# distribution complète, pour situer le seuil
+summary(abs(pairs$resid))
+quantile(abs(pairs$resid), c(.5, .95, .99, 1))
+```
+
+```{r iter1-profils}
+L <- unclass(efa$loadings)
+d <- as.matrix(dist(L))
+d[upper.tri(d, diag = TRUE)] <- NA
+i <- which(!is.na(d), arr.ind = TRUE)
+prof <- data.frame(item1 = rownames(d)[i[,1]], item2 = colnames(d)[i[,2]], dist = d[i])
+head(prof[order(prof$dist), ], 20)
+```
+
+# Boucle de purification {#sec-boucle}
+
+À chaque itération : recalcul de la matrice de corrélations sur les items restants, estimation à cinq facteurs, retrait d'un seul item.
+
+## Itération 1 — retrait de Détresse
+
+Charge croisée : l'item sature sur deux dimensions sans qu'aucune ne domine.
+
+```{r retrait-01}
+emotions <- emotions[, !colnames(emotions) %in% c("Détresse")]
+```
+
+## Itération 2 — 36 items, retrait de Désespoir
+
+```{r iter2}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+```{r retrait-02}
+emotions <- emotions[, !colnames(emotions) %in% c("Désespoir")]
+```
+
+## Itération 3 — 35 items, retrait d'Incompréhension
+
+```{r iter3}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+```{r retrait-03}
+emotions <- emotions[, !colnames(emotions) %in% c("Incompréhension")]
+```
+
+## Itération 4 — 34 items, retrait de Frustration
+
+```{r iter4}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.299999, sort = TRUE)
+```
+
+```{r retrait-04}
+emotions <- emotions[, !colnames(emotions) %in% c("Frustration")]
+```
+
+## Itération 5 — 33 items, retrait de Lassitude
+
+```{r iter5}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+```{r retrait-05}
+emotions <- emotions[, !colnames(emotions) %in% c("Lassitude")]
+```
+
+## Itération 6 — 32 items, retrait d'Appréhension
+
+```{r iter6}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+```{r retrait-06}
+emotions <- emotions[, !colnames(emotions) %in% c("Appréhension")]
+```
+
+## Itération 7 — 31 items, retrait de Dépit
+
+```{r iter7}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.299999, sort = TRUE)
+```
+
+```{r retrait-07}
+emotions <- emotions[, !colnames(emotions) %in% c("Dépit")]
+```
+
+## Itération 8 — 30 items, retrait d'Incertitude
+
+```{r iter8}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+```{r retrait-08}
+emotions <- emotions[, !colnames(emotions) %in% c("Incertitude")]
+```
+
+## Itération 9 — 29 items, retrait de Dégoût
+
+```{r iter9}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.29999, sort = TRUE)
+```
+
+```{r retrait-09}
+emotions <- emotions[, !colnames(emotions) %in% c("Dégoût")]
+```
+
+## Itération 10 — 28 items, critère d'arrêt atteint
+
+Aucun item ne viole plus la règle .40 / .30 / .20 : la boucle s'arrête.
+
+```{r iter10}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+efa <- fa(cor0, nfactors = 5, n.obs = nrow(emotions),
+          rotate = "oblimin", fm = "minres")
+print(efa, cut = 0.299999, sort = TRUE)
+```
+
+## Journal des retraits
+
+```{r journal}
+#| tbl-cap: "Historique complet des retraits, du corpus initial à la solution finale"
+
+journal <- data.frame(
+  Etape = c("a priori", "a priori", "a priori", "prévalence",
+            paste("itération", 1:9)),
+  Item = c("Satisfaction", "Insatisfaction", "Honte", "Persévérance",
+           "Détresse", "Désespoir", "Incompréhension", "Frustration",
+           "Lassitude", "Appréhension", "Dépit", "Incertitude", "Dégoût"),
+  Motif = c(rep("variable dépendante du dispositif", 2),
+            "validité d'annotation insuffisante",
+            "prévalence < .05",
+            rep("charge croisée ≥ .30 (règle Howard)", 9)),
+  Items_restants = c(40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28)
+)
+kable(journal)
+
+write_csv(journal, file.path(PARAMS$dossier_sorties, "journal_retraits.csv"))
+```
+
+# Solution retenue {#sec-finale}
+
+```{r fige-solution}
+efa_final    <- efa
+cor_final    <- cor0
+items_finaux <- colnames(emotions)
+k            <- efa_final$factors
+facteurs     <- colnames(efa_final$loadings)
+
+# Garde-fou : le document décrit une solution précise. Si un paramètre en amont
+# change, la compilation s'arrête plutôt que de produire un texte faux.
+stopifnot(length(items_finaux) == PARAMS$n_items_attendu,
+          k == PARAMS$k_retenu)
+
+cat("Solution retenue :", length(items_finaux), "items,", k, "facteurs\n")
+cat("Estimée sur", n_ech, "verbatims (échantillon de construction)\n")
+```
+
+## Vérification explicite de la règle de rétention
+
+Plutôt que d'affirmer que la règle est satisfaite, on la teste.
+
+```{r verif-regle}
+#| tbl-cap: "Application de la règle .40 / .30 / .20 à chaque item de la solution finale"
+
+Lf <- unclass(efa_final$loadings)
+
+structure_finale <- data.frame(
+  Item       = rownames(Lf),
+  Facteur    = facteurs[apply(abs(Lf), 1, which.max)],
+  Principale = apply(abs(Lf), 1, max),
+  Secondaire = apply(abs(Lf), 1, function(x) sort(x, decreasing = TRUE)[2]),
+  h2         = efa_final$communality,
+  u2         = efa_final$uniquenesses,
+  com        = efa_final$complexity,
+  row.names  = NULL
+) %>%
+  mutate(Ecart = Principale - Secondaire) %>%
+  arrange(Facteur, desc(Principale))
+
+structure_finale %>%
+  mutate(
+    C1 = ifelse(Principale >= PARAMS$seuil_principal,  "ok", "ÉCHEC"),
+    C2 = ifelse(Secondaire <= PARAMS$seuil_secondaire, "ok", "ÉCHEC"),
+    C3 = ifelse(Ecart      >= PARAMS$seuil_ecart,      "ok", "ÉCHEC"),
+    across(c(Principale, Secondaire, Ecart, h2, u2), ~ round(.x, 3)),
+    com = round(com, 2)
+  ) %>%
+  kable()
+
+echecs <- with(structure_finale,
+               sum(Principale < PARAMS$seuil_principal) +
+               sum(Secondaire > PARAMS$seuil_secondaire) +
+               sum(Ecart      < PARAMS$seuil_ecart))
+cat("\nViolations de la règle dans la solution retenue :", echecs, "\n")
+
+write_csv(structure_finale,
+          file.path(PARAMS$dossier_sorties, "structure_finale.csv"))
+saveRDS(efa_final, file.path(PARAMS$dossier_sorties, "efa_final.rds"))
+```
+
+## Composition des facteurs
+
+```{r composition}
+#| tbl-cap: "Items rattachés à chaque facteur, par charge décroissante"
+
+structure_finale %>%
+  group_by(Facteur) %>%
+  summarise(
+    `Nb items` = n(),
+    `Lambda min` = round(min(Principale), 2),
+    `Lambda max` = round(max(Principale), 2),
+    Items = paste(Item, collapse = ", "),
+    .groups = "drop"
+  ) %>%
+  kable()
+```
+
+## Saturations
+
+```{r heatmap-satur}
+#| fig-cap: "Saturations de la solution retenue : 28 indicateurs, 5 dimensions"
+#| fig-height: 9
+
+ordre_items <- structure_finale %>%
+  mutate(Facteur = factor(Facteur,
+                          levels = names(sort(table(Facteur), decreasing = TRUE)))) %>%
+  arrange(Facteur, desc(Principale))
+ordre_facteurs <- levels(ordre_items$Facteur)
+
+# Noms des dimensions. Ils ne sont PAS attachés aux étiquettes MR de psych,
+# dont l'ordre change d'un tirage à l'autre, mais à un item d'ancrage dont
+# chaque dimension est la charge principale. Si un ancrage disparaît de la
+# solution, la compilation s'arrête plutôt que d'étiqueter au hasard.
+ANCRES <- c("Contentement"  = "Bonheur",
+            "Désillusion"   = "Résignation",
+            "Détresse"      = "Anxiété",
+            "Perplexité"    = "Étonnement",
+            "Colère morale" = "Indignation")
+
+noms_facteurs <- setNames(rep(NA_character_, length(facteurs)), facteurs)
+for (nm in names(ANCRES)) {
+  f <- structure_finale$Facteur[structure_finale$Item == ANCRES[[nm]]]
+  stopifnot(length(f) == 1)
+  noms_facteurs[f] <- nm
+}
+stopifnot(!anyNA(noms_facteurs), !anyDuplicated(noms_facteurs))
+
+heat <- as.data.frame(Lf) %>%
+  tibble::rownames_to_column("Item") %>%
+  pivot_longer(-Item, names_to = "Facteur", values_to = "Loading") %>%
+  mutate(Item    = factor(Item, levels = rev(ordre_items$Item)),
+         Facteur = factor(Facteur, levels = ordre_facteurs))
+
+p_heat <- ggplot(heat, aes(Facteur, Item, fill = Loading)) +
+  geom_tile(colour = "white", linewidth = 0.6) +
+  geom_text(aes(label = ifelse(abs(Loading) >= PARAMS$seuil_secondaire,
+                               sprintf("%.2f", Loading), ""),
+                colour = abs(Loading) >= 0.60),
+            size = 5, fontface = "bold", show.legend = FALSE) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15")) +
+  scale_fill_gradient2(low = "#2980b9", mid = "white", high = "#c0392b",
+                       midpoint = 0, limits = c(-1, 1),
+                       breaks = c(-1, -0.5, 0, 0.5, 1)) +
+  scale_x_discrete(position = "top", labels = noms_facteurs) +
+  labs(x = NULL, y = NULL, fill = "Saturation",
+       caption = paste0("Valeurs affichées au-delà de |", PARAMS$seuil_secondaire,
+                        "|. Rotation oblimin, extraction minres, corrélations de Spearman.")) +
+  theme_minimal(base_size = 16) +
+  theme(panel.grid = element_blank(),
+        axis.text.x.top = element_text(face = "bold", angle = 45,
+                                       hjust = 0, vjust = 0),
+        plot.caption = element_text(hjust = 0, colour = "grey40", size = 12))
+
+p_heat
+ggsave(file.path(PARAMS$dossier_sorties, "heatmap_saturations.png"),
+       plot = p_heat, width = 7, height = 9, dpi = 300, bg = "white")
+```
+
+## Corrélations entre facteurs
+
+La rotation étant oblique, les facteurs peuvent corréler. Des corrélations très élevées signaleraient des dimensions mal séparées ; c'est précisément ce que teste la validité discriminante (@sec-discriminante).
+
+```{r heatmap-phi}
+#| fig-cap: "Corrélations entre dimensions (matrice Phi, rotation oblimin)"
+#| fig-height: 5.5
+
+Phi <- efa_final$Phi
+dimnames(Phi) <- list(facteurs, facteurs)
+
+lab <- noms_facteurs[ordre_facteurs]
+
+phi_long <- as.data.frame(Phi) %>%
+  tibble::rownames_to_column("F1") %>%
+  pivot_longer(-F1, names_to = "F2", values_to = "r") %>%
+  mutate(F1 = factor(F1, levels = ordre_facteurs),
+         F2 = factor(F2, levels = ordre_facteurs)) %>%
+  filter(as.integer(F1) >= as.integer(F2))
+
+p_phi <- ggplot(phi_long, aes(F2, F1, fill = r)) +
+  geom_tile(colour = "white", linewidth = 0.8) +
+  geom_text(aes(label = sprintf("%.2f", r), colour = abs(r) >= 0.55),
+            size = 3.6, fontface = "bold", show.legend = FALSE) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15")) +
+  scale_fill_gradient2(low = "#2980b9", mid = "white", high = "#c0392b",
+                       midpoint = 0, limits = c(-1, 1)) +
+  scale_x_discrete(labels = lab, position = "top") +
+  scale_y_discrete(labels = lab, limits = rev(ordre_facteurs)) +
+  coord_fixed() +
+  labs(x = NULL, y = NULL, fill = "r",
+       caption = "Le signe d'un facteur est arbitraire : seule l'intensité de la corrélation est interprétable.") +
+  theme_minimal(base_size = 14) +
+  theme(panel.grid = element_blank(),
+        axis.text.x.top = element_text(face = "bold", angle = 45,
+                                       hjust = 0, vjust = 0),
+        axis.text.y = element_text(face = "bold"),
+        plot.caption = element_text(hjust = 0, colour = "grey40", size = 9))
+
+p_phi
+ggsave(file.path(PARAMS$dossier_sorties, "heatmap_phi.png"),
+       plot = p_phi, width = 7.5, height = 6, dpi = 300, bg = "white")
+```
+
+# Fiabilité et validité de chaque facteur {#sec-validite}
+
+Quatre propriétés sont vérifiées facteur par facteur.
+
+| Propriété            | Indices                              | Repère usuel |
+|----------------------|--------------------------------------|--------------|
+| Cohérence interne    | alpha de Cronbach, oméga de McDonald | ≥ .70        |
+| Fiabilité composite  | CR                                   | ≥ .70        |
+| Validité convergente | AVE congénérique, h² moyen           | AVE ≥ .50    |
+| Qualité des scores   | déterminacy                          | ≥ .80        |
+
+::: callout-important
+## Sur quelles charges calculer l'AVE
+
+L'AVE et la fiabilité composite se calculent sur un **modèle congénérique unidimensionnel** estimé sur les seuls items du facteur, et non sur les charges *pattern* de la solution oblique complète. La raison est que, sous rotation oblique, une charge pattern est un coefficient partiel : elle retire ce que l'item doit aux autres facteurs corrélés. Un facteur fortement corrélé aux autres voit donc ses charges pattern mécaniquement rabotées, et son AVE sous-estimée, alors même que ses items sont parfaitement bien expliqués.
+
+Les deux quantités sont rapportées : `AVE_pattern` documente cet effet, `AVE` est la quantité à comparer au seuil de .50.
+:::
+
+::: {.callout-note collapse="true"}
+## Comment ces indices sont calculés
+
+Tout est estimé sur la sous-matrice de Spearman des items du facteur — la même mesure d'association que l'AFE. Le modèle congénérique est une AFE unidimensionnelle sur cette sous-matrice, de charges λ. On en tire AVE = moyenne(λ²) et CR = ω = (Σλ)² / \[(Σλ)² + Σ(1 − λ²)\] (McDonald, 1999). Alpha est le alpha brut de `psych::alpha`. La déterminacy est la racine du R² multiple des scores factoriels de la solution à cinq facteurs.
+
+Alpha et oméga reposant sur des corrélations de rang, ils s'interprètent comme des fiabilités ordinales et non comme des alphas tau-équivalents classiques.
+:::
+
+```{r validite-facteurs}
+#| tbl-cap: "Fiabilité et validité convergente, facteur par facteur"
+
+groupes <- split(structure_finale$Item, structure_finale$Facteur)[facteurs]
+
+indices_facteur <- function(f) {
+  it   <- groupes[[f]]
+  R    <- cor_final[it, it, drop = FALSE]
+  lam  <- abs(Lf[it, f])                   # charges pattern, solution oblique
+
+  a <- tryCatch(
+    psych::alpha(R, n.obs = n_ech, warnings = FALSE)$total$raw_alpha,
+    error = function(e) NA_real_)
+
+  # Modèle congénérique unidimensionnel : base de l'AVE et de CR/oméga
+  cong <- tryCatch({
+    u1 <- fa(R, nfactors = 1, n.obs = n_ech, fm = PARAMS$fm)
+    l1 <- abs(as.numeric(u1$loadings))
+    c(ave = mean(l1^2),
+      cr  = sum(l1)^2 / (sum(l1)^2 + sum(1 - l1^2)),
+      lmin = min(l1))
+  }, error = function(e) c(ave = NA_real_, cr = NA_real_, lmin = NA_real_))
+
+  r2 <- suppressWarnings(as.numeric(efa_final$R2[f]))
+  if (length(r2) != 1) r2 <- NA_real_
+
+  data.frame(
+    Facteur     = f,
+    k_items     = length(it),
+    Lambda_min  = min(lam),
+    Lambda_moy  = mean(lam),
+    AVE_pattern = mean(lam^2),
+    AVE         = unname(cong["ave"]),
+    CR          = unname(cong["cr"]),
+    Alpha       = a,
+    Omega       = unname(cong["cr"]),
+    h2_moy      = mean(efa_final$communality[it]),
+    Determinacy = sqrt(r2),
+    row.names   = NULL)
+}
+
+validite <- do.call(rbind, lapply(facteurs, indices_facteur))
+
+validite %>%
+  mutate(across(-c(Facteur, k_items), ~ round(.x, 3))) %>%
+  kable()
+
+write_csv(validite, file.path(PARAMS$dossier_sorties, "validite_facteurs.csv"))
+```
+
+```{r validite-verdict}
+#| tbl-cap: "Lecture synthétique : chaque facteur atteint-il les repères usuels ?"
+
+oui_non <- function(x) ifelse(is.na(x), "n.d.", ifelse(x, "oui", "NON"))
+
+validite %>%
+  transmute(
+    Facteur,
+    `k >= 3`             = oui_non(k_items    >= 3),
+    `lambda min >= .40`  = oui_non(Lambda_min >= 0.40),
+    `AVE >= .50`         = oui_non(AVE        >= 0.50),
+    `CR >= .70`          = oui_non(CR         >= 0.70),
+    `alpha >= .70`       = oui_non(Alpha      >= 0.70),
+    `determinacy >= .80` = oui_non(Determinacy >= 0.80)
+  ) %>%
+  kable()
+```
+
+::: callout-warning
+## Une fiabilité très élevée n'est pas un bon résultat en soi
+
+Les alphas dépassent .90 sur tous les facteurs. Sur des réponses humaines, un alpha de cet ordre signalerait de la redondance d'items. Ici les items ne sont pas des réponses mais des **sorties de classifieur** : un même verbatim positif active simultanément toutes les étiquettes positives, parce que le modèle s'appuie sur les mêmes indices lexicaux pour chacune. Une part de cette cohérence interne mesure donc le comportement du classifieur, non la co-occurrence réelle des émotions. Les indices ci-dessus valident la **structure** de la mesure, pas sa validité de contenu, qui relève de l'accord inter-annotateurs.
+:::
+
+## Validité discriminante {#sec-discriminante}
+
+### Critère de Fornell–Larcker
+
+Un facteur est discriminant si la racine de son AVE dépasse sa corrélation avec chacun des autres facteurs (Fornell & Larcker, 1981) : autrement dit, s'il partage plus de variance avec ses propres items qu'avec les autres dimensions.
+
+```{r fornell-larcker}
+#| tbl-cap: "Fornell–Larcker : racine de l'AVE en diagonale, corrélations Phi hors diagonale"
+
+racine_ave <- setNames(sqrt(validite$AVE), validite$Facteur)
+
+FL <- Phi
+diag(FL) <- racine_ave[rownames(FL)]
+FL_aff <- round(FL, 3)
+FL_aff[upper.tri(FL_aff)] <- NA
+data.frame(Facteur = rownames(FL_aff), FL_aff, check.names = FALSE,
+           row.names = NULL) %>% kable()
+```
+
+```{r fornell-larcker-paires}
+#| tbl-cap: "Test paire à paire"
+
+paires_fl <- expand.grid(F1 = facteurs, F2 = facteurs,
+                         stringsAsFactors = FALSE) %>%
+  filter(F1 < F2) %>%
+  mutate(r_abs       = unname(abs(Phi[cbind(F1, F2)])),
+         sqrtAVE_min = unname(pmin(racine_ave[F1], racine_ave[F2])),
+         Verdict     = ifelse(sqrtAVE_min > r_abs, "discriminant", "ÉCHEC")) %>%
+  arrange(desc(r_abs))
+
+paires_fl %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3))) %>%
+  kable()
+```
+
+### Ratio HTMT
+
+Le HTMT (Henseler et al., 2015) rapporte les corrélations entre items de facteurs différents aux corrélations entre items d'un même facteur. Il est considéré comme plus sensible que Fornell–Larcker. Seuil conservateur : .85.
+
+```{r noms-lavaan}
+#| code-fold: true
+
+nettoyer <- function(x) {
+  x <- gsub("[' ]", "_", x)
+  x <- gsub("[éèêë]", "e", x); x <- gsub("[ÉÈÊË]", "E", x)
+  x <- gsub("[àâä]", "a", x);  x <- gsub("[ÀÂÄ]", "A", x)
+  x <- gsub("[ôö]", "o", x);   x <- gsub("[ÔÖ]", "O", x)
+  x <- gsub("[ûùü]", "u", x);  x <- gsub("[ÛÙÜ]", "U", x)
+  x <- gsub("[îï]", "i", x);   x <- gsub("[ÎÏ]", "I", x)
+  x <- gsub("ç", "c", x);      x <- gsub("Ç", "C", x)
+  gsub("[^A-Za-z0-9_]", "", x)
+}
+
+noms_lav <- nettoyer(items_finaux)
+stopifnot(!any(duplicated(noms_lav)),
+          all(grepl("^[A-Za-z][A-Za-z0-9_]*$", noms_lav)))
+
+cor_lav <- cor_final
+dimnames(cor_lav) <- list(noms_lav, noms_lav)
+
+correspondance <- data.frame(
+  Item            = items_finaux,
+  Variable_lavaan = noms_lav,
+  Facteur         = structure_finale$Facteur[match(items_finaux,
+                                                   structure_finale$Item)],
+  row.names = NULL)
+
+syntaxe_mesure <- correspondance %>%
+  group_by(Facteur) %>%
+  summarise(bloc = paste0(first(Facteur), " =~ ",
+                          paste(Variable_lavaan, collapse = " + ")),
+            .groups = "drop") %>%
+  pull(bloc) %>%
+  paste(collapse = "\n")
+
+cat(syntaxe_mesure, "\n")
+```
+
+Il est calculé directement à partir de la matrice de Spearman, sans dépendance externe : rapport de la corrélation hétérotrait moyenne à la moyenne géométrique des corrélations monotrait moyennes.
+
+```{r htmt}
+#| tbl-cap: "Ratio hétérotrait–monotrait (HTMT)"
+
+htmt_manuel <- function(R, groupes) {
+  A  <- abs(R)
+  fs <- names(groupes)
+  mono <- vapply(fs, function(f) {
+    M <- A[groupes[[f]], groupes[[f]], drop = FALSE]
+    mean(M[lower.tri(M)])
+  }, numeric(1))
+  H <- outer(fs, fs, Vectorize(function(i, j) {
+    if (i == j) return(1)
+    mean(A[groupes[[i]], groupes[[j]], drop = FALSE]) / sqrt(mono[i] * mono[j])
+  }))
+  dimnames(H) <- list(fs, fs)
+  H
+}
+
+htmt_mat <- htmt_manuel(cor_final, groupes)
+
+H <- round(htmt_mat, 3)
+H[upper.tri(H)] <- NA
+data.frame(Facteur = rownames(H), H, check.names = FALSE,
+           row.names = NULL) %>% kable()
+
+hi <- htmt_mat[lower.tri(htmt_mat)]
+cat(sprintf("\nHTMT maximal : %.3f — seuil .85 %s\n",
+            max(hi), ifelse(max(hi) < 0.85, "respecté", "DÉPASSÉ")))
+
+# Contre-vérification par semTools. Attention : semTools ordonne les facteurs
+# selon la syntaxe du modèle, pas selon `facteurs` — il faut réaligner avant
+# toute comparaison terme à terme.
+htmt_st <- tryCatch(semTools::htmt(syntaxe_mesure, sample.cov = cor_lav),
+                    error = function(e) NULL)
+if (!is.null(htmt_st) && all(facteurs %in% rownames(htmt_st))) {
+  htmt_st <- htmt_st[facteurs, facteurs]
+  cat(sprintf("Écart maximal avec semTools::htmt (après réalignement) : %.4f\n",
+              max(abs(htmt_st[lower.tri(htmt_st)] - hi))))
+} else {
+  cat("semTools::htmt non appelable dans cette version — calcul direct utilisé.\n")
+}
+```
+
+# Robustesse du nombre de facteurs {#sec-robustesse-k}
+
+Le nombre de facteurs est la décision la plus lourde de conséquences et la moins contrainte par les données. Trois critères indépendants sont mobilisés, puis les solutions voisines sont comparées terme à terme.
+
+## Triangulation des critères
+
+```{r triangulation}
+pa_fin <- fa.parallel(cor_final, n.obs = n_ech, fa = "fa", fm = PARAMS$fm,
+                      n.iter = PARAMS$fa_parallel_iter,
+                      error.bars = FALSE, plot = FALSE)
+
+vss_fin <- vss(cor_final, n = max(PARAMS$grille_k), n.obs = n_ech,
+               rotate = PARAMS$rotation, fm = PARAMS$fm, plot = FALSE)
+
+# Les composantes de vss() varient selon la version de psych : accès défensif.
+opt <- function(x, f = which.min) {
+  if (is.null(x) || all(is.na(x))) return(NA_integer_)
+  as.integer(f(x))
+}
+
+cat("Analyse parallèle (Horn, 1965)     :", pa_fin$nfact, "facteurs\n")
+cat("MAP de Velicer (1976)              :", opt(vss_fin$map), "facteurs\n")
+cat("VSS complexité 1                   :", opt(vss_fin$cfit.1, which.max), "facteurs\n")
+cat("VSS complexité 2                   :", opt(vss_fin$cfit.2, which.max), "facteurs\n")
+cat("BIC minimal                        :", opt(vss_fin$vss.stats$BIC), "facteurs\n")
+cat("SABIC minimal                      :", opt(vss_fin$vss.stats$SABIC), "facteurs\n")
+cat("\nSolution retenue                   :", k, "facteurs\n")
+```
+
+::: callout-important
+## Pourquoi ces critères peuvent diverger
+
+À N = `r format(n_ech, big.mark = " ")`, l'analyse parallèle et les critères fondés sur le khi-deux sur-extraient systématiquement : ils détectent des facteurs réels mais négligeables, portant une variance minime et aucun item propre. Le critère décisif retenu ici est donc la **structure** : un facteur n'est conservé que s'il porte au moins trois items respectant la règle .40 / .30 / .20. Le tableau suivant rend cet arbitrage vérifiable.
+:::
+
+## Comparaison des solutions voisines
+
+```{r comparaison-k}
+#| tbl-cap: "Solutions à k facteurs : ajustement et lisibilité de la structure"
+
+comparer_k <- function(kk) {
+  m  <- fa(cor_final, nfactors = kk, n.obs = n_ech,
+           rotate = PARAMS$rotation, fm = PARAMS$fm)
+  Lk <- unclass(m$loadings)
+  princ <- apply(abs(Lk), 1, max)
+  sec   <- apply(abs(Lk), 1, function(x) sort(x, decreasing = TRUE)[2])
+  dom   <- apply(abs(Lk), 1, which.max)
+  taille <- table(factor(dom, levels = seq_len(kk)))
+
+  data.frame(
+    k                 = kk,
+    RMSEA             = round(m$RMSEA[1], 3),
+    TLI               = round(m$TLI, 3),
+    RMSR              = round(m$rms, 3),
+    BIC               = round(m$BIC, 0),
+    Var_expliquee     = round(sum(m$Vaccounted["Proportion Var", ]), 3),
+    Complexite_moy    = round(mean(m$complexity), 2),
+    Items_sans_charge = sum(princ  < PARAMS$seuil_principal),
+    Items_croises     = sum(sec   >= PARAMS$seuil_secondaire),
+    Facteurs_maigres  = sum(taille < 3),
+    row.names = NULL)
+}
+
+table_k <- do.call(rbind, lapply(PARAMS$grille_k, comparer_k))
+table_k %>%
+  mutate(Retenue = ifelse(k == PARAMS$k_retenu, "<--", "")) %>%
+  kable()
+
+write_csv(table_k, file.path(PARAMS$dossier_sorties, "comparaison_k.csv"))
+```
+
+`Items_sans_charge` et `Items_croises` comptent les violations de la règle de rétention ; `Facteurs_maigres` compte les facteurs portant moins de trois items propres. Une solution acceptable met ces trois colonnes à zéro.
+
+```{r rmsea-vs-rmsr}
+cat(sprintf("Solution retenue : RMSR = %.3f, RMSEA = %.3f\n",
+            efa_final$rms, efa_final$RMSEA[1]))
+cat(sprintf("Corrélation résiduelle absolue maximale : %.3f\n",
+            max(abs(residuals(efa_final, diag = FALSE)), na.rm = TRUE)))
+cat(sprintf("Part des résidus absolus sous .05 : %.1f %%\n",
+            100 * mean(abs(residuals(efa_final, diag = FALSE)) < 0.05, na.rm = TRUE)))
+```
+
+::: callout-important
+## RMSEA contre RMSR
+
+Le RMSEA décroît de façon monotone avec k sans jamais s'approcher des repères usuels, y compris pour des solutions dont la structure est manifestement moins lisible. Il n'est donc pas discriminant ici : dérivé du khi-deux, il est gonflé par N = `r format(n_ech, big.mark = " ")` et par des communautés très élevées.
+
+Le RMSR mesure directement ce qui compte — l'écart moyen entre corrélations observées et reproduites. La solution retenue le ramène à un niveau où le modèle restitue la matrice de corrélations à quelques millièmes près. C'est cet indice, et non le RMSEA, qu'il faut rapporter pour une AFE à cette taille d'échantillon.
+:::
+
+## Congruence entre solutions voisines
+
+Si la solution à k facteurs est stable, ses facteurs doivent se retrouver dans les solutions plus larges. La congruence de Tucker mesure cette correspondance : ≥ .95 = facteurs identiques, ≥ .85 = correspondance acceptable (Lorenzo-Seva & ten Berge, 2006).
+
+```{r apparier}
+#| code-fold: true
+
+# Appariement glouton de deux jeux de charges, puis congruence des paires formées
+apparier <- function(L_ref, L_alt) {
+  C     <- psych::factor.congruence(L_ref, L_alt)
+  ordre <- rep(NA_integer_, ncol(L_ref))
+  dispo <- seq_len(ncol(L_alt))
+  for (i in seq_len(ncol(L_ref))) {
+    j <- dispo[which.max(abs(C[i, dispo]))]
+    ordre[i] <- j; dispo <- setdiff(dispo, j)
+  }
+  s <- sign(C[cbind(seq_len(ncol(L_ref)), ordre)])
+  s[s == 0] <- 1
+  list(ordre = ordre,
+       congruence = abs(C[cbind(seq_len(ncol(L_ref)), ordre)]),
+       signe = s)
+}
+```
+
+```{r congruence-k}
+#| tbl-cap: "Congruence de Tucker entre la solution retenue et les solutions plus larges"
+
+k_plus <- PARAMS$grille_k[PARAMS$grille_k > k]
+
+congr_k <- if (length(k_plus) == 0) {
+  data.frame(Solution = character(), Facteur = character(),
+             Congruence = numeric())
+} else {
+  do.call(rbind, lapply(k_plus, function(kk) {
+    m  <- fa(cor_final, nfactors = kk, n.obs = n_ech,
+             rotate = PARAMS$rotation, fm = PARAMS$fm)
+    ap <- apparier(Lf, unclass(m$loadings))
+    data.frame(Solution = paste0("k = ", kk), Facteur = facteurs,
+               Congruence = round(ap$congruence, 3), row.names = NULL)
+  }))
+}
+
+if (nrow(congr_k) > 0) {
+  congr_k %>%
+    tidyr::pivot_wider(names_from = Solution, values_from = Congruence) %>%
+    kable() %>% print()
+  cat(sprintf("\nCongruence minimale : %.3f\n", min(congr_k$Congruence)))
+} else {
+  cat("Aucune solution plus large dans PARAMS$grille_k.\n")
+}
+```
+
+# Robustesse aux choix d'estimation {#sec-robustesse-estim}
+
+Trois décisions techniques auraient pu être prises autrement : la mesure d'association (Spearman ou Pearson), la méthode d'extraction (minres ou maximum de vraisemblance), la rotation (oblimin, geomin oblique ou promax). Les douze combinaisons sont estimées sur les mêmes 28 items, et chacune est comparée à la solution retenue.
+
+```{r grille-robustesse}
+#| tbl-cap: "Congruence avec la solution retenue selon les choix d'estimation"
+
+cor_pearson <- cor(emotions, method = "pearson", use = "pairwise.complete.obs")
+matrices <- list(spearman = cor_final, pearson = cor_pearson)
+
+grille <- expand.grid(
+  correlation = c("spearman", "pearson"),
+  extraction  = c("minres", "ml"),
+  rotation    = c("oblimin", "geominQ", "promax"),
+  stringsAsFactors = FALSE)
+
+resultats_grille <- lapply(seq_len(nrow(grille)), function(i) {
+  g <- grille[i, ]
+  m <- tryCatch(
+    fa(matrices[[g$correlation]], nfactors = k, n.obs = n_ech,
+       rotate = g$rotation, fm = g$extraction),
+    error = function(e) NULL)
+  if (is.null(m)) {
+    return(data.frame(g, u2_min = NA_real_, lambda_max = NA_real_,
+                      SS_min = NA_real_, Congr_min = NA_real_,
+                      Congr_moy = NA_real_, Items_deplaces = NA_integer_,
+                      row.names = NULL))
+  }
+  La  <- unclass(m$loadings)
+  ap  <- apparier(Lf, La)
+  Laa <- sweep(La[, ap$ordre, drop = FALSE], 2, ap$signe, "*")
+  colnames(Laa) <- facteurs
+  attribue <- facteurs[apply(abs(Laa), 1, which.max)]
+  refer    <- structure_finale$Facteur[match(rownames(Laa), structure_finale$Item)]
+
+  data.frame(g,
+             # Diagnostics de dégénérescence
+             u2_min     = round(min(m$uniquenesses), 4),
+             lambda_max = round(max(abs(La)), 3),
+             SS_min     = round(min(colSums(La^2)), 3),
+             Congr_min  = round(min(ap$congruence), 3),
+             Congr_moy  = round(mean(ap$congruence), 3),
+             Items_deplaces = sum(attribue != refer),
+             row.names = NULL)
+})
+
+table_grille <- do.call(rbind, resultats_grille) %>%
+  mutate(Degeneree = u2_min < 0.01 | lambda_max > 1.10 | SS_min < 0.50) %>%
+  arrange(Congr_min)
+
+table_grille %>%
+  mutate(Solution = ifelse(Degeneree, "DÉGÉNÉRÉE", "propre"),
+         Verdict = ifelse(Degeneree, "—",
+                          as.character(cut(Congr_min, c(-Inf, .85, .95, Inf),
+                             labels = c("faible", "acceptable", "identique")))),
+         Reference = ifelse(correlation == PARAMS$methode_cor &
+                            extraction  == PARAMS$fm &
+                            rotation    == PARAMS$rotation, "<--", "")) %>%
+  select(-Degeneree) %>%
+  kable()
+
+write_csv(table_grille, file.path(PARAMS$dossier_sorties, "grille_robustesse.csv"))
+```
+
+`Items_deplaces` est la mesure la plus directe : combien d'items seraient rattachés à un autre facteur si l'on avait retenu cette spécification plutôt que celle du document.
+
+Les trois colonnes de diagnostic disent si l'estimation a **abouti** :
+
+- `u2_min` : unicité minimale. Une valeur au plancher (\< .01) signale une communauté saturée à 1, c'est-à-dire un cas de Heywood que `psych` a borné plutôt que laissé passer en négatif.
+- `lambda_max` : charge pattern maximale en valeur absolue. Au-delà de 1,10, la solution n'est plus interprétable comme un patron de saturations.
+- `SS_min` : somme des carrés du facteur le moins chargé. En dessous de 0,50, un facteur s'est effondré.
+
+Une spécification qui déclenche l'un de ces trois signaux n'est pas une alternative concurrente à la solution retenue : c'est une estimation qui a échoué, et sa congruence n'est pas interprétable.
+
+```{r grille-bilan}
+#| tbl-cap: "Bilan, en séparant les estimations abouties des estimations dégénérées"
+
+table_grille %>%
+  group_by(Solution = ifelse(Degeneree, "dégénérées", "propres")) %>%
+  summarise(
+    n                  = n(),
+    Congr_min          = round(min(Congr_min, na.rm = TRUE), 3),
+    Congr_mediane      = round(median(Congr_min, na.rm = TRUE), 3),
+    Items_deplaces_max = max(Items_deplaces, na.rm = TRUE),
+    .groups = "drop") %>%
+  kable()
+
+table_grille %>%
+  count(correlation, extraction, Degeneree) %>%
+  tidyr::pivot_wider(names_from = Degeneree, values_from = n,
+                     names_prefix = "Degeneree_", values_fill = 0L) %>%
+  kable(caption = "Où se concentrent les échecs d'estimation")
+
+propres <- table_grille %>% filter(!Degeneree)
+if (nrow(propres) > 0) {
+  cat(sprintf("\nSur les %d spécifications abouties (sur %d) :\n",
+              nrow(propres), nrow(table_grille)))
+  cat(sprintf("  congruence minimale : %.3f\n", min(propres$Congr_min)))
+  cat(sprintf("  items changeant de facteur, au pire : %d sur %d\n",
+              max(propres$Items_deplaces), length(items_finaux)))
+  cat(sprintf("  spécifications à 0 item déplacé : %d sur %d\n",
+              sum(propres$Items_deplaces == 0), nrow(propres)))
+} else {
+  cat("Aucune spécification aboutie — vérifier les seuils de diagnostic.\n")
+}
+```
+
+::: callout-note
+## Lecture
+
+La conclusion porte sur les estimations abouties : la structure y est invariante à la mesure d'association comme à la rotation. Les échecs se concentrent sur un seul facteur, l'**estimateur**. Le maximum de vraisemblance suppose la normalité multivariée ; appliqué à des scores dont la distribution est massivement concentrée près de zéro, il sature des communautés et fait s'effondrer des facteurs. C'est une propriété connue de l'estimateur sur données fortement non normales, pas une instabilité de l'échelle — le même Pearson estimé par minres reproduit la solution retenue.
+:::
+
+# Vérification ESEM {#sec-esem}
+
+L'AFE ne teste aucune hypothèse : elle décrit. L'ESEM (Asparouhov & Muthén, 2009 ; Marsh et al., 2014) réestime la même structure dans le cadre des équations structurelles, ce qui donne accès aux indices d'ajustement usuels (CFI, TLI, RMSEA, SRMR) et à des erreurs types robustes, tout en autorisant — contrairement à une AFC classique — les charges croisées.
+
+Deux modèles sont comparés :
+
+- **ESEM** : les 28 items chargent librement sur les 5 facteurs, avec rotation cible sur la structure issue de l'AFE (cible partiellement spécifiée au sens de Browne, 2001 : les charges non dominantes sont visées vers zéro, les dominantes restent libres).
+- **AFC à structure simple** (*independent clusters model*) : chaque item ne charge que sur son facteur dominant, toutes les autres charges fixées à zéro.
+
+L'écart d'ajustement entre les deux quantifie ce que coûte l'hypothèse — presque toujours fausse — de charges croisées strictement nulles.
+
+::: callout-important
+## Les modèles sont ajustés sur la matrice de Spearman, pas sur les données brutes
+
+L'AFE porte sur une matrice de corrélations de **rang**. Ajuster l'ESEM sur les données brutes reviendrait à lui donner une matrice de covariances de **Pearson** de scores très asymétriques : le modèle ne travaillerait pas sur la même information, et l'écart observé mesurerait la différence entre les deux mesures d'association, non celle entre les deux méthodes d'estimation.
+
+Les trois modèles principaux sont donc ajustés sur `cor_final` via `sample.cov`, ce qui rend la comparaison AFE / ESEM exacte. Le prix à payer est la perte des statistiques robustes MLR, qui exigent les données individuelles : les indices rapportés sont ceux du maximum de vraisemblance ordinaire. La section @sec-esem-brut documente séparément ce que donne l'ajustement sur les données brutes, et pourquoi il diverge.
+:::
+
+```{r esem-setup}
+library(lavaan)
+
+esem_dat <- emotions
+colnames(esem_dat) <- noms_lav
+
+kable(correspondance,
+      caption = "Correspondance entre noms d'items et noms lavaan")
+```
+
+## Matrice cible
+
+```{r esem-cible}
+#| tbl-cap: "Cible partiellement spécifiée : NA = charge libre, 0 = charge visée vers zéro"
+
+dominant <- apply(abs(Lf), 1, which.max)[items_finaux]
+
+cible <- matrix(0, nrow = length(noms_lav), ncol = k,
+                dimnames = list(noms_lav, paste0("f", seq_len(k))))
+for (i in seq_along(noms_lav)) cible[i, dominant[i]] <- NA
+
+kable(cible)
+```
+
+## Syntaxe et estimation
+
+```{r esem-fit}
+
+bloc <- paste0('efa("block1")*f', seq_len(k), collapse = " +\n  ")
+esem_syntax <- paste0("  ", bloc, " =~\n    ",
+                      paste(noms_lav, collapse = " + "), "\n")
+cat(esem_syntax)
+
+esem_target <- sem(esem_syntax, sample.cov = cor_lav, sample.nobs = n_ech,
+                   rotation = "target",
+                   rotation.args = list(target = cible))
+
+esem_geomin <- sem(esem_syntax, sample.cov = cor_lav, sample.nobs = n_ech,
+                   rotation = "geomin")
+
+cfa_icm <- cfa(syntaxe_mesure, sample.cov = cor_lav, sample.nobs = n_ech,
+               std.lv = TRUE)
+```
+
+```{r esem-controle-propre}
+#| tbl-cap: "Contrôle des unicités : une unicité négative signale un cas de Heywood"
+
+diagnostic_theta <- function(fit, nom) {
+  th <- diag(lavaan::lavInspect(fit, "std")$theta)
+  neg <- th[th < -0.001]
+  data.frame(
+    Modele    = nom,
+    u2_min    = round(min(th), 4),
+    Item_u2_min = names(th)[which.min(th)],
+    Nb_negatives = length(neg),
+    Items_negatifs = ifelse(length(neg) == 0, "—",
+                            paste(names(neg), collapse = ", ")),
+    row.names = NULL)
+}
+
+rbind(
+  diagnostic_theta(esem_target, "ESEM — rotation cible"),
+  diagnostic_theta(esem_geomin, "ESEM — rotation geomin"),
+  diagnostic_theta(cfa_icm,     "AFC structure simple (ICM)")
+) |> kable()
+```
+
+::: callout-note
+## Un cas de Heywood marginal, sur un item déjà quasi parfaitement expliqué
+
+Si une unicité ressort légèrement négative, il faut en regarder l'amplitude. Une unicité de l'ordre de −.02 sur un item dont la communauté vaut déjà .97 dans l'AFE n'est pas une solution dégénérée : c'est un item qui touche la borne supérieure de la variance expliquée, et l'estimation la franchit de quelques millièmes. Le diagnostic à surveiller serait une unicité franchement négative, ou plusieurs items concernés simultanément — auquel cas la solution ne serait pas interprétable et il faudrait contraindre l'unicité à une petite valeur positive.
+:::
+
+## Ajustement
+
+```{r esem-outils}
+#| code-fold: true
+
+# Extraction d'indices tolérante : les versions robustes n'existent que si le
+# modèle a été estimé sur données individuelles avec MLR.
+tableau_ajustement <- function(..., noms = NULL, robuste = TRUE,
+                               mesures = c("npar", "chisq", "df",
+                                           "cfi", "tli", "rmsea", "srmr")) {
+  fits <- list(...)
+  if (is.null(noms)) noms <- paste0("Modele ", seq_along(fits))
+  M <- t(sapply(fits, function(f) {
+    fm <- lavaan::fitMeasures(f)
+    vapply(mesures, function(nm) {
+      rb <- paste0(nm, ".robust")
+      if (robuste && rb %in% names(fm)) as.numeric(fm[[rb]])
+      else if (nm %in% names(fm)) as.numeric(fm[[nm]])
+      else NA_real_
+    }, numeric(1))
+  }))
+  data.frame(Modele = noms, round(M, 3), check.names = FALSE, row.names = NULL)
+}
+
+# Convertit un ajustement ESEM lavaan en objet de type psych::fa, pour lecture
+# ligne à ligne avec l'AFE. lavaan applique déjà la rotation : lavInspect(fit,
+# "std")$lambda est directement comparable à efa$loadings.
+esem_comme_afe <- function(fit, reference = NULL, prefixe = "ESEM") {
+  std <- lavaan::lavInspect(fit, "std")
+  L   <- unclass(std$lambda)
+  Phi <- unclass(std$psi)
+  u2  <- diag(std$theta)
+  h2  <- 1 - u2
+  com <- rowSums(L^2)^2 / rowSums(L^4)
+
+  if (!is.null(reference)) {
+    Lr <- unclass(reference$loadings)
+    stopifnot(nrow(Lr) == nrow(L), ncol(Lr) == ncol(L))
+    ap  <- apparier(Lr, L)
+    L   <- sweep(L[, ap$ordre, drop = FALSE], 2, ap$signe, "*")
+    Phi <- outer(ap$signe, ap$signe) * Phi[ap$ordre, ap$ordre, drop = FALSE]
+    colnames(L) <- colnames(Phi) <- rownames(Phi) <- colnames(Lr)
+    # Reprend les libellés d'items de l'AFE (lavaan a des noms translittérés)
+    rownames(L) <- rownames(Lr)
+    names(h2) <- names(u2) <- names(com) <- rownames(Lr)
+  } else {
+    ordre <- order(colSums(L^2), decreasing = TRUE)
+    L   <- L[, ordre, drop = FALSE]
+    Phi <- Phi[ordre, ordre, drop = FALSE]
+    colnames(L) <- colnames(Phi) <- rownames(Phi) <-
+      paste0(prefixe, seq_len(ncol(L)))
+  }
+
+  SS <- colSums(L^2)
+  structure(list(
+    loadings = structure(L, class = "loadings"), Phi = Phi,
+    communality = h2, uniquenesses = u2, complexity = com,
+    Vaccounted = rbind("SS loadings" = SS, "Proportion Var" = SS / nrow(L),
+                       "Cumulative Var" = cumsum(SS) / nrow(L)),
+    fn = "fa", factors = ncol(L)), class = c("psych", "fa"))
+}
+
+tableau_charges <- function(x, cut = 0.30, digits = 2, sort = TRUE) {
+  L   <- unclass(x$loadings)
+  dom <- apply(abs(L), 1, which.max)
+  ord <- if (sort) order(dom, -apply(abs(L), 1, max)) else seq_len(nrow(L))
+  M <- round(L[ord, , drop = FALSE], digits)
+  M[abs(M) < cut] <- NA
+  out <- data.frame(Item = rownames(L)[ord], M, check.names = FALSE)
+  out$h2  <- round(x$communality[ord],  digits)
+  out$u2  <- round(x$uniquenesses[ord], digits)
+  out$com <- round(x$complexity[ord],   1)
+  `rownames<-`(out, NULL)
+}
+
+comparer_afe_esem <- function(fa_obj, esem_obj, digits = 3) {
+  La <- unclass(fa_obj$loadings); Le <- unclass(esem_obj$loadings)
+  data.frame(
+    Item         = rownames(La),
+    Facteur_AFE  = colnames(La)[apply(abs(La), 1, which.max)],
+    Charge_AFE   = round(apply(abs(La), 1, max), digits),
+    Facteur_ESEM = colnames(Le)[apply(abs(Le), 1, which.max)],
+    Charge_ESEM  = round(apply(abs(Le), 1, max), digits),
+    Ecart        = round(apply(abs(La), 1, max) - apply(abs(Le), 1, max), digits),
+    Meme_facteur = apply(abs(La), 1, which.max) == apply(abs(Le), 1, which.max),
+    row.names    = NULL)
+}
+
+congruence_afe_esem <- function(fa_obj, esem_obj, digits = 3) {
+  ap <- apparier(unclass(fa_obj$loadings), unclass(esem_obj$loadings))
+  data.frame(
+    Facteur    = colnames(fa_obj$loadings),
+    Congruence = round(ap$congruence, digits),
+    Verdict    = cut(ap$congruence, c(-Inf, .85, .95, Inf),
+                     labels = c("faible", "acceptable", "identique")),
+    row.names  = NULL)
+}
+```
+
+```{r esem-ajustement}
+#| tbl-cap: "Ajustement : ESEM vs AFC à structure simple. La rotation ne modifie pas l'ajustement d'un modèle ESEM."
+
+kable(tableau_ajustement(
+  esem_target, esem_geomin, cfa_icm,
+  noms = c(paste0("ESEM ", k, " facteurs — rotation cible"),
+           paste0("ESEM ", k, " facteurs — rotation geomin oblique"),
+           paste0("AFC structure simple (ICM), ", k, " facteurs"))))
+```
+
+::: callout-note
+## Lecture des indices à très grand N
+
+Avec N = `r format(n_ech, big.mark = " ")`, le khi-deux rejette tout modèle et le RMSEA se dégrade mécaniquement, pour les mêmes raisons qu'en @sec-robustesse-k. Le SRMR et le CFI sont ici les indices les plus informatifs, et la **comparaison entre modèles** l'emporte sur la lecture d'un seuil absolu (Hu & Bentler, 1999).
+
+Les modèles étant ajustés sur une matrice de corrélations, les indices sont ceux du maximum de vraisemblance ordinaire : les versions robustes MLR exigent les données individuelles et ne sont donc disponibles qu'en @sec-esem-brut.
+:::
+
+## Charges ESEM
+
+```{r esem-charges-target}
+#| tbl-cap: "Charges ESEM, rotation cible"
+
+e_target <- esem_comme_afe(esem_target, reference = efa_final)
+kable(tableau_charges(e_target, cut = PARAMS$cut_affichage))
+```
+
+```{r esem-charges-geomin}
+#| tbl-cap: "Charges ESEM, rotation geomin oblique"
+
+e_geomin <- esem_comme_afe(esem_geomin, reference = efa_final)
+kable(tableau_charges(e_geomin, cut = PARAMS$cut_affichage))
+```
+
+## Écart entre AFE et ESEM
+
+```{r esem-ecart}
+#| tbl-cap: "Correspondance item par item, AFE vs ESEM (rotation cible)"
+
+ecart_esem <- comparer_afe_esem(efa_final, e_target)
+kable(ecart_esem)
+
+deplaces_esem <- sum(!ecart_esem$Meme_facteur)
+cat("Items changeant de facteur entre AFE et ESEM :",
+    deplaces_esem, "sur", length(items_finaux), "\n")
+```
+
+```{r esem-congruence}
+#| tbl-cap: "Congruence de Tucker, AFE vs ESEM"
+
+congruence_afe_esem(efa_final, e_target) %>%
+  select(Facteur, Congruence_cible = Congruence, Verdict_cible = Verdict) %>%
+  left_join(
+    congruence_afe_esem(efa_final, e_geomin) %>%
+      select(Facteur, Congruence_geomin = Congruence,
+             Verdict_geomin = Verdict),
+    by = "Facteur") %>%
+  kable()
+```
+
+## Ajustement hors échantillon {#sec-esem-horschamp}
+
+Le même modèle ESEM, sans réestimation de sa structure, est ajusté sur la réserve — `r format(length(ids_holdout), big.mark = " ")` verbatims qui n'ont alimenté aucune des décisions de sélection. Il ne s'agit pas d'une réplication de l'AFE : la structure n'est pas redécouverte, elle est seulement soumise à des données nouvelles.
+
+```{r esem-holdout}
+
+if (isTRUE(PARAMS$esem_horschamp)) {
+  reserve <- corpus %>%
+    filter(id_experience %in% ids_holdout) %>%
+    select(all_of(items_finaux)) %>%
+    as.data.frame()
+  stopifnot(nrow(reserve) > 0)
+
+  # Même mesure d'association que partout ailleurs
+  cor_hors <- cor(reserve, method = PARAMS$methode_cor,
+                  use = "pairwise.complete.obs")
+  dimnames(cor_hors) <- list(noms_lav, noms_lav)
+
+  esem_hors <- sem(esem_syntax, sample.cov = cor_hors,
+                   sample.nobs = nrow(reserve),
+                   rotation = "target",
+                   rotation.args = list(target = cible))
+
+  print(kable(
+    tableau_ajustement(
+      esem_target, esem_hors,
+      noms = c(sprintf("Échantillon de construction (N = %s)",
+                       format(n_ech, big.mark = " ")),
+               sprintf("Réserve, jamais utilisée (N = %s)",
+                       format(nrow(reserve), big.mark = " ")))),
+    caption = "Ajustement du même modèle ESEM sur les deux jeux de données"))
+
+  e_hors <- esem_comme_afe(esem_hors, reference = efa_final)
+  cat("\n\n")
+  print(kable(congruence_afe_esem(efa_final, e_hors),
+              caption = "Congruence entre la solution AFE et l'ESEM hors échantillon"))
+  cat("\n\nItems changeant de facteur hors échantillon :",
+      sum(!comparer_afe_esem(efa_final, e_hors)$Meme_facteur),
+      "sur", length(items_finaux), "\n")
+
+  # Écart entre les deux matrices de corrélations elles-mêmes
+  cat(sprintf("Écart maximal entre les matrices de Spearman des deux jeux : %.3f\n",
+              max(abs(cor_final - cor_hors))))
+} else {
+  cat("Vérification hors échantillon désactivée (PARAMS$esem_horschamp = FALSE).\n")
+}
+```
+
+## Ce que donne l'ajustement sur les données brutes {#sec-esem-brut}
+
+Le même modèle ESEM, estimé cette fois sur les **scores bruts** avec MLR — donc sur une matrice de covariances de Pearson. La comparaison avec le modèle ci-dessus isole l'effet de la seule mesure d'association.
+
+```{r esem-brut}
+
+esem_brut <- sem(esem_syntax, data = esem_dat,
+                 rotation = "target",
+                 rotation.args = list(target = cible),
+                 information = "observed", estimator = "MLR")
+
+kable(tableau_ajustement(
+  esem_target, esem_brut, robuste = FALSE,
+  noms = c("ESEM sur matrice de Spearman (ML)",
+           "ESEM sur scores bruts, covariance de Pearson (MLR)")),
+  caption = "Effet de la mesure d'association sur l'ajustement (indices non robustes, pour comparabilité)")
+
+th_brut <- diag(lavaan::lavInspect(esem_brut, "std")$theta)
+cat("\nUnicités négatives (cas de Heywood) sur données brutes :",
+    sum(th_brut < -0.001), "item(s)\n")
+if (any(th_brut < -0.001))
+  cat("  ", paste(names(th_brut)[th_brut < -0.001], collapse = ", "), "\n")
+
+e_brut <- esem_comme_afe(esem_brut, reference = efa_final)
+kable(congruence_afe_esem(efa_final, e_brut),
+      caption = "Congruence AFE / ESEM estimée sur données brutes")
+cat("\nItems changeant de facteur :",
+    sum(!comparer_afe_esem(efa_final, e_brut)$Meme_facteur),
+    "sur", length(items_finaux), "\n")
+```
+
+::: callout-note
+## Lecture
+
+L'écart entre les deux estimations n'est pas un désaccord entre l'AFE et l'ESEM : c'est l'effet de la substitution des corrélations de rang par des covariances de Pearson sur des scores dont la distribution est massivement concentrée près de zéro. Le même phénomène apparaît dans la grille de @sec-robustesse-estim, où seules les combinaisons Pearson + maximum de vraisemblance produisent des solutions impropres. C'est un argument en faveur du choix de Spearman, pas une réserve sur la structure.
+:::
+
+# Synthèse {#sec-synthese}
+
+```{r synthese}
+#| tbl-cap: "Récapitulatif des vérifications"
+
+fmt <- function(x, d = 3) if (length(x) == 0 || !is.finite(x)) "n.d." else sprintf(paste0("%.", d, "f"), x)
+
+htmt_max  <- max(htmt_mat[lower.tri(htmt_mat)])
+congr_min <- if (nrow(congr_k) > 0) min(congr_k$Congruence) else NA_real_
+rmsr_fin  <- efa_final$rms
+
+data.frame(
+  Verification = c(
+    "Adéquation de la matrice (KMO)",
+    "Items conservés / items de départ",
+    "Facteurs retenus",
+    "Violations de la règle .40/.30/.20",
+    "Résidu quadratique moyen de l'AFE (RMSR)",
+    "Fiabilité composite minimale (CR = oméga)",
+    "AVE congénérique minimale",
+    "Alpha minimal",
+    "Déterminacy minimale des scores",
+    "HTMT maximal",
+    "Congruence minimale avec les solutions plus larges",
+    "Spécifications d'estimation abouties",
+    "Congruence minimale sur ces spécifications",
+    "Items déplacés au pire (spécifications abouties)",
+    "CFI de l'ESEM",
+    "SRMR de l'ESEM",
+    "SRMR de l'AFC à structure simple",
+    "Items déplacés entre AFE et ESEM"),
+  Valeur = c(
+    fmt(kmo0$MSA),
+    sprintf("%d / %d", length(items_finaux), length(items_all)),
+    as.character(k),
+    as.character(echecs),
+    fmt(rmsr_fin),
+    fmt(min(validite$CR, na.rm = TRUE)),
+    fmt(min(validite$AVE, na.rm = TRUE)),
+    fmt(min(validite$Alpha, na.rm = TRUE)),
+    fmt(min(validite$Determinacy, na.rm = TRUE)),
+    fmt(htmt_max),
+    fmt(congr_min),
+    sprintf("%d / %d", nrow(propres), nrow(table_grille)),
+    fmt(min(propres$Congr_min)),
+    sprintf("%d / %d", max(propres$Items_deplaces), length(items_finaux)),
+    fmt(as.numeric(lavaan::fitMeasures(esem_target, "cfi"))),
+    fmt(as.numeric(lavaan::fitMeasures(esem_target, "srmr"))),
+    fmt(as.numeric(lavaan::fitMeasures(cfa_icm, "srmr"))),
+    sprintf("%d / %d", deplaces_esem, length(items_finaux))),
+  row.names = NULL
+) |> kable()
+```
+
+```{r echelle-finale}
+#| tbl-cap: "Échelle retenue"
+
+structure_finale %>%
+  transmute(Facteur, Item,
+            Charge = round(Principale, 2),
+            h2     = round(h2, 2)) %>%
+  kable()
+```
+
+# Références {.unnumbered}
+
+Asparouhov, T., & Muthén, B. (2009). Exploratory structural equation modeling. *Structural Equation Modeling*, 16(3), 397–438.
+
+Bartlett, M. S. (1951). The effect of standardization on a chi-square approximation in factor analysis. *Biometrika*, 38(3/4), 337–344.
+
+Browne, M. W. (2001). An overview of analytic rotation in exploratory factor analysis. *Multivariate Behavioral Research*, 36(1), 111–150.
+
+Fornell, C., & Larcker, D. F. (1981). Evaluating structural equation models with unobservable variables and measurement error. *Journal of Marketing Research*, 18(1), 39–50.
+
+He, P., Liu, X., Gao, J., & Chen, W. (2021). DeBERTa: Decoding-enhanced BERT with disentangled attention. *ICLR 2021*.
+
+Henseler, J., Ringle, C. M., & Sarstedt, M. (2015). A new criterion for assessing discriminant validity in variance-based structural equation modeling. *Journal of the Academy of Marketing Science*, 43(1), 115–135.
+
+Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. *Psychometrika*, 30(2), 179–185.
+
+Howard, M. C. (2016). A review of exploratory factor analysis decisions and overview of current practices. *International Journal of Human–Computer Interaction*, 32(1), 51–62.
+
+Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit indexes in covariance structure analysis. *Structural Equation Modeling*, 6(1), 1–55.
+
+Kaiser, H. F. (1974). An index of factorial simplicity. *Psychometrika*, 39(1), 31–36.
+
+Laurer, M., van Atteveldt, W., Casas, A., & Welbers, K. (2024). Less annotating, more classifying. *Political Analysis*, 32(1), 84–100.
+
+Lorenzo-Seva, U., & ten Berge, J. M. F. (2006). Tucker's congruence coefficient as a meaningful index of factor similarity. *Methodology*, 2(2), 57–64.
+
+Marsh, H. W., Morin, A. J. S., Parker, P. D., & Kaur, G. (2014). Exploratory structural equation modeling. *Annual Review of Clinical Psychology*, 10, 85–110.
+
+McDonald, R. P. (1999). *Test theory: A unified treatment*. Erlbaum.
+
+Revelle, W. (2024). *psych: Procedures for psychological, psychometric, and personality research*. Northwestern University.
+
+Rosseel, Y. (2012). lavaan: An R package for structural equation modeling. *Journal of Statistical Software*, 48(2), 1–36.
+
+Velicer, W. F. (1976). Determining the number of components from the matrix of partial correlations. *Psychometrika*, 41(3), 321–327.
+
+# Environnement de calcul {.unnumbered}
+
+```{r session}
+#| code-fold: true
+
+cat("Compilé le", format(Sys.time(), "%d/%m/%Y à %H:%M"), "\n")
+cat("Graine :", PARAMS$seed, "\n\n")
+sessionInfo()
+```

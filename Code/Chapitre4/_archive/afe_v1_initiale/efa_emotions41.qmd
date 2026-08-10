@@ -1,0 +1,566 @@
+---
+title: "AFE itérative sur les 41 émotions (DeBERTa zero-shot)"
+subtitle: "Chapitre 4 — construction de l'échelle d'émotions administratives"
+author: "Benjamin Levy"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: show
+    number-sections: true
+    df-print: kable
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+editor: visual
+---
+
+```{r setup}
+#| code-fold: true
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(psych)
+library(GPArotation)
+library(ggplot2)
+library(corrplot)
+library(knitr)
+
+options(scipen = 999)
+```
+
+# Paramètres
+
+Tous les seuils de la procédure sont déclarés ici : aucun choix n'est enfoui dans le corps du script.
+
+```{r params}
+PARAMS <- list(
+  fichier          = "emotions41_travail.csv",  # scores continus, 41 labels
+  seed             = 123,
+  n_echantillon    = 20000,
+  retirer_tronques = TRUE,   # verbatims coupés à 512 tokens (cf. note méthodo)
+  seuil_presence   = 0.30,   # score au-delà duquel l'émotion est dite "présente"
+  seuil_prevalence = 0.05,   # prévalence minimale pour qu'un item entre dans l'AFE
+  seuil_charge     = 0.30,   # charge principale minimale
+  seuil_ecart      = 0.20,   # écart minimal entre charge principale et secondaire
+  mode_retrait     = "pire", # "pire" = 1 item/itération, "tous" = tous les fautifs
+  max_iterations   = 40,
+  fa_parallel_iter = 20,     # n.iter de fa.parallel
+  critere_k        = "parallele", # "parallele" | "map" | "min" (voir encadré)
+  k_max            = NA,     # plafond dur sur le nombre de facteurs (NA = aucun)
+  rotation         = "oblimin",
+  fm               = "minres",
+  methode_cor      = "spearman"
+)
+
+set.seed(PARAMS$seed)
+```
+
+::: callout-note
+## Trois décisions méthodologiques
+
+1.  **Corrélations de Spearman.** Les scores DeBERTa sont des probabilités bornées \[0,1\] fortement asymétriques : la relation entre items est monotone mais pas linéaire. Pearson sous-estimerait les communautés.
+2.  **Extraction `minres` + rotation `oblimin`.** Les dimensions émotionnelles sont attendues corrélées (valence commune) ; une rotation orthogonale imposerait une indépendance théoriquement fausse.
+3.  **Analyse parallèle relancée à chaque itération.** Le nombre de facteurs n'est pas fixé a priori : retirer un item modifie la matrice de corrélations, donc le seuil de bruit. Figer le nombre de dimensions dès la première passe reviendrait à conditionner la solution finale à une matrice qu'on a ensuite explicitement jugée défectueuse.
+:::
+
+::: callout-warning
+## Le point faible de la procédure : l'analyse parallèle à N = 20 000
+
+L'analyse parallèle compare les valeurs propres observées à celles de données aléatoires **de même taille d'échantillon**. À N = 20 000, l'erreur d'échantillonnage des données simulées est minuscule : le seuil de bruit s'effondre et *toute* covariance systématique, même triviale, franchit la barre. Un pré-test de cette procédure sur les données réelles retient de l'ordre de **14 dimensions** en fin de boucle, dont plusieurs facteurs à un seul item — un artefact de taille d'échantillon, pas une découverte.
+
+Trois garde-fous sont donc intégrés :
+
+- le **MAP de Velicer** est calculé à chaque itération et journalisé à côté du k de l'analyse parallèle : leur divergence est l'indicateur direct de la sur-extraction ;
+- `critere_k` permet de piloter la boucle sur `"map"` (plus parcimonieux) ou `"min"` (le plus petit des deux) plutôt que sur `"parallele"` ;
+- `k_max` impose un plafond dur si la théorie contraint le nombre de dimensions attendues.
+
+Lancer d'abord avec `"parallele"` (le comportement demandé), lire le journal, et relancer avec `"map"` si l'écart est important. La comparaison des deux trajectoires est un résultat en soi.
+:::
+
+# Données
+
+```{r donnees}
+brut <- read_csv(PARAMS$fichier, locale = locale(encoding = "UTF-8"),
+                 show_col_types = FALSE)
+
+meta_cols <- c("id_experience", "date_publication", "n_car", "tronque")
+items_all <- setdiff(names(brut), meta_cols)
+
+cat("Corpus complet :", nrow(brut), "verbatims ×", length(items_all), "émotions\n")
+```
+
+## Retrait des verbatims tronqués
+
+Les textes dépassant 512 tokens ont été coupés avant classification : leurs scores portent sur un fragment, pas sur l'expérience rapportée. Le tronquage n'est pas aléatoire (il touche les récits longs, donc les expériences les plus complexes), il n'est donc pas neutre de les conserver.
+
+```{r tronques}
+if (PARAMS$retirer_tronques) {
+  n_av <- nrow(brut)
+  corpus <- brut %>% filter(tronque == 0)
+  cat(sprintf("Tronqués retirés : %d (%.2f %%)\n",
+              n_av - nrow(corpus), 100 * (n_av - nrow(corpus)) / n_av))
+} else {
+  corpus <- brut
+}
+cat("Corpus retenu :", nrow(corpus), "verbatims\n")
+```
+
+## Tirage de l'échantillon d'analyse
+
+```{r echantillon}
+set.seed(PARAMS$seed)
+idx  <- sample(seq_len(nrow(corpus)), size = PARAMS$n_echantillon)
+ech  <- corpus[idx, ]
+
+# identifiants conservés : permettent de reconstituer l'échantillon disjoint
+# (holdout ESEM) sans rejouer le tirage.
+ids_efa <- ech$id_experience
+ids_holdout <- setdiff(corpus$id_experience, ids_efa)
+
+cat("Échantillon AFE :", nrow(ech), "verbatims\n")
+cat("Réserve disponible pour validation :", length(ids_holdout), "verbatims\n")
+
+emotions0 <- ech %>% select(all_of(items_all)) %>% as.data.frame()
+```
+
+```{r descriptif-echantillon}
+#| tbl-cap: "Comparaison échantillon / corpus sur les variables de contrôle"
+
+data.frame(
+  Indicateur = c("N", "Longueur médiane (car.)", "Année médiane"),
+  Corpus = c(nrow(corpus),
+             median(corpus$n_car),
+             median(as.integer(format(as.Date(corpus$date_publication), "%Y")))),
+  Echantillon = c(nrow(ech),
+                  median(ech$n_car),
+                  median(as.integer(format(as.Date(ech$date_publication), "%Y"))))
+) |> kable()
+```
+
+# Premier filtre : prévalence des items
+
+Un item quasi jamais activé ne peut pas porter de covariance : sa corrélation avec les autres est dominée par le bruit du classifieur. Règle appliquée **une seule fois**, avant l'AFE : conserver les émotions présentes (score \> `r PARAMS$seuil_presence`) dans au moins `r 100*PARAMS$seuil_prevalence` % des verbatims.
+
+```{r prevalence}
+#| tbl-cap: "Prévalence des 41 émotions dans l'échantillon"
+
+prevalence <- data.frame(
+  Emotion    = items_all,
+  Moyenne    = round(colMeans(emotions0), 4),
+  Prevalence = round(colMeans(emotions0 > PARAMS$seuil_presence), 4),
+  row.names  = NULL
+) %>% arrange(Prevalence)
+
+prevalence %>%
+  mutate(Statut = ifelse(Prevalence < PARAMS$seuil_prevalence, "RETIRÉ", "conservé")) %>%
+  kable()
+
+items_retires_prev <- prevalence$Emotion[prevalence$Prevalence < PARAMS$seuil_prevalence]
+emotions <- emotions0[, setdiff(items_all, items_retires_prev), drop = FALSE]
+
+cat("\nRetirés sur prévalence :",
+    ifelse(length(items_retires_prev) == 0, "aucun",
+           paste(items_retires_prev, collapse = ", ")), "\n")
+cat("Items entrant dans l'AFE :", ncol(emotions), "\n")
+```
+
+# Adéquation de la matrice
+
+```{r adequation}
+cor0 <- cor(emotions, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+
+kmo0 <- KMO(cor0)
+bart0 <- cortest.bartlett(cor0, n = nrow(emotions))
+
+cat(sprintf("KMO global : %.3f\n", kmo0$MSA))
+cat(sprintf("Bartlett : chi2(%d) = %.0f, p = %s\n",
+            bart0$df, bart0$chisq, format.pval(bart0$p.value, eps = 1e-300)))
+
+msa_faibles <- sort(kmo0$MSAi[kmo0$MSAi < 0.60])
+if (length(msa_faibles) > 0) {
+  cat("\nItems à MSA < 0.60 (à surveiller) :\n"); print(round(msa_faibles, 3))
+} else cat("\nAucun item à MSA < 0.60.\n")
+```
+
+# Procédure itérative
+
+## Règles de retrait
+
+À chaque itération, l'analyse parallèle fixe le nombre de facteurs, l'AFE est estimée, puis deux règles sont appliquées aux saturations :
+
+| Règle | Critère | Justification |
+|-------------------|--------------------------|---------------------------|
+| **R1 — charge insuffisante** | max\|λ\| \< `r PARAMS$seuil_charge` | l'item ne se rattache à aucune dimension |
+| **R2 — item ambigu** | λ₁ ≥ seuil, λ₂ ≥ seuil et (λ₁ − λ₂) \< `r PARAMS$seuil_ecart` | l'item est partagé entre deux dimensions, il ne discrimine pas |
+
+`mode_retrait = "pire"` retire **un seul item par itération** (R1 d'abord, en commençant par la charge la plus faible ; puis R2, en commençant par l'écart le plus faible). C'est plus lent qu'un retrait par lots, mais un retrait par lots supprime des items qui seraient redevenus acceptables une fois le premier fautif écarté — la solution finale dépendrait alors de la composition du lot. Basculer sur `"tous"` pour reproduire la logique de `FINALEFA.R`.
+
+```{r fonctions}
+#| code-fold: true
+
+# Diagnostic d'une solution AFE : charge principale, secondaire, écart, h2
+diagnostiquer <- function(efa_obj, seuil_charge, seuil_ecart) {
+  L <- unclass(efa_obj$loadings)
+  A <- abs(L)
+  ord <- t(apply(A, 1, function(x) sort(x, decreasing = TRUE)))
+  if (ncol(A) == 1) ord <- matrix(A[, 1], ncol = 1, dimnames = list(rownames(A), NULL))
+  l1 <- ord[, 1]
+  l2 <- if (ncol(ord) >= 2) ord[, 2] else rep(0, nrow(ord))
+  fac <- colnames(L)[apply(A, 1, which.max)]
+
+  d <- data.frame(
+    Item      = rownames(L),
+    Facteur   = fac,
+    Charge1   = round(l1, 3),
+    Charge2   = round(l2, 3),
+    Ecart     = round(l1 - l2, 3),
+    h2        = round(efa_obj$communality, 3),
+    row.names = NULL
+  )
+  d$R1_charge_faible <- d$Charge1 < seuil_charge
+  d$R2_ambigu <- (d$Charge1 >= seuil_charge) &
+                 (d$Charge2 >= seuil_charge) &
+                 (d$Ecart < seuil_ecart)
+  d$Verdict <- ifelse(d$R1_charge_faible, "R1",
+                      ifelse(d$R2_ambigu, "R2", "OK"))
+  d
+}
+
+# Sélection des items à retirer selon le mode
+choisir_retraits <- function(diag, mode = "pire") {
+  r1 <- diag[diag$R1_charge_faible, ]
+  r2 <- diag[diag$R2_ambigu, ]
+  if (mode == "tous") {
+    return(c(r1$Item, r2$Item))
+  }
+  if (nrow(r1) > 0) return(r1$Item[which.min(r1$Charge1)])
+  if (nrow(r2) > 0) return(r2$Item[which.min(r2$Ecart)])
+  character(0)
+}
+
+# Nombre de facteurs : analyse parallèle + MAP de Velicer, puis arbitrage
+determiner_k <- function(R, n_obs, params, seed) {
+  set.seed(seed)
+  pa <- fa.parallel(R, n.obs = n_obs, fa = "fa", fm = params$fm,
+                    n.iter = params$fa_parallel_iter,
+                    error.bars = FALSE, plot = FALSE)
+  k_pa <- max(1, pa$nfact)
+
+  k_map <- tryCatch({
+    v <- psych::vss(R, n.obs = n_obs, n = min(12, ncol(R) - 1),
+                    rotate = params$rotation, fm = params$fm, plot = FALSE)
+    max(1, which.min(v$map))
+  }, error = function(e) NA_integer_)
+
+  k <- switch(params$critere_k,
+    "parallele" = k_pa,
+    "map"       = ifelse(is.na(k_map), k_pa, k_map),
+    "min"       = ifelse(is.na(k_map), k_pa, min(k_pa, k_map)),
+    k_pa)
+
+  if (!is.na(params$k_max)) k <- min(k, params$k_max)
+  k <- max(1, min(k, ncol(R) - 1))
+
+  list(k = k, k_pa = k_pa, k_map = k_map)
+}
+```
+
+## Boucle
+
+```{r boucle}
+#| results: hold
+
+items_courants <- colnames(emotions)
+journal <- list()
+diagnostics <- list()
+efa_courant <- NULL
+convergence <- FALSE
+
+for (it in seq_len(PARAMS$max_iterations)) {
+
+  X <- emotions[, items_courants, drop = FALSE]
+  R <- cor(X, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+
+  # --- Nombre de facteurs ré-estimé à chaque tour (analyse parallèle + MAP)
+  kk <- determiner_k(R, nrow(X), PARAMS, seed = PARAMS$seed + it)
+  k <- kk$k
+
+  # --- AFE
+  efa <- fa(r = R, nfactors = k, n.obs = nrow(X),
+            rotate = PARAMS$rotation, fm = PARAMS$fm)
+
+  diag_it <- diagnostiquer(efa, PARAMS$seuil_charge, PARAMS$seuil_ecart)
+  a_retirer <- choisir_retraits(diag_it, PARAMS$mode_retrait)
+
+  # facteurs vides ou à item unique : signal de sur-extraction
+  n_singletons <- sum(table(factor(diag_it$Facteur,
+                                   levels = colnames(efa$loadings))) <= 1)
+
+  journal[[it]] <- data.frame(
+    Iteration    = it,
+    N_items      = length(items_courants),
+    N_facteurs   = k,
+    k_parallele  = kk$k_pa,
+    k_MAP        = kk$k_map,
+    N_singletons = n_singletons,
+    RMSEA        = round(efa$RMSEA[1], 4),
+    TLI          = round(efa$TLI, 4),
+    BIC          = round(efa$BIC, 1),
+    Var_expl     = round(sum(efa$Vaccounted["Proportion Var", ]), 3),
+    N_R1         = sum(diag_it$R1_charge_faible),
+    N_R2         = sum(diag_it$R2_ambigu),
+    Retires      = ifelse(length(a_retirer) == 0, "—",
+                          paste(a_retirer, collapse = ", "))
+  )
+  diagnostics[[it]] <- diag_it
+  efa_courant <- efa
+
+  cat(sprintf("It. %2d | %2d items | k=%d (PA=%s, MAP=%s) | singl.=%d | RMSEA=%.3f TLI=%.3f | R1=%d R2=%d | retiré : %s\n",
+              it, length(items_courants), k, kk$k_pa, kk$k_map, n_singletons,
+              efa$RMSEA[1], efa$TLI,
+              sum(diag_it$R1_charge_faible), sum(diag_it$R2_ambigu),
+              ifelse(length(a_retirer) == 0, "aucun", paste(a_retirer, collapse = ", "))))
+
+  if (length(a_retirer) == 0) { convergence <- TRUE; break }
+  items_courants <- setdiff(items_courants, a_retirer)
+
+  if (length(items_courants) < 4) {
+    warning("Moins de 4 items restants : arrêt forcé."); break
+  }
+}
+
+journal_df <- bind_rows(journal)
+if (!convergence) warning("Pas de convergence dans max_iterations.")
+```
+
+## Journal des itérations
+
+```{r journal}
+#| tbl-cap: "Trajectoire de la procédure : items, dimensions et ajustement à chaque tour"
+kable(journal_df)
+```
+
+```{r journal-plot}
+#| fig-cap: "Nombre d'items et de dimensions au fil des itérations"
+#| fig-width: 8
+#| fig-height: 4
+
+journal_df %>%
+  select(Iteration, `Items` = N_items, `Facteurs retenus` = N_facteurs,
+         `k analyse parallèle` = k_parallele, `k MAP (Velicer)` = k_MAP) %>%
+  pivot_longer(-Iteration) %>%
+  mutate(panneau = ifelse(name == "Items", "Items", "Nombre de dimensions")) %>%
+  ggplot(aes(Iteration, value, colour = name)) +
+  geom_line(linewidth = 0.9) + geom_point(size = 2) +
+  facet_wrap(~panneau, scales = "free_y") +
+  scale_colour_manual(values = c("Items" = "#2c3e50",
+                                 "Facteurs retenus" = "#c0392b",
+                                 "k analyse parallèle" = "#e67e22",
+                                 "k MAP (Velicer)" = "#2980b9")) +
+  labs(x = "Itération", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 12) + theme(legend.position = "bottom")
+```
+
+```{r alerte-surextraction}
+#| code-fold: true
+
+ecart_k <- journal_df$k_parallele - journal_df$k_MAP
+if (any(!is.na(ecart_k) & ecart_k >= 3)) {
+  cat("[!] SUR-EXTRACTION PROBABLE\n")
+  cat("    L'analyse parallèle retient au moins 3 facteurs de plus que le MAP\n")
+  cat("    sur", sum(ecart_k >= 3, na.rm = TRUE), "itération(s).\n")
+  cat("    Dernier tour : PA =", tail(journal_df$k_parallele, 1),
+      "| MAP =", tail(journal_df$k_MAP, 1), "\n")
+  cat("    → relancer avec PARAMS$critere_k <- \"map\" et comparer les deux structures.\n")
+}
+if (tail(journal_df$N_singletons, 1) > 0) {
+  cat("\n[!]", tail(journal_df$N_singletons, 1),
+      "facteur(s) à 0 ou 1 item dans la solution retenue :\n")
+  cat("    signal direct de sur-extraction, à trancher avant interprétation.\n")
+}
+```
+
+```{r retires-recap}
+#| tbl-cap: "Items retirés, dans l'ordre, avec le motif"
+
+if (any(journal_df$Retires != "—")) {
+  retraits <- journal_df %>%
+    filter(Retires != "—") %>%
+    separate_rows(Retires, sep = ", ") %>%
+    select(Iteration, Item = Retires) %>%
+    left_join(
+      bind_rows(diagnostics, .id = "Iteration") %>%
+        mutate(Iteration = as.integer(Iteration)) %>%
+        select(Iteration, Item, Charge1, Charge2, Ecart, Verdict),
+      by = c("Iteration", "Item")
+    )
+} else {
+  retraits <- data.frame(Iteration = integer(0), Item = character(0),
+                         Charge1 = numeric(0), Charge2 = numeric(0),
+                         Ecart = numeric(0), Verdict = character(0))
+}
+kable(retraits)
+```
+
+# Solution retenue
+
+```{r solution}
+efa_final <- efa_courant
+items_finaux <- items_courants
+X_final <- emotions[, items_finaux, drop = FALSE]
+
+cat("Items retenus :", length(items_finaux), "\n")
+cat("Dimensions :", efa_final$factors, "\n\n")
+print(efa_final, cut = PARAMS$seuil_charge, sort = TRUE)
+```
+
+```{r adequation-finale}
+R_final <- cor(X_final, method = PARAMS$methode_cor, use = "pairwise.complete.obs")
+kmo_f <- KMO(R_final)
+cat(sprintf("KMO final : %.3f (initial : %.3f)\n", kmo_f$MSA, kmo0$MSA))
+cat(sprintf("RMSEA : %.3f | TLI : %.3f | variance expliquée : %.1f %%\n",
+            efa_final$RMSEA[1], efa_final$TLI,
+            100 * sum(efa_final$Vaccounted["Proportion Var", ])))
+```
+
+## Composition des dimensions
+
+```{r composition}
+#| tbl-cap: "Items par dimension, triés par saturation décroissante"
+
+diag_final <- diagnostiquer(efa_final, PARAMS$seuil_charge, PARAMS$seuil_ecart) %>%
+  arrange(Facteur, desc(Charge1))
+kable(diag_final %>% select(Facteur, Item, Charge1, Charge2, Ecart, h2))
+
+comp <- split(diag_final$Item, diag_final$Facteur)
+petits <- names(comp)[lengths(comp) < 3]
+if (length(petits) > 0) {
+  cat("\n[!] Dimensions à moins de 3 items :", paste(petits, collapse = ", "),
+      "\n    (signalées, non traitées automatiquement : décision théorique.)\n")
+}
+```
+
+```{r heatmap}
+#| fig-cap: "Saturations factorielles de la solution retenue"
+#| fig-width: 8
+#| fig-height: 10
+
+as.data.frame(unclass(efa_final$loadings)) %>%
+  tibble::rownames_to_column("Item") %>%
+  pivot_longer(-Item, names_to = "Facteur", values_to = "Loading") %>%
+  mutate(Item = factor(Item, levels = rev(diag_final$Item))) %>%
+  ggplot(aes(Facteur, Item, fill = Loading)) +
+  geom_tile(colour = "white", linewidth = 0.4) +
+  geom_text(aes(label = ifelse(abs(Loading) >= PARAMS$seuil_charge,
+                               sprintf("%.2f", Loading), "")),
+            size = 3) +
+  scale_fill_gradient2(low = "#2980b9", mid = "white", high = "#c0392b",
+                       midpoint = 0, limits = c(-1, 1)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 11)
+```
+
+## Corrélations entre dimensions
+
+```{r phi}
+#| fig-cap: "Matrice Phi des corrélations inter-facteurs (rotation oblique)"
+#| fig-width: 6
+#| fig-height: 6
+
+if (!is.null(efa_final$Phi)) {
+  corrplot(efa_final$Phi, method = "color", type = "upper",
+           addCoef.col = "black", number.cex = 1.1,
+           tl.col = "black", tl.srt = 45,
+           col = colorRampPalette(c("#2980b9", "white", "#c0392b"))(200))
+} else cat("Solution unifactorielle : pas de matrice Phi.\n")
+```
+
+## Fiabilité
+
+Alpha et oméga sont calculés sur les items **effectivement retenus** dans chaque dimension, sur les données brutes de l'échantillon. Alpha est sensible au nombre d'items : une dimension à deux items doit être lue avec la corrélation inter-items (`r_moy`), pas avec alpha seul.
+
+```{r fiabilite}
+#| tbl-cap: "Cohérence interne par dimension"
+
+fiab <- lapply(names(comp), function(f) {
+  its <- comp[[f]]
+  if (length(its) < 2) {
+    return(data.frame(Dimension = f, N_items = length(its),
+                      Alpha = NA_real_, Omega = NA_real_, r_moy = NA_real_))
+  }
+  sub <- X_final[, its, drop = FALSE]
+  a <- suppressWarnings(psych::alpha(sub, check.keys = TRUE))
+  om <- tryCatch(suppressWarnings(psych::omega(sub, nfactors = 1, plot = FALSE)$omega.tot),
+                 error = function(e) NA_real_)
+  rm_ <- mean(cor(sub, method = PARAMS$methode_cor)[lower.tri(diag(length(its)))])
+  data.frame(Dimension = f, N_items = length(its),
+             Alpha = round(a$total$raw_alpha, 3),
+             Omega = round(om, 3),
+             r_moy = round(rm_, 3))
+}) %>% bind_rows()
+
+kable(fiab)
+```
+
+## Contrôle : solution à k−1 facteurs
+
+L'analyse parallèle sur N = `r PARAMS$n_echantillon` détecte volontiers des dimensions statistiquement réelles mais théoriquement mineures. Comparaison systématique avec la solution immédiatement plus parcimonieuse.
+
+```{r kmoins1}
+k_final <- efa_final$factors
+if (k_final > 1) {
+  efa_km1 <- fa(r = R_final, nfactors = k_final - 1, n.obs = nrow(X_final),
+                rotate = PARAMS$rotation, fm = PARAMS$fm)
+  comparaison <- data.frame(
+    Solution = c(paste0(k_final, " facteurs"), paste0(k_final - 1, " facteurs")),
+    RMSEA    = round(c(efa_final$RMSEA[1], efa_km1$RMSEA[1]), 4),
+    TLI      = round(c(efa_final$TLI, efa_km1$TLI), 4),
+    BIC      = round(c(efa_final$BIC, efa_km1$BIC), 1),
+    Var_expl = round(c(sum(efa_final$Vaccounted["Proportion Var", ]),
+                       sum(efa_km1$Vaccounted["Proportion Var", ])), 3)
+  )
+  kable(comparaison)
+  cat("\n--- Solution à k-1 facteurs ---\n")
+  print(efa_km1, cut = PARAMS$seuil_charge, sort = TRUE)
+} else {
+  cat("Solution unifactorielle : pas de comparaison possible.\n")
+}
+```
+
+# Exports
+
+```{r exports}
+dir.create("sorties_efa", showWarnings = FALSE)
+
+write_csv(journal_df,   "sorties_efa/journal_iterations.csv")
+write_csv(retraits,     "sorties_efa/items_retires.csv")
+write_csv(diag_final,   "sorties_efa/loadings_solution_finale.csv")
+write_csv(fiab,         "sorties_efa/fiabilite_dimensions.csv")
+write_csv(prevalence,   "sorties_efa/prevalence_41_emotions.csv")
+
+# Identifiants : permettent de rejouer l'AFE et de construire un holdout disjoint
+write_csv(data.frame(id_experience = ids_efa), "sorties_efa/ids_echantillon_efa.csv")
+
+saveRDS(list(params = PARAMS, efa = efa_final, items = items_finaux,
+             journal = journal_df, diagnostics = diagnostics,
+             ids_efa = ids_efa),
+        "sorties_efa/efa_final.rds")
+
+cat("Sorties écrites dans sorties_efa/\n")
+```
+
+# Ce que la procédure ne tranche pas
+
+- **Les items retirés ne sont pas des items « mauvais ».** C'est la limite la plus sérieuse de la procédure, et elle est couplée à la précédente : plus k est élevé, plus la règle R2 devient destructrice, parce qu'un item peut se scinder entre deux facteurs qui n'auraient pas dû être séparés. Un pré-test sur ces données voit ainsi partir **Colère, Anxiété, Angoisse, Déception** — c'est-à-dire des émotions théoriquement centrales, éliminées comme « ambiguës » alors que c'est le nombre de dimensions qui est en cause. Le journal des retraits est fait pour être lu, pas appliqué mécaniquement : si des items de ce calibre sortent, le problème est en amont.
+- **La stabilité n'est pas testée ici.** Rejouer la procédure avec d'autres graines et vérifier que la composition des dimensions ne bouge pas est un contrôle distinct — de même que la validation ESEM sur l'échantillon disjoint (`ids_holdout`), volontairement laissée hors de ce script.
+- **Le plafond de caractères du formulaire JDMA** (1 000 signes fin 2021, 2 000 dès 2022-T2) reste un confondant si la solution est ensuite appliquée à des séries temporelles : la longueur des verbatims conditionne le nombre d'émotions détectables.
+- **Le classifieur n'est pas neutre.** Les corrélations entre items reflètent en partie la structure sémantique de DeBERTa (proximité des étiquettes dans l'espace d'embedding), pas seulement la co-occurrence des émotions dans les récits. C'est une limite de validité de construit, pas un problème d'estimation.
+
+```{r sessioninfo}
+#| code-fold: true
+sessionInfo()
+```

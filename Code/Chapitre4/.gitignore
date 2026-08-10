@@ -1,0 +1,27 @@
+# --- Caches et rendus Quarto (régénérables) ---
+*_cache/
+*_files/
+/*.html
+_archive/**/*.html
+
+# --- Données volumineuses (hors git : > 50 Mo) ---
+emotions41_travail.csv
+verbatims.csv
+verbatims.csv.gz
+emotions41_livraison/*.csv
+emotions41_livraison.tar.gz
+
+# --- Objets R sérialisés ---
+*.rds
+*.RData
+.Rhistory
+
+# --- Figures générées ---
+*.png
+
+# --- Système ---
+.DS_Store
+
+# --- Exceptions : provenance à conserver malgré le .gitignore racine (*.log) ---
+!emotions41_livraison/logs/
+!emotions41_livraison/logs/*.log
