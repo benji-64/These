@@ -2,24 +2,431 @@
 \begin{document}
 \section{Données}
 
+La stratégie de collecte et de préparation des données se déploie en trois étapes successives. Les commentaires publiés sur la plateforme JDMA constituent d'abord les données brutes. Ils sont ensuite soumis à un modèle de Traitement Automatique du Langage qui estime, pour chaque label émotionnel interrogé, la probabilité que celui-ci soit exprimé dans le commentaire ; ces probabilités constituent les données transformées. Enfin, les labels candidats font l'objet d'une procédure de sélection destinée à ne conserver que les indicateurs suffisamment pertinents pour l'analyse de la structure latente de l'expression émotionnelle dans les données ; c'est-à-dire la structuration des dimensions émotionnelles directrices. La figure~\ref{fig:ch3_pipeline} synthétise cet enchaînement.
+
+Cette section est consacrée à décrire ces trois étapes et à expliciter les choix méthodologiques qui président successivement à la constitution du corpus, à son annotation automatisée et à la sélection des labels émotionnels retenus pour les analyses suivantes. Le chapitre~\ref{ch:4} prend ensuite pour point de départ les trente-sept labels retenus à l'issue de cette procédure afin de déterminer la structuration des dimensions émotionnelles. 
+
+\begin{figure}[htbp]
+\caption{Chaîne de préparation des données et de mesure}
+\label{fig:ch3_pipeline}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    mainbox/.style = {
+        rectangle, rounded corners=5pt,
+        draw=black!50, line width=1.2pt,
+        text width=4.6cm, align=center,
+        font=\small, inner sep=8pt, minimum height=1.1cm
+    },
+    hlbox/.style = {
+        rectangle, rounded corners=5pt,
+        draw=black!70, line width=1.8pt,
+        text width=4.6cm, align=center,
+        font=\small\bfseries, inner sep=8pt, minimum height=1.2cm
+    },
+    mainboxC/.style = {
+        rectangle, rounded corners=5pt,
+        draw=black!50, line width=1.2pt,
+        text width=5.5cm, align=center,
+        font=\small, inner sep=8pt, minimum height=1.1cm
+    },
+    hlboxC/.style = {
+        rectangle, rounded corners=5pt,
+        draw=black!70, line width=1.8pt,
+        text width=5.5cm, align=center,
+        font=\small\bfseries, inner sep=8pt, minimum height=1.2cm
+    },
+    arrow/.style  = {->, >=stealth, line width=1.2pt, draw=black!65},
+    header/.style = {font=\normalsize\bfseries, text=black!75}
+]
+
+%%=============================================================
+%% COLONNE 1 — RECUEIL DES DONNÉES
+%%=============================================================
+
+% TODO — les chiffres des n{\oe}uds (jdma) et (corpus) sont ceux du gel au
+% 21/10/2025 ; à mettre à jour selon l'arbitrage en suspens (cf. sous-section
+% « Le terrain de JDMA »).
+\node[hlbox]   (jdma)   at (0,0)      {Plateforme JDMA\\[2pt]
+    \normalfont\footnotesize 508 structures\\ mars 2019 -- juil. 2026};
+\node[mainbox] (depot)  at (0,-2.5)   {Les usagers déposent\\une expérience\\de manière anonyme};
+\node[mainbox] (moder)  at (0,-5.3)   {Modération humaine\\[2pt]
+    \normalfont\footnotesize retrait des injures,\\des données personnelles\\et des textes\\non francophones};
+\node[mainbox] (publi)  at (0,-7.7)   {Corpus publié};
+\node[hlbox]   (corpus) at (0,-10.0)  {160\,962 commentaires\\[2pt]
+    \normalfont\footnotesize 70\,\% négatif\\23\,\% positif\\7\,\% neutre};
+
+\draw[arrow] (jdma)  -- (depot);
+\draw[arrow] (depot) -- (moder);
+\draw[arrow] (moder) -- (publi);
+\draw[arrow] (publi) -- (corpus);
+
+%%=============================================================
+%% COLONNE 2 — ANNOTATION AUTOMATIQUE
+%%=============================================================
+
+\node[hlbox]   (modele)  at (7,0)      {Modèle de langue\\(DeBERTa)};
+\node[mainbox] (scoring) at (7,-2.7)   {Chaque commentaire est\\scoré sur chaque label\\[2pt]
+    \normalfont\footnotesize une probabilité comprise\\entre 0 et 1};
+\node[mainbox] (tronq)   at (7,-6.3)   {Retrait des commentaires\\excédant la fenêtre\\de 512 unités\\[2pt]
+    \normalfont\footnotesize 4\,448 commentaires (2,76\,\%),\\soit au-delà de 1\,700 caractères};
+\node[hlbox]   (sortie)  at (7,-10.0)  {Corpus analytique\\[2pt]
+    \normalfont\footnotesize 156\,514 commentaires\\prêts pour l'analyse\\psychométrique};
+
+\draw[arrow] (modele)  -- (scoring);
+\draw[arrow] (scoring) -- (tronq);
+\draw[arrow] (tronq)   -- (sortie);
+
+%%=============================================================
+%% COLONNE 3 — CONSTRUCTION ET FILTRAGE DES LABELS
+%%=============================================================
+
+\node[hlboxC]   (labels74) at (14.5,0)     {74 labels émotionnels\\candidats\\[2pt]
+    \normalfont\footnotesize issus de la littérature sur les\\émotions et sur la justice};
+\node[mainboxC] (filtre1)  at (14.5,-2.7)  {Filtre 1 --- fréquence\\[2pt]
+    \footnotesize $p > 0{,}30$ dans $\geq 5$\,\% des textes\\
+    \footnotesize $-21$ labels};
+\node[mainboxC] (filtre2)  at (14.5,-6.0)  {Filtre 2 --- cohérence\\sémantique\\[2pt]
+    \footnotesize deux relecteurs vérifient que\\chaque label correspond aux\\commentaires qu'il score\\le plus haut\\
+    \footnotesize $-16$ labels};
+\node[hlboxC]   (labels37) at (14.5,-10.0) {37 labels retenus};
+
+\draw[arrow] (filtre1) -- (filtre2);
+\draw[arrow] (filtre2) -- (labels37);
+
+%%=============================================================
+%% FLÈCHES INTER-COLONNES
+%%=============================================================
+
+\draw[arrow] (corpus.east)   -- ++(0.5,0) |- (modele.west);
+\draw[arrow] (labels74.west) -- (modele.east);
+\draw[arrow] (scoring.east)  -- (filtre1.west);
+\draw[arrow] (labels37.west) -- (sortie.east);
+
+%%=============================================================
+%% EN-TÊTES DE COLONNES
+%%=============================================================
+
+\node[header, anchor=south] at (0,1.5)   {Recueil des données};
+\node[header, anchor=south] at (7,1.5)   {Annotation automatique};
+\node[header, anchor=south, text width=6cm, align=center] at (14.5,1.5)
+    {Construction et filtrage\\des labels};
+
+\end{tikzpicture}
+}
+\end{figure}
+
+
 \subsection{Le terrain de JDMA}
+\label{subsec:3.1.1}
 
-\subsection{Les méthodes de NLP}
+Les données analysées dans cette thèse proviennent de \emph{Je donne mon avis}\footnote{\href{https://www.plus.transformation.gouv.fr}{https://www.plus.transformation.gouv.fr}} (JDMA), dispositif public français de recueil des retours d'expérience des usagers des services publics, géré par la Direction interministérielle de la transformation publique (DITP). La plateforme a été conçue dans une logique d'amélioration continue de l'action publique : elle permet à un usager de rendre compte d'une démarche administrative qu'il vient d'accomplir, et à l'administration visée de lui répondre publiquement. Ce n'est donc pas un instrument d'enquête mais un dispositif de prise de parole au sens de \textcite{hirschman70}. Pour autant, ce n'est pas non plus un dispositif de réclamation : l'anonymat des usagers sur le site ne permet pas le traitement de dossiers personnels. 
 
-\subsection{Transformation des données via Deberta}
+La contribution d'un usager comporte quatre éléments : la démarche concernée\footnote{Cet élément est systématisé pour les démarches en ligne depuis le XXX et optionnel autrement.}, la ou les structure visée, son département de résidence, un ressenti déclaré sur trois modalités (positif, neutre ou négatif) et un texte libre entre 100 et 2000 caractères décrivant l'expérience. Ce texte constitue le matériau de la thèse. Les contributions sont anonymes, c'est une condition de publication : toute expérience publiée, ainsi que la réponse de l'administration, devient visible par l'ensemble des visiteurs du site. L'usager écrit donc à destination d'un lecteur, et le chapitre~\ref{ch:2} a établi les conséquences de ce fait pour l'objet mesuré : ce qui est enregistré est une expression adressée, non un état intérieur.
 
-\section{Méthodologie du chapitre~\ref{ch:4}}
+La publication est précédée d'une phase de modération assurée par des modérateurs externes, qui vérifient que la contribution décrit une expérience réelle avec l'administration, la structure visée correspond à l'expérience, ne comporte ni injure ni donnée personnelle et est rédigée en français. Une contribution peut être publiée telle quelle, publiée après acceptation par son auteur d'une suggestion de reformulation, ou rejetée ; les cas sensibles sont transmis à la DITP pour arbitrage. 
+
+Après publication, l'administration visée peut répondre à l'usager, qui évalue alors cette réponse comme utile ou non. Les visiteurs du site peuvent de leur côté déclarer avoir vécu une expérience similaire et évaluer eux aussi la réponse. La base comprend en conséquence, outre le texte et son titre, les dates d'écriture et de publication, le ressenti déclaré, la ou les structures visées et le réseau administratif de rattachement, le nombre de déclarations d'expérience similaire, la réponse de l'administration lorsqu'elle existe et les évaluations dont elle a fait l'objet. Cette structure autorise des exploitations que le seul texte ne permettrait pas : comparaison entre réseaux et entre démarches, suivi longitudinal d'une administration, mise en regard de l'expression de l'usager et de la réponse institutionnelle...
+
+
+
+\subsection{Les méthodes de traitement automatique du langage}
+\label{subsec:3.1.2}
+
+
+Le corpus de données utilisées contient 160 000 commentaires, il est impossible de tous les catégoriser à la main. Cette thèse fait donc appel aux méthodes de traitement automatique du langage ou TALN. Ces méthodes divergent et requiert plusieurs décisions justifiées ci-dessous.
+
+\subsubsection{De l'analyse du sentiment à l'analyse des émotions}
+
+L'analyse automatique des émotions prolonge l'analyse du sentiment, qui vise à caractériser les opinions, sentiments, jugements et attitudes exprimés à l'égard d'une entité tierce \parencite{liu12}. Les travaux de \textcite{pang02} sur la classification automatique de critiques de films en ont débuté le développement en déplaçant l'attention du thème du texte vers la polarité de ce qui y est exprimé. La détection de polarité est traditionnellement définie comme la catégorisation d'un texte en positif ou négatif \parencite{wang14}, elle est souvent confondue avec l'analyse du sentiment tout entière alors qu'elle n'en est qu'une tâche parmi d'autres. La détection de polarité est d'abord conçue comme une décision binaire avant de s'étendre à la mesure de l'intensité du sentiment \parencite{cambria17}. L'analyse des émotions raffine ce développement en distinguant, à polarité égale, des états de nature différente comme distinguer la peur de la colère.
+
+
+
+\subsubsection{L'échelle d'analyse}
+
+Le deuxième aspect de l'analyse de TALN est le choix de l'échelle d'analyse \parencite{liu12}. Typiquement l'analyse peut être réalisée à trois échelles : \textbf{document entier} \parencites{li13, li10, rui13, zhan09}, permet d'obtenir une conclusion globale ; \textbf{morceau par morceau} (mot, phrase, paragraphe, …) \parencites{nguyen18, wilson05, narayanan09, liujun13, yu13}, permet une analyse plus fine pour obtenir une analyse de chaque phrase et \textbf{par aspect}, ce qui permet une analyse lié à chaque sujet mentionné. A l'échelle du document entier, l'analyse peut atténuer l'intensité de certains passages en y identifiant l'intensité moyenne du document \parencites{pang02, hu11}.
+
+Étudier un texte en fonction des différents aspects ou entités présents est en fait la succession de deux étapes nécessaires : l'extraction des différents aspects et des phrases concernant chacun d'entre eux, puis analyser ces phrases \parencite{liuzhang12}. En fin de compte, ces trois échelles d'analyses répondent à différentes questions et sont complémentaires. Après le choix du type d'analyse et l'échelle, il reste à choisir parmi les différentes approches méthodologiques. Celles-ci peuvent être résumées en trois catégories : l'approche lexicale, l'approche par apprentissage automatique, et les approches hybrides mélangeant les deux premières catégories. 
+
+
+
+L'approche lexicale, plus traditionnelle, se base sur un lexique attribuant à chaque mot une valeur positive ou négative. La création de ce lexique est la partie la plus fastidieuse. Une fois le lexique accompli, l'algorithme n'a plus qu'à simplement additionner la valeur des mots connotés positivement ou négativement \parencite{hemmatian19}. Puisque la qualité des résultats d'une approche lexicale dépend du lexique employé, il est nécessaire d'adapter ce lexique au contexte de l'analyse \parencite{ligthart21} ce qui est chronophage et empêche l'extrapolation de méthodes. Cependant, cette méthode ne nécessite pas de données d'entraînement à l'inverse des méthodes d'apprentissage automatique. \par \vspace{6pt}
+
+
+
+\subsubsection{Les approches lexicales}
+
+Les approches lexicales, historiquement premières, reposent sur un dictionnaire associant à chaque mot une ou plusieurs valeurs affectives ; le score d'un texte s'obtient en agrégeant les valeurs des mots qu'il contient \parencite{hemmatian19}. Leur coût est concentré dans la construction du lexique ; une fois celui-ci disponible, l'application est immédiate, parfaitement reproductible et interprétable terme à terme, trois propriétés que ne possède aucune des approches suivantes. Les ressources de référence telles que LIWC \parencite{tausczik10}, le lexique NRC d'émotions \parencite{mohammad13}, VADER pour les textes courts issus des réseaux sociaux \parencite{hutto14}, ont porté une part considérable de la recherche en sciences sociales computationnelles.
+
+Leurs limites sont de deux ordres. Les unes sont techniques et connues : le score étant construit par agrégation de termes isolés, la négation, l'ironie, la modalisation et la référence sont mal traitées, et la performance dépend étroitement de l'adéquation du lexique au contexte d'analyse, ce qui rend l'adaptation coûteuse et la transférabilité faible \parencite{ligthart21}. \textcite{widmann23} montrent, sur du texte politique allemand, que les dictionnaires génériques sont systématiquement dominés par des instruments construits pour le domaine, y compris par de simples plongements lexicaux, et plus encore par des modèles de type \emph{transformer}. Pour le français administratif, aucune ressource dédiée n'existe.
+
+L'autre limite est ici décisive. Un lexique fixe le répertoire : ajouter le label sentiment d'injustice ou incompréhension suppose de déterminer, terme par terme, quels mots y contribuent et avec quel poids. La méthode exige donc que la liste soit arrêtée avant l'analyse et rend son extension coûteuse, alors que la démarche adoptée ici part de soixante-quatorze labels candidats pour ne retenir que ceux dont le comportement empirique le justifie. En analyse des émotions, le champ a très largement adopté par défaut les six émotions de \textcite{ekman92b} ou les huit de \textcite{plutchik80}, moins par conviction théorique que par disponibilité des corpus annotés selon ces étiquettes \parencites{wankhade22, wang22}. La contrainte est ici renversée : la liste est ce que l'on cherche, et la méthode doit donc s'accommoder d'un répertoire qui n'est pas donné d'avance. La contrainte du répertoire ouvert disqualifie donc l'approche lexicale pour cette thèse.
+
+
+\subsubsection{L'apprentissage supervisé et ses variantes non supervisées}
+
+Les approches par apprentissage automatique entraînent un modèle sur des textes annotés avant de l'appliquer à des textes nouveaux ; elles se distinguent principalement par leur paradigme d'apprentissage : supervisé, non supervisé ou hybride \parencite{ligthart21}. Les méthodes supervisées offrent les meilleures performances lorsque des données annotées existent en quantité suffisante, au prix d'un coût élevé en annotation et en ressources de calcul \parencite{hemmatian19}. Leur représentation des textes a évolué des sacs de mots vers les plongements lexicaux ou embeddings, qui associent à chaque terme un vecteur dense appris sur de grands corpus et rendent comparables des formulations différentes \parencites{mikolov13, pennington14}.
+
+Le coût d'annotation a lui-même été fortement réduit. \textcite{do24} montrent qu'un modèle de la famille BERT affiné sur quelques centaines de phrases annotées par un chercheur atteint une exactitude comparable à celle d'annotateurs humains sur des millions de textes, et proposent un protocole opérationnel pour les sciences sociales. Cependant, cette voie nécessite une annotation humaine dont la quantité dépend du nombre de labels à annoter. Ici, les soixante-quatorze labels auraient nécessité un échantillon d'annotation trop coûteux en temps.
+
+
+\subsubsection{Les modèles de langue contextuels}
+
+L'architecture \emph{transformer} \parencite{vaswani17} a modifié la donne en substituant aux représentations fixes des plongements lexicaux des représentations calculées en contexte : un même mot reçoit un vecteur différent selon la phrase où il figure, par un mécanisme d'attention qui pondère la contribution de chaque terme aux autres. BERT \parencite{devlin19} en a tiré le paradigme dominant, en deux temps : un pré-entraînement auto-supervisé sur de très grands corpus, où le modèle apprend la langue en prédisant des mots masqués, puis un affinage sur une tâche particulière. La conséquence pour l'analyse des émotions est directe : la négation, l'ironie et la portée des modalisateurs, qui échappent aux lexiques, relèvent du contexte et sont dès lors en partie traitées.
+
+La famille s'est ensuite diversifiée. DeBERTa \parencite{he20} sépare la représentation du contenu d'un mot de celle de sa position, ce qui améliore le traitement des dépendances longues ; DeBERTaV3 \parencite{he23} en révise le pré-entraînement. 
+
+
+\subsubsection{La classification sans exemple par inférence}
+
+L'inférence est la tâche consistant à déterminer si une hypothèse découle d'un texte, le contredit, ou lui est indifférente. \textcite{yin19} en ont tiré comme conséquence que toute classification peut être reformulée en inférence, en construisant à partir de chaque label une hypothèse dont on demande au modèle si le texte l'implique. Classer un commentaire comme exprimant de la colère revient alors à évaluer si le texte implique l'énoncé « l'émotion exprimée dans ce texte est la colère ».
+
+
+Dans la classification par inférence, le modèle ne voit jamais d'exemple annoté du label, aucune ressource de ce type n'est donc requise. C'est cette économie, et non une supériorité de performance en général, qui justifie le choix de l'apprentissage sans exemple (\emph{zero-shot learning}) pour cette thèse. Cependant, cette méthode a des inconvénients, notamment sur un domaine pour lequel des données annotées existent, un modèle supervisé affiné surpasse ordinairement une classification sans exemple. Ici, sans données annotées, l'inférence est retenue.
+
+
+
+\subsubsection{Une comparaison des méthodes d'analyse du sentiment sur le corpus JDMA (A garder ?)}
+
+Les développements qui précèdent établissent que la classification sans exemple satisfait des contraintes que les autres familles ne satisfont pas. Ils n'établissent pas qu'elle mesure mieux. Cette question a fait l'objet d'une étude préalable conduite sur le corpus JDMA lui-même, dont les résultats sont repris ici parce qu'ils fondent empiriquement le choix retenu.
+
+Le dispositif suit la logique multitraits-multiméthodes de \textcite{campbell59}, qui évalue la validité convergente et discriminante d'un instrument en croisant plusieurs traits mesurés par plusieurs méthodes. Trois méthodes ont été appliquées aux mêmes commentaires : une approche par dictionnaire sans modificateurs (D-SM), qui agrège les proportions de mots positifs et négatifs ; la même approche augmentée de modificateurs d'intensité (D-AM), qui pondère chaque terme selon les adverbes qui l'accompagnent ; et la classification sans exemple par inférence (ZSL). Chacune produit, pour chaque commentaire, trois quantités (positif, neutre, négatif) dont on tire par différence un score de valence compris entre $-1$ et $1$. Le ressenti déclaré par l'usager fournit un critère externe, imparfait mais indépendant des modèles.
+
+Le premier résultat tient à la forme des distributions (figure~\ref{fig:ch3_distributions}). Un instrument spécifique, c'est-à-dire qui sépare la grandeur mesurée de ce qui n'en relève pas, doit concentrer ses scores dans les trois zones qu'il prétend distinguer et produire une distribution en « W » : un mode dans le positif, un dans le négatif, un dans le neutre. La classification sans exemple présente cette forme ; les deux approches lexicales massent au contraire leurs scores autour de zéro, ce qui signale qu'elles discriminent mal.
+
+Le second est un résultat de sensibilité. En classant les commentaires par seuil sur le score de valence ($\pm 0{,}05$) et en confrontant ce classement au ressenti déclaré, la classification sans exemple atteint 90~\% de concordance et $F_1 = 0{,}89$, contre $0{,}52$ pour le dictionnaire avec modificateurs et $0{,}31$ pour le dictionnaire seul (figure~\ref{fig:ch3_mtmm}). L'écart est considérable et va dans le même sens que les comparaisons de \textcite{widmann23} sur le texte politique allemand. Il doit être lu avec une précaution : les usagers n'ont reçu aucune consigne d'annotation avant de déclarer leur ressenti, de sorte que le critère est lui-même bruité et qu'une concordance parfaite serait hors d'atteinte, y compris pour un annotateur humain.
+
+\begin{figure}[htbp]
+\caption{Distribution des scores de valence par méthode}
+\label{fig:ch3_distributions}
+\centering
+\includegraphics[width=0.85\linewidth]{Distributions}
+\end{figure}
+
+\begin{figure}[htbp]
+\caption{Scores $F_1$, précision et rappel par méthode (à gauche) et corrélations des probabilités de traits entre méthodes (à droite)}
+\label{fig:ch3_mtmm}
+\centering
+\begin{minipage}[c]{0.42\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{F_scores}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.54\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{correlations}
+\end{minipage}
+\end{figure}
+
+\subsubsection{Ce que mesure un score produit par un modèle de langue}
+
+La même étude fournit un second résultat : les scores produits par les différentes méthodes sur les mêmes textes ne convergent que faiblement : la corrélation la plus élevée, entre les probabilités de positivité du dictionnaire et de la classification sans exemple, atteint $r = 0{,}53$, et les tests de Kolmogorov--Smirnov rejettent l'identité des distributions pour les trois traits (figure~\ref{fig:ch3_mtmm}). Des instruments qui portent le même nom, appliqués aux mêmes commentaires et supposés mesurer la même chose, produisent donc des mesures qui ne se recouvrent pas. Ou bien ils ne mesurent pas le même construit, ou bien l'un d'eux est assez imprécis pour que le construit n'y soit plus reconnaissable. Dans les deux cas la conséquence est la même : les différentes méthodes ne mènent pas à la même interprétation avec plus ou moins de précision.
+
+
+\subsection{L'annotation du corpus par inférence en langage naturel}
+\label{subsec:3.1.3}
+
+La sous-section précédente a établi le principe de la mesure ; celle-ci en décrit la mise en œuvre. Trois décisions la composent : le choix du modèle et de sa configuration, la construction du répertoire de labels, et le filtrage de ce répertoire. 
+
+\subsubsection{Le modèle et sa configuration}
+
+Le modèle retenu est \emph{deberta-v3-large-zeroshot-v2.0} \parencite{laurer23}, soit l'architecture DeBERTaV3 \parencite{he23} dans sa version large (435 millions de paramètres), affinée sur un ensemble de corpus d'inférence en langage naturel de manière à produire directement des scores d'implication sans exemple annoté. Deux autres modèles de zeroshot disponibles étaient disponibles au moment de l'analyse : un modèle Roberta et un modèle Camembert. Après comparaison des corrélations entre labels, DeBerta a été retenu car les corrélations étaient plus alignées avec la littérature. Les émotions positives n'étaient pas négativement corrélées avec les émotions négatives dans les autres modèles.
+
+
+Le prompt utilisé est « \emph{The emotions of this text are \{\}} », un prompt en français a également été testé et donné des résultats moins clairs. L'inférence est conduite en mode multi-label, c'est-à-dire que chaque label est évalué indépendamment des autres. Le modèle DeBerta est limité à 512 tokens soit environ 1700 caractères. Les verbatim dépassant cette taille ont été exclus pour ne prendre en compte que des texte étant entièrement analysés. 4 448 verbatim ont été exclus soit 2,76\% du corpus.
+
+
+\subsubsection{La construction du répertoire de labels}
+
+Le chapitre~\ref{ch:2} a posé que le répertoire devait être construit à partir du terrain plutôt qu'importé d'une taxonomie existante. Soixante-quatorze termes ont été retenus au départ, de trois provenances. La première rassemble des noms d'émotions issus de bases lexicales de référence, de manière à couvrir largement l'espace affectif sans présupposer sa structure. La deuxième introduit des termes désignant des caractéristiques de l'évaluation cognitive comme maîtrise et incertitude, afin de vérifier si les dimensions des approches dimensionnelles identifiées au chapitre~\ref{ch:2} apparaissent dans l'expression des usagers. La troisième est tiré de la littérature sur les fardeaux administratifs.
+
+Avant de commencer l'analyse, la liste des soixante-quatorze labels a été réduite via deux filtres successifs. Le premier filtre est de fréquence. Sont écartés les labels dont la probabilité dépasse 0,30 dans moins de 5~\% des commentaires : ces labels sont jugés trop peu fréquents pour être utilisés dans une tentative de représentation des échanges avec l'administration. Vingt-et-un labels tombent à ce titre. Le seuil retenu est une règle pragmatique et non une frontière théorique. L'élimination de \emph{peur} confirme une attente théorique plutôt qu'elle ne la contrarie : l'incertitude administrative porte sur une menace indéfinie et différée, ce qui relève de l'anxiété et non de la peur, dont l'objet est déterminé.
+
+Le second filtre porte sur la cohérence sémantique : qu'un label soit fréquemment activé n'établit pas qu'il mesure ce que son nom annonce. Pour chacun des cinquante-six labels survivants, un échantillon de commentaires a été tiré parmi les mille scores les plus élevés, et deux relecteurs ont jugé sans concertation si le label correspondait à ce que ces commentaires exprimaient effectivement ; quinze labels ont été écartés faute d'accord. Quarante-et-un labels subsistent, listés au tableau~\ref{tab:ch3_label_selec}.
+
+\begin{table}[htbp]
+\caption{Labels conservés et supprimés à chaque filtre}
+\label{tab:ch3_label_selec}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{Labels retenus pour l'analyse (37)}}\\
+\midrule
+Angoisse & Anxiété & Apaisement & Appréhension\\
+Bonheur & Calme & Colère & Confiance\\
+Confusion & Découragement & Déception & Dégoût\\
+Dépit & Désespoir & Détermination & Détresse\\
+Doute & Enthousiasme & Étonnement & Frustration\\
+Gratitude & Impuissance & Incertitude & Incompréhension\\
+Indignation & Inquiétude & Lassitude & Plaisir\\
+Rassurance & Regret & Réjouissance & Renoncement\\
+Résignation & Sentiment d'abandon & Sentiment d'injustice & Surprise\\
+Tranquillité & & & \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Filtre 1 --- éliminés pour fréquence insuffisante (21)}}\\
+\midrule
+Abandon & Affection & Amour & Amusement\\
+Appartenance & Arbitraire & Désir & Détachement\\
+Dignité & Égalité & Équité & Espérance\\
+Espoir & Excitation & Humiliation & Joie\\
+Mépris & Motivation & Persévérance & Peur\\
+Respect & & & \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Filtre 2 --- éliminés pour incohérence sémantique (16)}}\\
+\midrule
+Acceptation & Apathie & Considération & Engagement\\
+Fatigue administrative & Fierté & Honte & Indifférence\\
+Maîtrise & Optimisme & Passivité & Pessimisme\\
+Revendication & Sécurité & Soulagement & Tristesse\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Méthodologie du chapitre 4}
+\label{sec:3.2}
+
+Le chapitre~\ref{ch:4} part des trente-sept labels ayant résisté aux filtres précédents pour en établir la structure sous-jacente des émotions. La question qu'il traite est de savoir combien de dimensions distinctes sont nécessaires pour rendre compte de la manière dont ces indicateurs covarient et quelle émotion appartient à quelle dimension. La présente section expose la stratégie analytique qui y conduit. Cette stratégie consiste à découvrir des profils émotionnels latents par analyse factorielle, selon la démarche en deux étapes recommandée par \textcite{guenoun16} : une méthode exploratoire puis répliquée avec une deuxième méthode.
+
 
 \subsection{EFA}
 
-Objectif
-Critères de suppression d'un item à chaque itération
+L'analyse factorielle exploratoire repose sur une idée simple : si plusieurs indicateurs varient ensemble, c'est peut-être qu'une même cause non observée les fait varier. Dans le corpus, les scores d'angoisse, d'anxiété et d'inquiétude montent et descendent de concert d'un commentaire à l'autre ; plutôt que de tenir ces trois covariations pour trois faits séparés, on fait l'hypothèse qu'une même dimension sous-jacente les produit. La méthode part donc de la matrice des corrélations entre indicateurs et cherche le plus petit nombre de variables latentes, appelés facteurs, capables de reproduire cette matrice. La force du lien entre un indicateur et un facteur s'appelle sa saturation : c'est un coefficient compris entre $-1$ et $1$, qui s'interprète comme une corrélation. La part de la variance d'un indicateur que l'ensemble des facteurs expliqués est sa communauté. Le reste est sa variance spécifique, qui agrège la particularité de l'étiquette et l'artefact du modèle, et que l'analyse écarte de l'interprétation. C'est cette séparation qui distingue l'analyse factorielle d'une analyse en composantes principales, laquelle résume la variance totale sans la décomposer, et c'est elle qui rend les scores utilisables : ce qu'un facteur retient n'est pas ce que chaque étiquette contient, mais ce que plusieurs formulations distinctes captent en commun \parencite{fabrigar99}.
+
+
+L'analyse factorielle exploratoire a été conduite sur un sous-échantillon aléatoire de 70\,000 observations, afin de réserver la vérification à un second échantillon de même taille, disjoint du premier. Les scores d'émotion étant des probabilités bornées entre 0 et 1 et de distribution asymétrique, la matrice d'entrée retenue est celle des corrélations de Spearman plutôt que de Pearson, moins robuste dans ce cas. Les facteurs ont été extraits par la méthode des résidus minimaux, adaptée aux grands échantillons et qui ne suppose pas la normalité multivariée \parencite{fabrigar99}. Les dimensions émotionnelles étant théoriquement attendues corrélées, une rotation oblique oblimin a été appliquée, de manière à estimer les corrélations entre facteurs plutôt qu'à imposer une orthogonalité artificielle \parencite{barrett98, watson88}.
+
+Avant d'engager la factorisation, l'aptitude de la matrice de corrélations à être résumée par un petit nombre de facteurs a été vérifiée par deux tests usuels. L'indice de \textcite{kaiser74} (KMO) rapporte les corrélations observées aux corrélations partielles entre paires d'indicateurs, calculées en contrôlant tous les autres : une valeur proche de 1 signale que les indicateurs partagent une variance commune importante, tandis qu'une valeur inférieure à 0,60 déconseille la factorisation. L'indice a été calculé globalement, puis pour chaque indicateur pris isolément, de manière à repérer un indicateur qui serait insuffisamment corrélé aux autres pour appartenir à quelque dimension que ce soit. Le test de sphéricité de \textcite{bartlett50} complète ce diagnostic en écartant l'hypothèse nulle selon laquelle la matrice de corrélations serait une matrice identité, c'est-à-dire selon laquelle les indicateurs ne partageraient aucune corrélation exploitable ; sur un échantillon de cette taille, le test est presque toujours significatif et n'apporte donc qu'une confirmation, non une décision.
+
+Le nombre de facteurs n'est pas estimé par le modèle. Les critères usuels ne permettent pas de trancher. La décision repose donc sur un critère structurel, énoncé avant l'estimation afin qu'il ne puisse être ajusté à son résultat. Une solution n'est acceptable que si elle ne comporte aucun indicateur dépourvu de charge principale, aucun indicateur partagé entre deux dimensions, et aucun facteur portant moins de trois indicateurs propres.
+
+Les items ont ensuite été épurés de façon itérative selon la règle « .40 -- .30 -- .20 » proposée par \textcite{howard16} : un item n'est conservé que si sa charge principale dépasse .40, si sa charge secondaire reste inférieure à .30 et si l'écart entre les deux charges les plus élevées atteint au moins .20. Cette règle favorise une structure nette et interprétable, en ne retenant que les items qui contribuent clairement à un seul facteur et en limitant les charges croisées. Le retrait d'un indicateur modifie la matrice de corrélations sur laquelle les autres sont ensuite jugés : la procédure ne retire donc qu'un seul item par itération, celui dont l'indice de complexité de \textcite{hofmann78} est le plus élevé parmi les indicateurs en infraction, de manière à traiter en priorité le cas le moins tranché, puis réestime l'analyse factorielle sur les indicateurs restants. La neuvième itération atteint une solution stable. Neuf des trente-sept labels ont ainsi été éliminés, tous pour une charge croisée supérieure ou égale à .30, et s'ajoutent aux quatre écartés en amont de la boucle. Vingt-huit labels composent la solution retenue, répartis sur cinq dimensions.
+
 
 \subsection{ESEM}
 
-\section{Méthodologie du chapitre~\ref{ch:5}}
+L'analyse factorielle exploratoire indique combien de facteurs distinguer et quels indicateurs les composent, mais elle ne permet pas d'évaluer formellement si la structure obtenue reproduit la matrice de corrélations observée. L'analyse factorielle confirmatoire (CFA) comble ce manque, mais au prix d'imposer à chaque item de ne charger que sur un seul facteur et donc d'imposer aux facteurs d'être complètement indépendants les uns des autres. Cette contrainte ne peut pas être appliquée à des facteurs qui sont théoriquement supposés être corrélés.
 
-\section{Méthodologie du chapitre~\ref{ch:6}}
+
+La modélisation exploratoire par équations structurelles \parencite{asparouhov09} (ESEM) répond à ce dilemme en combinant les deux logiques. Comme l'analyse factorielle exploratoire, elle laisse chaque indicateur charger librement sur chaque facteur, par une rotation appliquée après une estimation initiale non contrainte, au lieu de fixer par hypothèse les charges secondaires à zéro. Comme un modèle d'équations structurelles, elle s'accompagne des indices d'ajustement global habituels, indice comparatif d'ajustement (CFI), indice de Tucker-Lewis (TLI), RMSEA et résidu quadratique moyen standardisé (SRMR), qui permettent de juger si la structure retenue reproduit la matrice observée, ce que l'analyse exploratoire seule ne permettait pas.
+
+La solution retenue à l'issue de la purification est réestimée dans ce cadre, sur le même échantillon de construction, au moyen d'une rotation cible construite à partir de la structure obtenue : chaque indicateur reçoit une charge libre sur le facteur qui le porte et une charge cible nulle, mais non contrainte, sur les autres. Cette cible n'impose donc rien ; elle oriente seulement la rotation vers une solution interprétable parmi les multiples solutions équivalentes que l'estimation non contrainte autorise. Pour vérifier que la structure ne dépend pas de cette orientation, le même modèle est réestimé avec une rotation geomin, qui ne reçoit aucune cible et minimise directement la complexité des charges. Les deux solutions sont comparées par le coefficient de congruence de Tucker, qui mesure la similarité de deux matrices de charges indépendamment de leur échelle. Le modèle est enfin comparé à sa version contrainte à une structure simple — les charges secondaires fixées à zéro à l'intérieur du même modèle ESEM, sans qu'une CFA distincte soit estimée, ce qui revient à lui imposer la contrainte qu'une CFA imposerait — afin d'évaluer, par l'écart de SRMR entre les deux versions, si les charges croisées observées dans l'analyse exploratoire relèvent de la structure des données ou d'un bruit d'estimation.
+
+La réplication proprement dite reprend enfin le modèle ESEM à rotation cible et l'ajuste sur l'échantillon de réserve, composé des 86\,514 verbatims du corpus analytique qui n'ont participé à aucune décision de sélection des indicateurs ou du nombre de dimensions. L'objectif n'est plus de rechercher une structure mais de vérifier si celle obtenue sur l'échantillon de construction se retrouve dans des données indépendantes ; les indices d'ajustement, les charges factorielles et la congruence de Tucker entre les deux échantillons en sont les critères.
+
+\subsection{Analyse temporelle de France Titres}
+\label{subsec:3.2.3}
+
+Afin d'évaluer la validité extérieure du modèle, l'administration France Titres - ANTS a été sélectionnée comme cas pratique pour deux raisons : c'est l'administration la plus représentée dans JDMA (la part médiane est d'environ 13\% du corpus), c'est une administration a vécu des choques exogènes représentant une opportunité particulière.
+
+Trois périodes ont été évaluées par séries temporelles interrompues (STI). Cette méthode permet d'identifier si un événement daté est associé à une rupture du niveau émotionnel ou à une modification de sa trajectoire temporelle, en distinguant la tendance préexistante, l'effet immédiat de l'événement et son effet durable. 
+
+
+\[
+Y_t=\beta_0+\beta_1Temps_t+\beta_2Intervention_t+\beta_3TempsAprès_t+\epsilon_t
+\] où $Y_t$ représente le score émotionnel moyen à la semaine $t$, $Temps_t$ la tendance temporelle avant intervention, $Intervention_t$ une variable indicatrice prenant la valeur 1 après l'événement étudié, et $TempsAprès_t$ le temps écoulé depuis l'intervention. Le coefficient $\beta_2$ mesure ainsi la rupture immédiate associée à l'événement, tandis que $\beta_3$ indique une éventuelle modification durable de la tendance.
+
+La méthode de Différence de Différences a été considérée mais en l'absence d'une autre administration suffisamment parallèle comme point de comparaison, elle a été rejetée.
+
+
+Ces trois périodes corresponde chacune à une augmentation ou une diminution soudaine et intense de la proportion des expériences que représente France Titres dans JDMA. Par ordre chronologique, ces périodes sont : \begin{itemize}
+\item La crise des délais de 2022, à la sortie de la période Covid et avec la réouverture des frontières, il y a eu une demande soudaine particulièrement haute de renouvellement de titres d'identité. France Titres n'était pas préparée et les délais pour obtenir un rendez-vous ont décollé.
+\item Une période sans choque particulier pour servir de contrôle.
+\item Suite à la crise de 2022 beaucoup d'investissement pour aider France Titres à faire face à la demande ont été réalisé. En 2024, ces investissement commencent à porter leurs fruits.
+\end{itemize}
+
+
+
+
+
+\section{Méthodologie du chapitre 5}
+
+Une fois la structure émotionnelle de JDMA identifiée, le chapitre~\ref{ch:5} enquête sur les déterminants potentiels des variations émotionnelle d'une expérience à une autre. Les données permettent d'étudier cinq aspects différents de l'expérience : \begin{itemize}
+\item L'auteur de l'expérience, est-ce la personne ayant vécu l'expérience ou un proche.
+\item L'administration, les différentes administrations gèrent des types de services, et des types de public très différents.
+\item La localisation, à l'échelle du département ou de la région et au sein d'une même administration.
+\item Le canal de contact, le moyen de communication entre l'usager et l'administration.
+\item La démarche, récemment le processus JDMA a intégré l'ajout systématique de la démarche dont parle l'expérience.
+\end{itemize}
+
+\subsection{différence par type d'auteur}
+Rejet de agent de médiation car pas assez de données
+
+Comparaison de distribution par kolmogorv smirnov test
+
+\subsection{Différence par réseau}
+
+L'analyse des effets de réseaux se déroule en quatre étapes. La première est le nettoyage de la base de données spécifiquement pour cette question. La deuxième est de vérifier la présence d'un effet d'administration. La troisième est de quantifier cet effet. Et enfin d'étudier ce qui d'une administration à une autre peut créer cet effet.
+
+\subsubsection{Nettoyage de la base de données}
+
+La base de données utilisées pour évaluer l'effet des administrations est de 149 835 expériences. C'est la base totale sans les 235 expériences attachée à une structure n'existant plus et sans les 11 000 expériences ciblant des administrations considérées comme Hors structure. Ce sont des administrations n'étant pas encore couvertes par JDMA. Cette base de donnée contient 55 administrations. A partir de la troisième étape seulement celles ciblées par au moins 200 expériences sont conservées soit 35 administrations et 149 235 expériences.
+
+La plateforme JDMA autorise un usager à cibler plusieurs administrations avec une même expérience. C'est le cas de 9~529 expériences, 9~013 concernent deux administrations et 516 en concernent trois. Cette particularité n'a pas été traitée de la même manière pour toute l'analyse. Pour la deuxième étape les interactions entre administrations ont été considéré comme une administration à part entière. L'interaction AGIRC-ARRCO x CNAV a été considérée comme une administration à part entière plutôt qu'assignée soit à AGIRC-ARRCO soit à la CNAV. À la quatrième étape l'administration a été recodée en matrice binaire et chaque administration concernée devient une variable afin de ne pas comptabiliser un même expérience plusieurs fois.  Les co-occurrences les plus fréquentes sont utilisées pour vérifier la robustesse.
+
+\subsubsection{Y a-t-il un effet d'administration ?}
+
+Une fois la base de donnée prête pour l'analyse, le modèle nul multiniveau à intercept aléatoire, ci-dessous, a été estimé séparément pour chacune des dimensions émotionnelles et les coefficients de corrélation intraclasse ont été utilisé pour vérifier la présence d'un effet d'administration avant d'aller plus loin. Ce modèle ne
+contient aucun prédicteur et décompose uniquement la variance totale entre une composante
+située au niveau des administrations et une composante résiduelle située au niveau des
+expériences :
+
+\begin{equation}
+Y_{ij} = \beta_0 + u_j + \epsilon_{ij}
+\end{equation}
+
+où $Y_{ij}$ représente le score émotionnel de l'expérience $i$ visant l'administration $j$,
+$\beta_0$ correspond à la moyenne générale de la dimension émotionnelle considérée,
+$u_j$ représente l'écart spécifique de l'administration $j$ autour de cette moyenne, et
+$\epsilon_{ij}$ désigne la variation propre à l'expérience individuelle.
+
+La proportion de variance attribuable aux différences entre administrations est évaluée
+à l'aide du coefficient de corrélation intraclasse (ICC), également appelé coefficient de
+partition de la variance :
+
+\begin{equation}
+ICC =
+\frac{\sigma^2_{\text{admin}}}
+{\sigma^2_{\text{admin}}+\sigma^2_{\text{résiduelle}}}
+\end{equation}
+
+Un ICC élevé indique que les expériences ciblant une même administration présentent des
+profils émotionnels plus similaires que les expériences ciblant des administrations
+différentes. À l'inverse, un ICC faible indique que les différences émotionnelles sont
+principalement situées au niveau des expériences individuelles.
+
+
+
+
+\subsubsection{Quel est cet effet ?}
+
+Afin d'identifier les réseaux administratifs associés à des profils émotionnels spécifiques, des modèles de régression linéaire ont été estimés séparément pour chacune des cinq dimensions émotionnelles. Étant donné qu'une même expérience peut cibler plusieurs réseaux administratifs, chaque réseau est représenté par une variable indicatrice introduite simultanément
+dans le modèle :
+
+\begin{equation}
+Y_i =
+\beta_0 +
+\sum_{j=1}^{J}\beta_j A_{ij}
++
+\epsilon_i
+\end{equation}
+
+où $Y_i$ représente le score émotionnel de l'expérience $i$, $\beta_0$ la moyenne
+attendue pour une expérience ne ciblant aucun des réseaux considérés, $A_{ij}$ une
+variable indicatrice indiquant si l'expérience $i$ mentionne le réseau administratif
+$j$, et $\beta_j$ l'association entre le réseau $j$ et la dimension émotionnelle
+considérée.
+
+
+\subsubsection{À quoi est dû cet effet ?}
+
+Pour comprendre ce qui distingue une administration d'une autre dans son influence sur les émotions, les administrations ont d'abord été rassemblées par clustering hiérarchique avec méthode de Ward pour regrouper les mêmes signature émotionnelles. Le nombre de cluster a été décidé en utilisant le score de silhouette comme guide. Puis, les clustering ont été interprétés qualitativement.
+
+
+\section{Méthodologie du chapitre 6}
 
 
 

@@ -575,6 +575,14 @@ for (nm in names(ANCRES)) {
 }
 stopifnot(!anyNA(noms_facteurs), !anyDuplicated(noms_facteurs))
 
+# Proportion de variance totale portée par chaque dimension.
+stopifnot(all(facteurs %in% colnames(efa_final$Vaccounted)))
+prop_var <- efa_final$Vaccounted["Proportion Var", facteurs]
+
+etiq_facteurs <- setNames(
+  sprintf("%s\n%.0f\u00a0%%", noms_facteurs[facteurs], 100 * prop_var),
+  facteurs)
+
 heat <- as.data.frame(Lf) %>%
   tibble::rownames_to_column("Item") %>%
   pivot_longer(-Item, names_to = "Facteur", values_to = "Loading") %>%
@@ -591,15 +599,15 @@ p_heat <- ggplot(heat, aes(Facteur, Item, fill = Loading)) +
   scale_fill_gradient2(low = "#2980b9", mid = "white", high = "#c0392b",
                        midpoint = 0, limits = c(-1, 1),
                        breaks = c(-1, -0.5, 0, 0.5, 1)) +
-  scale_x_discrete(position = "top", labels = noms_facteurs) +
+  scale_x_discrete(position = "top", labels = etiq_facteurs) +
   labs(x = NULL, y = NULL, fill = "Saturation",
        caption = paste0("Valeurs affichées au-delà de |", PARAMS$seuil_secondaire,
                         "|. Rotation oblimin, extraction minres, corrélations de Spearman.")) +
-  theme_minimal(base_size = 16) +
+  theme_minimal(base_size = 18) +
   theme(panel.grid = element_blank(),
-        axis.text.x.top = element_text(face = "bold", angle = 45,
-                                       hjust = 0, vjust = 0),
-        plot.caption = element_text(hjust = 0, colour = "grey40", size = 12))
+        axis.text.x = element_text(face = "bold", lineheight = 1.2),
+        plot.caption = element_text(hjust = 0, colour = "grey40", size = 12),
+        plot.margin = margin(t = 2, r = 2, b = 2, l = 2))
 
 p_heat
 ggsave(file.path(PARAMS$dossier_sorties, "heatmap_saturations.png"),
@@ -636,18 +644,17 @@ p_phi <- ggplot(phi_long, aes(F2, F1, fill = r)) +
   scale_x_discrete(labels = lab, position = "top") +
   scale_y_discrete(labels = lab, limits = rev(ordre_facteurs)) +
   coord_fixed() +
-  labs(x = NULL, y = NULL, fill = "r",
-       caption = "Le signe d'un facteur est arbitraire : seule l'intensité de la corrélation est interprétable.") +
+  labs(x = NULL, y = NULL, fill = "r") +
   theme_minimal(base_size = 14) +
   theme(panel.grid = element_blank(),
-        axis.text.x.top = element_text(face = "bold", angle = 45,
-                                       hjust = 0, vjust = 0),
-        axis.text.y = element_text(face = "bold"),
-        plot.caption = element_text(hjust = 0, colour = "grey40", size = 9))
+        axis.text.x.top = element_text(face = "bold", angle = 45, hjust = 0, vjust = 0),
+        axis.text.y = element_text(face = "bold", lineheight = 1.1),
+        plot.caption = element_text(hjust = 0, colour = "grey40", size = 9),
+        plot.margin = margin(t = 2, r = 2, b = 2, l = 2))
 
 p_phi
 ggsave(file.path(PARAMS$dossier_sorties, "heatmap_phi.png"),
-       plot = p_phi, width = 7.5, height = 6, dpi = 300, bg = "white")
+       plot = p_phi, width = 6.5, height = 5.5, dpi = 300, bg = "white")
 ```
 
 # Fiabilité et validité de chaque facteur {#sec-validite}
