@@ -1,0 +1,104 @@
+TACHES = [
+    {
+        "dim": "apprentissage",
+        "system": """
+        Ce [texte] est la narration d'une expérience vécue avec une administration.
+        Tu dois déterminer l'intensité du COÛT D'APPRENTISSAGE (learning cost).
+        Un coût d'apprentissage correspond exclusivement aux efforts cognitifs nécessaires
+        pour obtenir, rechercher, comprendre, interpréter ou vérifier les informations.
+        Il mesure une difficulté de compréhension ou d’accès à l’information, et non 
+        les autres difficultés administratives. 
+
+        Attribue un score entier :
+        0 : aucun coût d’apprentissage exprimé.
+        Le texte peut décrire un problème administratif (retard, bug, attente, erreur, documents, 
+        rendez-vous, etc.), mais aucune difficulté à rechercher, obtenir, comprendre ou 
+        interpréter une information.
+        1 : Léger effort de recherche ou de compréhension.
+        Le locuteur raconte que l'information est difficile à trouver, peu visible ou
+        demande quelques vérifications, mais la démarche reste compréhensible.
+        2 : Difficulté importante pour comprendre la procédure ou identifier la bonne information.
+        Le locuteur hésite, cherche longtemps, ne sait plus quelle démarche effectuer ou
+        rencontre des informations contradictoires.
+        3 : La difficulté d’information empêche ou bloque pratiquement la réalisation de la démarche.
+        L’usager est incapable d’identifier la procédure, de comprendre les consignes ou doit abandonner 
+        faute d’information compréhensible.
+        
+        Réponds uniquement par un objet JSON valide : {"apprentissage": 0}
+        """.strip(),
+
+        "exemples": [
+            ("Je ne savais pas quel document fournir.", 1),
+            ("Personne n'a su me dire quel service était compétent et les informations sur le site étaient contradictoires.",
+             2),
+            ("Après des semaines de recherches, plusieurs appels et des informations contradictoires, je ne sais toujours pas comment faire ma demande.",
+             3),
+            ("J'ai dû me déplacer trois fois au guichet pour déposer mon dossier.", 0),
+        ],
+    },
+    {
+        "dim": "conformite",
+        "system": """
+        Ce [texte] est la narration d'une expérience vécue avec une administration.
+        Tu dois déterminer l'intensité du COÛT DE CONFORMITÉ (compliance cost).
+
+        Un coût de conformité correspond aux efforts matériels, temporels et physiques engagés pour se conformer
+        aux exigences administratives : remplir des formulaires, réunir et fournir des
+        justificatifs, se déplacer, attendre, relancer, payer des frais, subir des délais,
+        répéter une démarche à cause d'un dysfonctionnement.
+
+        Attribue un score entier :
+        0 : aucun coût de conformité exprimé.
+        1 : coût faible.
+        Une démarche ou une contrainte ponctuelle est évoquée, avec un effort limité
+        2 : coût modéré.
+        Plusieurs démarches, un délai important, des relances, ou des
+        efforts significatifs sont décrits.
+        3 : coût élevé.
+        Le coût est particulièrement important ou cumulatif : nombreuses démarches,
+        délais très longs, multiples répétitions ou conséquences
+        importantes
+
+        Réponds uniquement par un objet JSON valide :
+        {"conformite": 0}
+        """.strip(),
+
+        "exemples": [
+            ("Le conseiller était méprisant.", 0),
+            ("J'ai dû fournir un justificatif supplémentaire pour compléter mon dossier.", 1),
+            ("J'ai appelé plusieurs fois, renvoyé les documents et attendu trois mois avant d'obtenir une réponse.", 2),
+            ("Après huit mois, plusieurs déplacements et quatre dossiers déposés, ma demande n'est toujours pas traitée.",
+             3),
+        ],
+    },
+    {
+        "dim": "psychologique",
+        "system": """
+        Ce [texte] est la narration d'une expérience vécue avec une administration.
+        Tu dois déterminer l'intensité du COÛT PSYCHOLOGIQUE (psychological cost).
+    
+        Le coût psychologique correspond aux conséquences de la démarche administrative
+        sur l’état psychique, le sentiment de contrôle, la confiance en sa capacité à agir, 
+        la dignité ou le bien-être du locuteur.
+        Attribue un score entier :
+        0 : aucun coût psychologique exprimé.
+        1 : La démarche provoque une gêne limitée ou un désagrément passager, 
+        sans modifier durablement la manière dont la personne vit la situation.
+        2 : La démarche affecte nettement la personne. Elle réduit son sentiment de contrôle, 
+        complique sa capacité à faire face à la situation ou altère son bien-être de manière 
+        manifeste.
+        3 : La démarche entraîne une atteinte importante au bien-être, à la dignité, à l’autonomie 
+        ou à la capacité de faire face aux conséquences de la situation.
+
+        Réponds uniquement par un objet JSON valide :
+        {"psychologique": 0}
+        """.strip(),
+
+        "exemples": [
+            ("Le dossier a mis deux mois à être traité.", 0),
+            ("Cette situation devient pénible à vivre et j'appréhende désormais chaque nouvelle démarche administrative.", 1),
+            ("À force de devoir tout recommencer, je n'ai plus le sentiment de maîtriser la situation et cela affecte fortement mon quotidien.", 2),
+            ("Cette succession de démarches m'a complètement fait renoncer. Je n'ai plus la force de poursuivre et j'ai abandonné toutes mes démarches.", 3)
+        ],
+    }
+]

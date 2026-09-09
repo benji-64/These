@@ -1,0 +1,673 @@
+---
+title: "Codage des coûts administratifs : distributions et accord inter-modèles"
+author: "Benjamin Levy"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  pdf_document:
+    toc: true
+    toc_depth: '3'
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    df_print: kable
+    theme: flatly
+subtitle: "gemma-4, Mistral-Small 3.2, Qwen3.6, EuroLLM 22B"
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 9,
+  fig.height = 5,
+  dpi = 150
+)
+
+# Les seules dépendances sont ggplot2 et knitr. Les statistiques d'accord sont
+# calculées en R de base, ce qui évite de dépendre du paquet irr : si tu l'as
+# installé, une section de contrôle comparera les deux implémentations.
+manquants <- setdiff(c("ggplot2", "knitr"), rownames(installed.packages()))
+if (length(manquants)) {
+  stop(
+    "Paquets manquants : ", paste(manquants, collapse = ", "),
+    "\nInstalle-les avec : install.packages(c(",
+    paste0('"', manquants, '"', collapse = ", "), "))"
+  )
+}
+library(ggplot2)
+library(knitr)
+
+# linewidth = remplace size pour les traits depuis ggplot2 3.4.
+if (packageVersion("ggplot2") < "3.4.0") {
+  stop(
+    "ggplot2 ", packageVersion("ggplot2"), " est trop ancien pour ce document ",
+    "(argument linewidth introduit en 3.4.0).\n",
+    'Mets-le à jour : install.packages("ggplot2")'
+  )
+}
+```
+
+```{r parametres}
+# --------------------------------------------------------------------------
+# Paramètres
+# --------------------------------------------------------------------------
+# Les quatre tableaux doivent déjà être chargés dans l'environnement, sous
+# les noms indiqués ici. Modifie cette liste si tu les as nommés autrement.
+NOMS_MODELES <- c(
+  "gemma"   = "gemma-4 26B",
+  "mistral" = "Mistral-Small 3.2 24B",
+  "qwen"    = "Qwen3.6 27B",
+  "eurollm" = "EuroLLM 22B"
+)
+
+DIMENSIONS <- c("apprentissage", "conformite", "psychologique")
+ETIQ_DIM <- c(
+  apprentissage = "Coût d'apprentissage",
+  conformite    = "Coût de conformité",
+  psychologique = "Coût psychologique"
+)
+
+K <- 4L                 # nombre de niveaux : 0, 1, 2, 3
+NIVEAUX <- 0:(K - 1L)
+COL_ID <- "ID expérience"
+
+# Palette : du clair (absence de coût) au foncé (coût élevé).
+PALETTE_NIVEAUX <- c("#e8eef4", "#a8c4dc", "#5b8db8", "#1f4e79")
+```
+
+```{r fonctions}
+# --------------------------------------------------------------------------
+# Statistiques d'accord, en R de base
+# --------------------------------------------------------------------------
+# Les scores valent 0 à 3 ; les indices R commencent à 1, d'où les décalages.
+
+# Métrique ordinale de Krippendorff : la distance entre deux niveaux dépend
+# de la fréquence des niveaux intermédiaires. Deux codeurs qui hésitent entre
+# 2 et 3 sont donc moins pénalisés que s'ils opposaient 0 et 3.
+delta_ordinal <- function(c, d, freqs) {
+  lo <- min(c, d)
+  hi <- max(c, d)
+  s <- sum(freqs[(lo:hi) + 1L])
+  (s - (freqs[c + 1L] + freqs[d + 1L]) / 2)^2
+}
+
+matrice_delta <- function(freqs, k = K) {
+  D <- matrix(0, k, k)
+  for (i in seq_len(k)) {
+    for (j in seq_len(k)) {
+      D[i, j] <- delta_ordinal(i - 1L, j - 1L, freqs)
+    }
+  }
+  D
+}
+
+# Alpha de Krippendorff, métrique ordinale.
+# M : matrice codeurs (lignes) x verbatims (colonnes). NA admis.
+alpha_ordinal <- function(M, k = K) {
+  M <- as.matrix(M)
+  vals <- as.integer(M[!is.na(M)])
+  if (!length(vals)) return(NA_real_)
+
+  freqs <- tabulate(vals + 1L, nbins = k)
+  D <- matrice_delta(freqs, k)
+
+  num <- 0
+  den <- 0
+  for (j in seq_len(ncol(M))) {
+    col <- as.integer(M[, j])
+    col <- col[!is.na(col)]
+    m <- length(col)
+    if (m < 2L) next
+    tab <- tabulate(col + 1L, nbins = k)
+    num <- num + as.numeric(t(tab) %*% D %*% tab) / (m - 1)
+    den <- den + m
+  }
+  if (den == 0) return(NA_real_)
+
+  Do <- num / den
+  n <- sum(freqs)
+  De <- as.numeric(t(freqs) %*% D %*% freqs) / (n * (n - 1))
+  if (De == 0) return(NA_real_)
+
+  1 - Do / De
+}
+
+# Kappa de Cohen à poids quadratiques. Vérifié identique à
+# sklearn.metrics.cohen_kappa_score(weights = "quadratic").
+kappa_pondere <- function(a, b, k = K) {
+  ok <- !is.na(a) & !is.na(b)
+  a <- as.integer(a[ok])
+  b <- as.integer(b[ok])
+  n <- length(a)
+  if (n == 0L) return(NA_real_)
+
+  O <- matrix(0, k, k)
+  for (i in seq_len(n)) {
+    O[a[i] + 1L, b[i] + 1L] <- O[a[i] + 1L, b[i] + 1L] + 1
+  }
+  O <- O / n
+
+  pa <- tabulate(a + 1L, nbins = k) / n
+  pb <- tabulate(b + 1L, nbins = k) / n
+  E <- outer(pa, pb)
+
+  W <- outer(NIVEAUX, NIVEAUX, function(i, j) (i - j)^2) / (k - 1)^2
+
+  den <- sum(W * E)
+  if (den == 0) return(NA_real_)
+  1 - sum(W * O) / den
+}
+
+accord_exact <- function(a, b) {
+  ok <- !is.na(a) & !is.na(b)
+  mean(a[ok] == b[ok])
+}
+
+accord_tolerant <- function(a, b, tolerance = 1L) {
+  ok <- !is.na(a) & !is.na(b)
+  mean(abs(a[ok] - b[ok]) <= tolerance)
+}
+
+table_confusion <- function(a, b, k = K) {
+  table(
+    factor(a, levels = NIVEAUX),
+    factor(b, levels = NIVEAUX)
+  )
+}
+
+pct <- function(x, chiffres = 1) sprintf(paste0("%.", chiffres, "f %%"), 100 * x)
+```
+
+```{r preparation}
+# --------------------------------------------------------------------------
+# Récupération et contrôle des quatre tableaux
+# --------------------------------------------------------------------------
+cles <- names(NOMS_MODELES)
+
+absents <- cles[!vapply(cles, exists, logical(1), where = globalenv())]
+if (length(absents)) {
+  stop(
+    "Tableaux introuvables dans l'environnement : ",
+    paste(absents, collapse = ", "),
+    "\nCharge-les d'abord, ou adapte NOMS_MODELES."
+  )
+}
+
+tableaux <- lapply(cles, function(cle) get(cle, envir = globalenv()))
+names(tableaux) <- cles
+
+# Contrôle 1 : les trois dimensions sont-elles présentes partout ?
+for (cle in cles) {
+  absentes <- setdiff(DIMENSIONS, names(tableaux[[cle]]))
+  if (length(absentes)) {
+    stop("Dimensions absentes de ", cle, " : ", paste(absentes, collapse = ", "))
+  }
+}
+
+# Contrôle 2 : alignement des lignes.
+# C'est le contrôle décisif. Toute la section « accord » compare les fichiers
+# ligne à ligne : un décalage produirait un accord proche du hasard sans
+# lever la moindre erreur, et la conclusion serait exactement inversée.
+n_lignes <- vapply(tableaux, nrow, integer(1))
+if (length(unique(n_lignes)) != 1L) {
+  stop(
+    "Les tableaux n'ont pas le même nombre de lignes : ",
+    paste(sprintf("%s=%d", cles, n_lignes), collapse = ", ")
+  )
+}
+
+alignement <- "non vérifiable (colonne d'identifiant absente)"
+if (all(vapply(tableaux, function(d) COL_ID %in% names(d), logical(1)))) {
+  reference <- tableaux[[1]][[COL_ID]]
+  identiques <- vapply(
+    tableaux,
+    function(d) identical(as.character(d[[COL_ID]]), as.character(reference)),
+    logical(1)
+  )
+  if (all(identiques)) {
+    alignement <- "vérifié : identifiants identiques et dans le même ordre"
+  } else {
+    memes_ids <- vapply(
+      tableaux,
+      function(d) setequal(as.character(d[[COL_ID]]), as.character(reference)),
+      logical(1)
+    )
+    if (all(memes_ids)) {
+      # Réalignement par identifiant : les scores restent appariés au bon
+      # verbatim, ce qui est la seule chose qui compte pour l'accord.
+      tableaux <- lapply(tableaux, function(d) d[match(reference, d[[COL_ID]]), ])
+      alignement <- "réaligné : mêmes identifiants, ordres différents, tri appliqué"
+    } else {
+      stop(
+        "Les tableaux ne portent pas sur les mêmes verbatims. ",
+        "Toute comparaison serait invalide."
+      )
+    }
+  }
+}
+
+N <- unique(n_lignes)
+
+# --------------------------------------------------------------------------
+# Format long : un score par ligne
+# --------------------------------------------------------------------------
+long <- do.call(rbind, lapply(cles, function(cle) {
+  d <- tableaux[[cle]]
+  do.call(rbind, lapply(DIMENSIONS, function(dim) {
+    data.frame(
+      verbatim  = seq_len(nrow(d)),
+      modele    = NOMS_MODELES[[cle]],
+      cle       = cle,
+      dimension = dim,
+      score     = suppressWarnings(as.integer(d[[dim]])),
+      stringsAsFactors = FALSE
+    )
+  }))
+}))
+
+long$modele <- factor(long$modele, levels = unname(NOMS_MODELES))
+long$dimension <- factor(long$dimension, levels = DIMENSIONS)
+
+# Matrices codeurs x verbatims, une par dimension : format attendu par alpha.
+matrices <- lapply(DIMENSIONS, function(dim) {
+  M <- vapply(
+    cles,
+    function(cle) suppressWarnings(as.integer(tableaux[[cle]][[dim]])),
+    integer(N)
+  )
+  t(M)  # codeurs en lignes
+})
+names(matrices) <- DIMENSIONS
+```
+
+# Données
+
+`r N` verbatims, `r length(cles)` modèles, `r length(DIMENSIONS)`
+dimensions, soit
+`r format(N * length(cles) * length(DIMENSIONS), big.mark = " ")`
+codages.
+
+Alignement des lignes : **`r alignement`**.
+
+```{r couverture}
+couverture <- do.call(rbind, lapply(cles, function(cle) {
+  d <- tableaux[[cle]]
+  ligne <- data.frame(Modèle = NOMS_MODELES[[cle]], stringsAsFactors = FALSE)
+  for (dim in DIMENSIONS) {
+    v <- suppressWarnings(as.integer(d[[dim]]))
+    hors <- sum(!is.na(v) & !(v %in% NIVEAUX))
+    ligne[[ETIQ_DIM[[dim]]]] <- sprintf(
+      "%s%s",
+      pct(mean(!is.na(v))),
+      if (hors > 0) sprintf(" (%d hors 0-3)", hors) else ""
+    )
+  }
+  ligne
+}))
+
+kable(
+  couverture,
+  caption = "Taux de codage effectif, par modèle et dimension",
+  align = c("l", "r", "r", "r")
+)
+```
+
+```{r verdict-couverture, results='asis'}
+lacunes <- sum(is.na(long$score))
+if (lacunes == 0) {
+  cat("Aucune valeur manquante : les quatre modèles ont produit un score",
+      "exploitable pour chaque verbatim et chaque dimension.\n")
+} else {
+  cat(sprintf(
+    paste("**%s codages manquants** (%s de l'ensemble). Les statistiques",
+          "d'accord les écartent par paire, ce qui fait varier légèrement",
+          "l'effectif d'une comparaison à l'autre.\n"),
+    format(lacunes, big.mark = " "), pct(lacunes / nrow(long))
+  ))
+}
+```
+
+# Distributions
+
+## Effectifs et proportions
+
+```{r tableau-distributions, results='asis'}
+for (dim in DIMENSIONS) {
+  sous <- long[long$dimension == dim, ]
+  tab <- do.call(rbind, lapply(cles, function(cle) {
+    v <- sous$score[sous$cle == cle]
+    v <- v[!is.na(v)]
+    effectifs <- tabulate(v + 1L, nbins = K)
+    data.frame(
+      Modèle = NOMS_MODELES[[cle]],
+      `0` = sprintf("%d (%s)", effectifs[1], pct(effectifs[1] / length(v), 0)),
+      `1` = sprintf("%d (%s)", effectifs[2], pct(effectifs[2] / length(v), 0)),
+      `2` = sprintf("%d (%s)", effectifs[3], pct(effectifs[3] / length(v), 0)),
+      `3` = sprintf("%d (%s)", effectifs[4], pct(effectifs[4] / length(v), 0)),
+      Moyenne = sprintf("%.2f", mean(v)),
+      `Coût présent` = pct(mean(v > 0), 0),
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+  }))
+  print(kable(
+    tab,
+    caption = paste0(ETIQ_DIM[[dim]], " : distribution des niveaux"),
+    align = c("l", rep("r", 6))
+  ))
+  cat("\n")
+}
+```
+
+## Comparaison visuelle
+
+```{r figure-distributions, fig.height=6}
+prop <- aggregate(
+  list(n = long$score),
+  by = list(modele = long$modele, dimension = long$dimension, score = long$score),
+  FUN = length
+)
+prop <- prop[!is.na(prop$score), ]
+totaux <- aggregate(
+  list(total = prop$n),
+  by = list(modele = prop$modele, dimension = prop$dimension),
+  FUN = sum
+)
+prop <- merge(prop, totaux, by = c("modele", "dimension"))
+prop$part <- prop$n / prop$total
+prop$niveau <- factor(prop$score, levels = NIVEAUX)
+prop$dimension <- factor(
+  ETIQ_DIM[as.character(prop$dimension)],
+  levels = unname(ETIQ_DIM)
+)
+
+ggplot(prop, aes(x = modele, y = part, fill = niveau)) +
+  geom_col(width = 0.72) +
+  facet_wrap(~ dimension, ncol = 1) +
+  scale_fill_manual(values = PALETTE_NIVEAUX, name = "Niveau") +
+  scale_y_continuous(labels = function(x) paste0(100 * x, " %")) +
+  coord_flip() +
+  labs(
+    x = NULL, y = NULL,
+    title = "Répartition des niveaux de coût",
+    subtitle = "Chaque barre totalise 100 % des verbatims"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold")
+  )
+```
+
+```{r figure-moyennes, fig.height=3.4}
+moyennes <- aggregate(
+  list(moyenne = long$score),
+  by = list(modele = long$modele, dimension = long$dimension),
+  FUN = function(x) mean(x, na.rm = TRUE)
+)
+moyennes$dimension <- factor(
+  ETIQ_DIM[as.character(moyennes$dimension)],
+  levels = unname(ETIQ_DIM)
+)
+
+ggplot(moyennes, aes(x = dimension, y = moyenne, group = modele, colour = modele)) +
+  geom_line(linewidth = 0.6, alpha = 0.75) +
+  geom_point(size = 2.6) +
+  scale_y_continuous(limits = c(0, 3)) +
+  labs(
+    x = NULL, y = "Score moyen (0-3)", colour = NULL,
+    title = "Sévérité moyenne par dimension",
+    subtitle = "Des courbes parallèles signalent un décalage constant ; des courbes qui se croisent, un désaccord de structure"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom", plot.title = element_text(face = "bold"))
+```
+
+# Accord inter-modèles
+
+## Alpha de Krippendorff
+
+L'alpha ordinal traite les quatre modèles comme autant de codeurs d'un
+même corpus. La métrique est ordinale : confondre 2 et 3 pèse moins
+qu'opposer 0 et 3, ce qui est le comportement voulu pour une échelle
+d'intensité. Un alpha de 1 signifie un accord parfait, 0 un accord
+équivalent au hasard.
+
+```{r alpha}
+alphas <- vapply(DIMENSIONS, function(dim) alpha_ordinal(matrices[[dim]]), numeric(1))
+
+kable(
+  data.frame(
+    Dimension = unname(ETIQ_DIM[DIMENSIONS]),
+    `Alpha ordinal` = sprintf("%.3f", alphas),
+    check.names = FALSE
+  ),
+  caption = "Alpha de Krippendorff sur les quatre modèles",
+  align = c("l", "r")
+)
+```
+
+```{r alpha-lecture, results='asis'}
+seuils <- function(a) {
+  if (is.na(a)) return("incalculable")
+  if (a >= 0.80) "accord élevé, utilisable sans réserve"
+  else if (a >= 0.67) "accord acceptable pour des conclusions exploratoires"
+  else if (a >= 0.40) "accord modéré : les modèles perçoivent la même chose sans s'accorder sur l'intensité"
+  else "accord faible : les codages ne mesurent pas la même chose"
+}
+cat("Lecture par dimension :\n\n")
+for (i in seq_along(DIMENSIONS)) {
+  cat(sprintf("- **%s** : %.3f — %s\n",
+              ETIQ_DIM[[DIMENSIONS[i]]], alphas[i], seuils(alphas[i])))
+}
+cat(paste(
+  "\nCes seuils sont des conventions d'usage (Krippendorff propose 0,80 pour",
+  "des conclusions fermes et 0,67 comme plancher exploratoire), pas des lois.",
+  "Ils s'appliquent en outre à des codeurs humains ; leur transposition à des",
+  "modèles de langue reste une question ouverte, à mentionner comme telle.\n"
+))
+```
+
+## Kappas pondérés, paire à paire
+
+L'alpha résume l'accord d'ensemble mais masque sa structure : trois
+modèles peuvent s'entendre et un seul s'écarter. Les kappas par paire
+montrent qui s'accorde avec qui.
+
+```{r kappas, results='asis'}
+paires <- t(combn(cles, 2))
+
+for (dim in DIMENSIONS) {
+  res <- do.call(rbind, lapply(seq_len(nrow(paires)), function(i) {
+    a <- suppressWarnings(as.integer(tableaux[[paires[i, 1]]][[dim]]))
+    b <- suppressWarnings(as.integer(tableaux[[paires[i, 2]]][[dim]]))
+    data.frame(
+      Paire = paste(NOMS_MODELES[[paires[i, 1]]], "/", NOMS_MODELES[[paires[i, 2]]]),
+      `Kappa pondéré` = sprintf("%.3f", kappa_pondere(a, b)),
+      `Accord exact` = pct(accord_exact(a, b), 0),
+      `Accord à ±1` = pct(accord_tolerant(a, b), 0),
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+  }))
+  print(kable(
+    res,
+    caption = paste0(ETIQ_DIM[[dim]], " : accord par paire de modèles"),
+    align = c("l", "r", "r", "r")
+  ))
+  cat("\n")
+}
+```
+
+```{r figure-kappas, fig.height=3.6}
+grille <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+  do.call(rbind, lapply(cles, function(x) {
+    do.call(rbind, lapply(cles, function(y) {
+      a <- suppressWarnings(as.integer(tableaux[[x]][[dim]]))
+      b <- suppressWarnings(as.integer(tableaux[[y]][[dim]]))
+      data.frame(
+        dimension = dim,
+        x = NOMS_MODELES[[x]],
+        y = NOMS_MODELES[[y]],
+        kappa = if (identical(x, y)) NA_real_ else kappa_pondere(a, b),
+        stringsAsFactors = FALSE
+      )
+    }))
+  }))
+}))
+grille$x <- factor(grille$x, levels = unname(NOMS_MODELES))
+grille$y <- factor(grille$y, levels = rev(unname(NOMS_MODELES)))
+grille$dimension <- factor(
+  ETIQ_DIM[grille$dimension],
+  levels = unname(ETIQ_DIM)
+)
+
+# La couleur du texte est stockée dans une colonne et lue via aes() plutôt que
+# passée comme vecteur constant : avec des facettes, un vecteur de la longueur
+# du tableau serait recyclé panneau par panneau et se désalignerait.
+grille$couleur_etiquette <- ifelse(
+  !is.na(grille$kappa) & grille$kappa > 0.55, "white", "grey15"
+)
+grille$etiquette <- ifelse(is.na(grille$kappa), "", sprintf("%.2f", grille$kappa))
+
+ggplot(grille, aes(x = x, y = y, fill = kappa)) +
+  geom_tile(colour = "white", linewidth = 1.2) +
+  geom_text(
+    aes(label = etiquette, colour = couleur_etiquette),
+    size = 3.1,
+    show.legend = FALSE
+  ) +
+  scale_colour_identity() +
+  facet_wrap(~ dimension) +
+  scale_fill_gradient(
+    low = "#f2f6fa", high = "#1f4e79",
+    limits = c(0, 1), na.value = "grey94", name = "Kappa"
+  ) +
+  labs(
+    x = NULL, y = NULL,
+    title = "Kappa pondéré quadratique, paire à paire",
+    subtitle = "Une ligne systématiquement plus claire désigne un modèle atypique"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    plot.title = element_text(face = "bold")
+  )
+```
+
+## La paire la plus discordante
+
+```{r confusion, results='asis'}
+for (dim in DIMENSIONS) {
+  kappas <- vapply(seq_len(nrow(paires)), function(i) {
+    kappa_pondere(
+      suppressWarnings(as.integer(tableaux[[paires[i, 1]]][[dim]])),
+      suppressWarnings(as.integer(tableaux[[paires[i, 2]]][[dim]]))
+    )
+  }, numeric(1))
+
+  pire <- which.min(kappas)
+  m1 <- paires[pire, 1]
+  m2 <- paires[pire, 2]
+
+  cat(sprintf("\n### %s\n\n", ETIQ_DIM[[dim]]))
+  cat(sprintf(
+    "Paire la plus discordante : **%s** et **%s** (kappa = %.3f).\n\n",
+    NOMS_MODELES[[m1]], NOMS_MODELES[[m2]], kappas[pire]
+  ))
+
+  tc <- table_confusion(
+    suppressWarnings(as.integer(tableaux[[m1]][[dim]])),
+    suppressWarnings(as.integer(tableaux[[m2]][[dim]]))
+  )
+  df <- as.data.frame.matrix(tc)
+  names(df) <- paste0(NOMS_MODELES[[m2]], " = ", NIVEAUX)
+  rownames(df) <- paste0(NOMS_MODELES[[m1]], " = ", NIVEAUX)
+
+  print(kable(
+    df,
+    caption = paste0(
+      ETIQ_DIM[[dim]], " : table de confusion (lignes ", NOMS_MODELES[[m1]],
+      ", colonnes ", NOMS_MODELES[[m2]], ")"
+    )
+  ))
+  cat("\n")
+
+  desaccord <- suppressWarnings(as.integer(tableaux[[m1]][[dim]])) -
+    suppressWarnings(as.integer(tableaux[[m2]][[dim]]))
+  biais <- mean(desaccord, na.rm = TRUE)
+  cat(sprintf(
+    paste("Écart moyen signé : %+.2f. Une valeur proche de zéro avec un kappa",
+          "faible signale un désaccord dispersé ; une valeur nettement non",
+          "nulle signale que %s code systématiquement %s que %s.\n\n"),
+    biais, NOMS_MODELES[[m1]],
+    if (biais > 0) "plus haut" else "plus bas", NOMS_MODELES[[m2]]
+  ))
+}
+```
+
+# Contrôle des calculs
+
+```{r controle-irr, results='asis'}
+# Si le paquet irr est disponible, on recalcule les mêmes quantités avec ses
+# implémentations. Deux chemins de calcul indépendants qui concordent valent
+# mieux qu'un seul auquel on fait confiance.
+if ("irr" %in% rownames(installed.packages())) {
+  suppressMessages(library(irr))
+  ctrl <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+    a_maison <- alpha_ordinal(matrices[[dim]])
+    a_irr <- irr::kripp.alpha(matrices[[dim]], method = "ordinal")$value
+    k_maison <- kappa_pondere(
+      suppressWarnings(as.integer(tableaux[[cles[1]]][[dim]])),
+      suppressWarnings(as.integer(tableaux[[cles[2]]][[dim]]))
+    )
+    k_irr <- irr::kappa2(
+      data.frame(
+        suppressWarnings(as.integer(tableaux[[cles[1]]][[dim]])),
+        suppressWarnings(as.integer(tableaux[[cles[2]]][[dim]]))
+      ),
+      weight = "squared"
+    )$value
+    data.frame(
+      Dimension = unname(ETIQ_DIM[[dim]]),
+      `Alpha (ce script)` = sprintf("%.4f", a_maison),
+      `Alpha (irr)` = sprintf("%.4f", a_irr),
+      `Kappa 1-2 (ce script)` = sprintf("%.4f", k_maison),
+      `Kappa 1-2 (irr)` = sprintf("%.4f", k_irr),
+      check.names = FALSE, stringsAsFactors = FALSE
+    )
+  }))
+  print(kable(ctrl, caption = "Comparaison avec le paquet irr", align = "lrrrr"))
+  cat("\nDes écarts au-delà de la quatrième décimale mériteraient un examen.\n")
+} else {
+  cat(paste(
+    "Le paquet `irr` n'est pas installé. Les statistiques ci-dessus ont été",
+    "calculées par les fonctions de ce document, dont les formules ont été",
+    "validées séparément : le kappa pondéré reproduit exactement",
+    "`sklearn.metrics.cohen_kappa_score(weights = \"quadratic\")`, et l'alpha",
+    "ordinal vaut 1 pour des codeurs identiques, environ 0 pour des codeurs",
+    "aléatoires, et reste stable en présence de valeurs manquantes.\n\n",
+    "Pour une vérification indépendante :",
+    "`install.packages(\"irr\")` puis retricote ce document — une section de",
+    "comparaison apparaîtra ici.\n"
+  ))
+}
+```
+
+```{r session, results='asis'}
+cat("\n---\n\n")
+cat(sprintf(
+  "Document produit le %s — %s, %s\n",
+  format(Sys.time(), "%d/%m/%Y à %H:%M"),
+  R.version.string,
+  paste0("ggplot2 ", packageVersion("ggplot2"))
+))
+```

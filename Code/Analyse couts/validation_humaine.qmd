@@ -1,0 +1,910 @@
+---
+title: "Validation du codage automatique"
+subtitle: "Les quatre modèles face à un codage humain de référence"
+author: "Benjamin Levy"
+date: today
+date-format: "D MMMM YYYY"
+lang: fr
+number-sections: true
+toc: true
+toc-depth: 3
+format:
+  html:
+    theme: flatly
+    embed-resources: true
+    fig-width: 9
+    fig-height: 5
+    fig-dpi: 200
+  pdf:
+    documentclass: scrartcl
+    papersize: a4
+    geometry:
+      - top=25mm
+      - bottom=25mm
+      - left=25mm
+      - right=25mm
+    fig-width: 7
+    fig-height: 4.2
+    fig-pos: "H"
+  docx:
+    fig-width: 7
+    fig-height: 4.2
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+for (pkg in c("ggplot2", "knitr")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop(
+      "Paquet manquant : ", pkg,
+      '\nInstalle-le avec : install.packages("', pkg, '")'
+    )
+  }
+}
+library(ggplot2)
+library(knitr)
+
+if (packageVersion("ggplot2") < "3.4.0") {
+  stop(
+    "ggplot2 ", packageVersion("ggplot2"), " est trop ancien ",
+    "(linewidth introduit en 3.4.0)."
+  )
+}
+```
+
+```{r}
+#| label: parametres
+
+DOSSIER_DONNEES <- "."
+
+FICHIER_HUMAIN <- "annotationA1.xlsx"
+FEUILLE_HUMAIN <- 1
+
+FICHIERS <- c(
+  "gemma"   = "JDMA_couts_10000__gemma4_26b_a4b.csv",
+  "mistral" = "JDMA_couts_10000__mistral_small_3_2_24b.csv",
+  "qwen"    = "JDMA_couts_10000__qwen3_6_27b.csv",
+  "eurollm" = "JDMA_couts_10000__eurollm_22b_instruct_2512.csv"
+)
+
+NOMS_MODELES <- c(
+  "gemma"   = "gemma-4 26B",
+  "mistral" = "Mistral-Small 3.2 24B",
+  "qwen"    = "Qwen3.6 27B",
+  "eurollm" = "EuroLLM 22B"
+)
+
+NOMS_COURTS <- c(
+  "gemma"   = "gemma-4",
+  "mistral" = "Mistral 3.2",
+  "qwen"    = "Qwen3.6",
+  "eurollm" = "EuroLLM",
+  "consensus" = "Consensus"
+)
+
+DIMENSIONS <- c("apprentissage", "conformite", "psychologique")
+ETIQ_DIM <- c(
+  apprentissage = "Coût d'apprentissage",
+  conformite    = "Coût de conformité",
+  psychologique = "Coût psychologique"
+)
+
+K <- 4L
+NIVEAUX <- 0:(K - 1L)
+COL_ID <- "ID expérience"
+COL_TEXTE <- "Description"
+
+# Rééchantillonnages pour les intervalles de confiance. À n ≈ 70, ils sont la
+# partie la plus importante du rapport : sans eux, on classerait les modèles
+# sur des écarts que l'échantillon ne permet pas de distinguer.
+N_BOOTSTRAP <- 4000
+GRAINE <- 20260730
+
+PALETTE_NIVEAUX <- c("#e8eef4", "#a8c4dc", "#5b8db8", "#1f4e79")
+```
+
+```{r}
+#| label: fonctions
+
+pct_compact <- function(x, chiffres = 0) {
+  sprintf(paste0("%.", chiffres, "f%%"), 100 * x)
+}
+
+# En LaTeX, « % » ouvre un commentaire : dans du texte, il faut le protéger.
+pct_txt <- function(x, chiffres = 1) {
+  s <- sprintf(paste0("%.", chiffres, "f"), 100 * x)
+  if (knitr::is_latex_output()) paste0(s, " \\%") else paste0(s, " %")
+}
+
+emettre <- function(x, ...) {
+  cat("\n\n")
+  cat(knitr::kable(x, escape = TRUE, booktabs = TRUE, ...), sep = "\n")
+  cat("\n\n")
+}
+
+# Kappa de Cohen à poids quadratiques. Formule vérifiée identique à
+# sklearn.metrics.cohen_kappa_score(weights = "quadratic") et au kappa2()
+# du paquet irr.
+kappa_pondere <- function(a, b, k = K) {
+  ok <- !is.na(a) & !is.na(b)
+  a <- as.integer(a[ok])
+  b <- as.integer(b[ok])
+  n <- length(a)
+  if (n == 0L) return(NA_real_)
+
+  O <- matrix(0, k, k)
+  for (i in seq_len(n)) {
+    O[a[i] + 1L, b[i] + 1L] <- O[a[i] + 1L, b[i] + 1L] + 1
+  }
+  O <- O / n
+
+  pa <- tabulate(a + 1L, nbins = k) / n
+  pb <- tabulate(b + 1L, nbins = k) / n
+  E <- outer(pa, pb)
+  W <- outer(NIVEAUX, NIVEAUX, function(i, j) (i - j)^2) / (k - 1)^2
+
+  den <- sum(W * E)
+  if (den == 0) return(NA_real_)
+  1 - sum(W * O) / den
+}
+
+# Intervalle de confiance par bootstrap sur les verbatims.
+# Un tirage peut tomber sur un échantillon dégénéré (un seul niveau présent),
+# où le kappa n'est pas défini : ces tirages sont écartés, et leur nombre est
+# rapporté pour que l'intervalle ne paraisse pas plus solide qu'il n'est.
+kappa_ic <- function(a, b, B = N_BOOTSTRAP) {
+  ok <- !is.na(a) & !is.na(b)
+  a <- as.integer(a[ok])
+  b <- as.integer(b[ok])
+  n <- length(a)
+  estime <- kappa_pondere(a, b)
+
+  tirages <- vapply(seq_len(B), function(i) {
+    j <- sample.int(n, n, replace = TRUE)
+    kappa_pondere(a[j], b[j])
+  }, numeric(1))
+
+  valides <- tirages[is.finite(tirages)]
+  list(
+    kappa = estime,
+    bas = if (length(valides)) unname(quantile(valides, 0.025)) else NA_real_,
+    haut = if (length(valides)) unname(quantile(valides, 0.975)) else NA_real_,
+    n = n,
+    rejetes = B - length(valides)
+  )
+}
+
+accord_exact <- function(a, b) {
+  ok <- !is.na(a) & !is.na(b)
+  mean(a[ok] == b[ok])
+}
+
+accord_tolerant <- function(a, b, tolerance = 1L) {
+  ok <- !is.na(a) & !is.na(b)
+  mean(abs(a[ok] - b[ok]) <= tolerance)
+}
+```
+
+```{r}
+#| label: lecture
+
+# --------------------------------------------------------------------------
+# Codage humain
+# --------------------------------------------------------------------------
+lire_humain <- function(chemin, feuille) {
+  if (requireNamespace("readxl", quietly = TRUE)) {
+    # col_types = "text" évite qu'un identifiant numérique ne ressorte en
+    # notation scientifique et perde sa correspondance avec les CSV.
+    d <- readxl::read_excel(chemin, sheet = feuille, col_types = "text")
+    return(as.data.frame(d, stringsAsFactors = FALSE))
+  }
+  if (requireNamespace("openxlsx", quietly = TRUE)) {
+    return(openxlsx::read.xlsx(chemin, sheet = feuille))
+  }
+  stop(
+    "Aucun paquet de lecture Excel disponible.\n",
+    'Installe readxl : install.packages("readxl")\n',
+    "Ou exporte ", chemin, " en CSV et adapte lire_humain()."
+  )
+}
+
+chemin_humain <- file.path(DOSSIER_DONNEES, FICHIER_HUMAIN)
+if (!file.exists(chemin_humain)) {
+  stop(
+    "Codage humain introuvable : ", normalizePath(chemin_humain, mustWork = FALSE),
+    "\nAjuste DOSSIER_DONNEES ou FICHIER_HUMAIN."
+  )
+}
+
+humain_brut <- lire_humain(chemin_humain, FEUILLE_HUMAIN)
+
+absentes <- setdiff(c(COL_ID, DIMENSIONS), names(humain_brut))
+if (length(absentes)) {
+  stop(
+    "Colonnes absentes du fichier d'annotation : ",
+    paste(absentes, collapse = ", "),
+    "\nColonnes trouvées : ", paste(names(humain_brut), collapse = ", ")
+  )
+}
+
+n_lignes_fichier <- nrow(humain_brut)
+
+# Le classeur contient une ligne par verbatim du corpus, mais seule une petite
+# partie est annotée : on ne garde que les lignes complètes sur les trois
+# dimensions, pour que toutes les comparaisons portent sur le même ensemble.
+humain <- humain_brut
+humain[[COL_ID]] <- trimws(as.character(humain[[COL_ID]]))
+for (dim in DIMENSIONS) {
+  humain[[dim]] <- suppressWarnings(as.integer(trimws(as.character(humain[[dim]]))))
+}
+
+complet <- Reduce(`&`, lapply(DIMENSIONS, function(d) !is.na(humain[[d]])))
+partiel <- Reduce(`|`, lapply(DIMENSIONS, function(d) !is.na(humain[[d]])))
+n_partiels <- sum(partiel & !complet)
+humain <- humain[complet, , drop = FALSE]
+
+hors <- sum(vapply(DIMENSIONS, function(d) {
+  sum(!(humain[[d]] %in% NIVEAUX))
+}, integer(1)))
+if (hors > 0) {
+  stop(hors, " valeur(s) hors 0-3 dans le codage humain.")
+}
+
+if (anyDuplicated(humain[[COL_ID]])) {
+  stop("Identifiants dupliqués dans le codage humain : la jointure serait ambiguë.")
+}
+
+# --------------------------------------------------------------------------
+# Codages automatiques
+# --------------------------------------------------------------------------
+lire_csv <- function(chemin) {
+  d <- utils::read.csv(
+    chemin,
+    fileEncoding = "UTF-8-BOM",
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+  names(d) <- sub("^﻿", "", names(d))
+  d
+}
+
+cles <- names(FICHIERS)
+manquants <- cles[!file.exists(file.path(DOSSIER_DONNEES, FICHIERS))]
+if (length(manquants)) {
+  stop(
+    "Fichiers de codage automatique introuvables :\n  ",
+    paste(FICHIERS[manquants], collapse = "\n  "),
+    "\n\nFichiers CSV présents dans ", normalizePath(DOSSIER_DONNEES), " :\n  ",
+    paste(list.files(DOSSIER_DONNEES, pattern = "\\.csv$"), collapse = "\n  ")
+  )
+}
+
+tableaux <- lapply(cles, function(cle) {
+  d <- lire_csv(file.path(DOSSIER_DONNEES, FICHIERS[[cle]]))
+  d[[COL_ID]] <- trimws(as.character(d[[COL_ID]]))
+  d
+})
+names(tableaux) <- cles
+
+# --------------------------------------------------------------------------
+# Appariement sur identifiant, pas sur position
+# --------------------------------------------------------------------------
+# Les annotations occupent les premières lignes du classeur, mais s'y fier
+# serait fragile : un tri accidentel dans Excel suffirait à tout décaler sans
+# que rien ne le signale. La jointure par identifiant est insensible à l'ordre.
+ids <- humain[[COL_ID]]
+
+introuvables <- vapply(cles, function(cle) {
+  sum(!ids %in% tableaux[[cle]][[COL_ID]])
+}, integer(1))
+
+if (any(introuvables > 0)) {
+  stop(
+    "Identifiants annotés absents des codages automatiques : ",
+    paste(sprintf("%s=%d", cles, introuvables), collapse = ", ")
+  )
+}
+
+codes <- lapply(cles, function(cle) {
+  d <- tableaux[[cle]]
+  aligne <- d[match(ids, d[[COL_ID]]), , drop = FALSE]
+  sapply(DIMENSIONS, function(dim) suppressWarnings(as.integer(aligne[[dim]])))
+})
+names(codes) <- cles
+
+# Contrôle indépendant de la jointure : les textes doivent concorder.
+# Deux fichiers appariés sur le mauvais identifiant produiraient un accord
+# proche du hasard, indistinguable d'un vrai désaccord de codage.
+concordance_texte <- NA_integer_
+exemple_divergence <- NULL
+n_artefacts <- NA_integer_
+
+# On compare les 80 premiers caractères normalisés, pas le texte entier.
+# L'objectif est de valider la jointure, pas d'auditer la fidélité du texte :
+# Excel réécrit les longs contenus (retours à la ligne échappés en _x000D_,
+# troncature au-delà de 32 767 caractères), ce qui ferait échouer une
+# comparaison intégrale sans que l'appariement soit en cause.
+LONGUEUR_CONTROLE <- 80L
+
+normaliser <- function(x) {
+  x <- enc2utf8(as.character(x))
+  x <- gsub("_x000D_|_x000A_", " ", x, fixed = FALSE)
+  x <- gsub("[‘’]", "'", x)
+  x <- gsub("[“”]", '"', x)
+  x <- gsub("[[:space:]]+", " ", x)
+  trimws(x)
+}
+
+if (COL_TEXTE %in% names(humain) && COL_TEXTE %in% names(tableaux[[1]])) {
+  ref <- tableaux[[1]]
+  ref <- ref[match(ids, ref[[COL_ID]]), , drop = FALSE]
+
+  a <- substr(normaliser(humain[[COL_TEXTE]]), 1L, LONGUEUR_CONTROLE)
+  b <- substr(normaliser(ref[[COL_TEXTE]]), 1L, LONGUEUR_CONTROLE)
+
+  egaux <- a == b
+  concordance_texte <- sum(egaux, na.rm = TRUE)
+
+  # Un contrôle qui échoue doit montrer sur quoi il échoue, sinon il oblige à
+  # refaire l'enquête à la main.
+  if (any(!egaux, na.rm = TRUE)) {
+    i <- which(!egaux)[1]
+    exemple_divergence <- list(
+      id = ids[i],
+      xlsx = a[i],
+      csv = b[i]
+    )
+  }
+
+  # Artefacts d'échappement Excel dans le corpus servi aux modèles.
+  n_artefacts <- sum(grepl("_x000D_", as.character(ref[[COL_TEXTE]]), fixed = TRUE))
+}
+
+# --------------------------------------------------------------------------
+# Consensus : médiane des quatre modèles, arrondie
+# --------------------------------------------------------------------------
+# Question de méthode plus que de commodité : si les erreurs des modèles
+# étaient indépendantes, les agréger devrait faire mieux que le meilleur
+# modèle isolé. Si ce n'est pas le cas, c'est que leurs biais sont corrélés.
+medianes <- lapply(DIMENSIONS, function(dim) {
+  M <- vapply(cles, function(cle) codes[[cle]][, dim], numeric(nrow(humain)))
+  apply(M, 1, median)
+})
+names(medianes) <- DIMENSIONS
+
+# Avec quatre codeurs, la médiane est la moyenne des deux valeurs centrales :
+# elle tombe souvent sur un demi-point. round() de R appliquerait alors
+# l'arrondi au pair le plus proche (round(0.5) == 0, round(1.5) == 2), qui
+# pousserait tous ces cas vers 0 et 2 et jamais vers 1 et 3. On applique donc
+# l'arrondi arithmétique usuel, et le nombre d'ex aequo est rapporté plus bas
+# pour que ce choix reste visible.
+arrondi_sup <- function(x) as.integer(floor(x + 0.5))
+
+consensus <- sapply(DIMENSIONS, function(dim) arrondi_sup(medianes[[dim]]))
+
+ex_aequo <- vapply(
+  DIMENSIONS,
+  function(dim) sum(medianes[[dim]] %% 1 != 0),
+  integer(1)
+)
+
+codeurs <- c(cles, "consensus")
+codes[["consensus"]] <- consensus
+
+N <- nrow(humain)
+set.seed(GRAINE)
+```
+
+# Données
+
+Le classeur `` `r FICHIER_HUMAIN` `` compte `r format(n_lignes_fichier, big.mark = " ")`
+lignes, dont **`r N` entièrement annotées** sur les trois dimensions.
+
+```{r}
+#| label: controles
+#| results: asis
+
+cat(sprintf(
+  "- Identifiants retrouvés dans les quatre fichiers de codage automatique : %d sur %d.\n",
+  N, N
+))
+
+if (n_partiels > 0) {
+  cat(sprintf(
+    paste(
+      "- %d ligne%s partiellement annotée%s (une ou deux dimensions",
+      "seulement) ont été écartées, afin que toutes les comparaisons portent",
+      "sur le même ensemble de verbatims.\n"
+    ),
+    n_partiels, if (n_partiels > 1) "s" else "", if (n_partiels > 1) "s" else ""
+  ))
+}
+
+if (!is.na(concordance_texte)) {
+  if (concordance_texte == N) {
+    cat(sprintf(
+      paste(
+        "- Contrôle de la jointure : les %d débuts de description (%d premiers",
+        "caractères normalisés) concordent entre le classeur et les CSV.",
+        "L'appariement par identifiant est donc confirmé par le texte.\n"
+      ),
+      N, LONGUEUR_CONTROLE
+    ))
+  } else {
+    cat(sprintf(
+      paste(
+        "- Contrôle de la jointure : **%d débuts de description sur %d",
+        "concordent**. Un écart ici met en cause l'appariement lui-même :",
+        "à vérifier avant de lire la suite.\n"
+      ),
+      concordance_texte, N
+    ))
+    if (!is.null(exemple_divergence)) {
+      cat(sprintf(
+        "\n  Premier cas, identifiant %s :\n\n      xlsx : %s\n      csv  : %s\n\n",
+        exemple_divergence$id, exemple_divergence$xlsx, exemple_divergence$csv
+      ))
+    }
+  }
+}
+
+if (!is.na(n_artefacts) && n_artefacts > 0) {
+  cat(sprintf(
+    paste(
+      "- **%d des %d verbatims contiennent la chaîne `_x000D_`**, échappement",
+      "XML du retour chariot qu'Excel a laissé passer lors de la conversion du",
+      "corpus. Les modèles ont donc lu ces marques dans le texte soumis.",
+      "Voir la section Portée et limites.\n"
+    ),
+    n_artefacts, N
+  ))
+}
+
+cat(paste(
+  "\nUn seul annotateur a codé cet échantillon. Les écarts mesurés ci-dessous",
+  "confrontent donc chaque modèle à *un* jugement humain, non à une vérité",
+  "établie : une part de ce qui apparaît comme erreur du modèle relève de la",
+  "part d'appréciation propre à tout codage manuel. Un second annotateur",
+  "permettrait de la quantifier.\n"
+))
+```
+
+# Distributions comparées
+
+```{r}
+#| label: tableau-distributions
+#| results: asis
+
+for (dim in DIMENSIONS) {
+  serie <- function(v) {
+    eff <- tabulate(v + 1L, nbins = K)
+    data.frame(
+      `0` = sprintf("%d (%s)", eff[1], pct_compact(eff[1] / length(v))),
+      `1` = sprintf("%d (%s)", eff[2], pct_compact(eff[2] / length(v))),
+      `2` = sprintf("%d (%s)", eff[3], pct_compact(eff[3] / length(v))),
+      `3` = sprintf("%d (%s)", eff[4], pct_compact(eff[4] / length(v))),
+      Moyenne = sprintf("%.2f", mean(v)),
+      `Non nul` = pct_compact(mean(v > 0)),
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  tab <- rbind(
+    cbind(data.frame(Codeur = "Humain", check.names = FALSE), serie(humain[[dim]])),
+    do.call(rbind, lapply(codeurs, function(cle) {
+      cbind(
+        data.frame(Codeur = NOMS_COURTS[[cle]], check.names = FALSE),
+        serie(codes[[cle]][, dim])
+      )
+    }))
+  )
+
+  emettre(
+    tab,
+    caption = paste0(ETIQ_DIM[[dim]], " : distributions sur les ", N, " verbatims annotés"),
+    align = c("l", rep("r", 6)),
+    row.names = FALSE
+  )
+}
+```
+
+```{r}
+#| label: fig-distributions
+#| fig-cap: "Distributions comparées sur les verbatims annotés. La barre du haut est le codage humain."
+#| fig-height: 6.5
+
+niveaux_codeurs <- c("Humain", unname(NOMS_COURTS[codeurs]))
+
+prop <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+  series <- c(list(Humain = humain[[dim]]), setNames(
+    lapply(codeurs, function(cle) codes[[cle]][, dim]),
+    unname(NOMS_COURTS[codeurs])
+  ))
+  do.call(rbind, lapply(names(series), function(nom) {
+    v <- series[[nom]]
+    eff <- tabulate(v + 1L, nbins = K)
+    data.frame(
+      dimension = unname(ETIQ_DIM[[dim]]),
+      codeur = nom,
+      niveau = factor(NIVEAUX, levels = NIVEAUX),
+      part = eff / length(v),
+      stringsAsFactors = FALSE
+    )
+  }))
+}))
+
+prop$dimension <- factor(prop$dimension, levels = unname(ETIQ_DIM))
+prop$codeur <- factor(prop$codeur, levels = rev(niveaux_codeurs))
+
+ggplot(prop, aes(x = codeur, y = part, fill = niveau)) +
+  geom_col(width = 0.74) +
+  facet_wrap(~ dimension, ncol = 1) +
+  scale_fill_manual(values = PALETTE_NIVEAUX, name = "Niveau") +
+  scale_y_continuous(labels = function(x) paste0(100 * x, " %")) +
+  coord_flip() +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 10) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    legend.position = "bottom"
+  )
+```
+
+# Accord avec le codage humain
+
+```{r}
+#| label: calcul-accord
+
+resultats <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+  h <- humain[[dim]]
+  do.call(rbind, lapply(codeurs, function(cle) {
+    v <- codes[[cle]][, dim]
+    ic <- kappa_ic(h, v)
+    data.frame(
+      dimension = dim,
+      cle = cle,
+      codeur = unname(NOMS_COURTS[[cle]]),
+      kappa = ic$kappa,
+      bas = ic$bas,
+      haut = ic$haut,
+      rejetes = ic$rejetes,
+      exact = accord_exact(h, v),
+      tolerant = accord_tolerant(h, v),
+      biais = mean(v - h, na.rm = TRUE),
+      stringsAsFactors = FALSE
+    )
+  }))
+}))
+
+# Facteurs d'affichage préparés ici plutôt que dans un bloc de figure, pour
+# que chaque figure reste indépendante de l'ordre d'exécution des autres.
+resultats$dimension_lab <- factor(
+  unname(ETIQ_DIM[resultats$dimension]),
+  levels = unname(ETIQ_DIM)
+)
+resultats$codeur_f <- factor(
+  resultats$codeur,
+  levels = rev(unname(NOMS_COURTS[codeurs]))
+)
+resultats$type <- ifelse(resultats$cle == "consensus", "Consensus", "Modèle")
+
+modeles_seuls <- resultats[resultats$cle != "consensus", ]
+```
+
+```{r}
+#| label: tableau-accord
+#| results: asis
+
+for (dim in DIMENSIONS) {
+  sous <- resultats[resultats$dimension == dim, ]
+  tab <- data.frame(
+    Codeur = sous$codeur,
+    `Kappa pondéré` = sprintf("%.3f", sous$kappa),
+    `IC 95 %` = sprintf("[%.2f ; %.2f]", sous$bas, sous$haut),
+    `Accord exact` = pct_compact(sous$exact),
+    `Accord à ±1` = pct_compact(sous$tolerant),
+    `Biais moyen` = sprintf("%+.2f", sous$biais),
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+  emettre(
+    tab,
+    caption = paste0(
+      ETIQ_DIM[[dim]], " : accord de chaque codeur automatique avec l'humain"
+    ),
+    align = c("l", "r", "c", "r", "r", "r"),
+    row.names = FALSE
+  )
+}
+
+cat(paste(
+  "Le biais moyen est la différence signée entre le score automatique et le",
+  "score humain : positif, le modèle code plus sévèrement que l'annotateur.",
+  "L'intervalle de confiance est obtenu par rééchantillonnage des verbatims",
+  paste0("(", format(N_BOOTSTRAP, big.mark = " "), " tirages)."),
+  "\n"
+))
+```
+
+```{r}
+#| label: fig-kappas
+#| fig-cap: "Accord avec le codage humain, kappa pondéré et intervalle de confiance à 95 %. Des intervalles qui se recouvrent interdisent de conclure à une différence entre modèles."
+#| fig-height: 4.4
+
+ggplot(resultats, aes(x = kappa, y = codeur_f, colour = type)) +
+  geom_vline(xintercept = c(0.67, 0.80), linetype = "dotted", colour = "grey55") +
+  geom_errorbarh(aes(xmin = bas, xmax = haut), height = 0.22, linewidth = 0.5) +
+  geom_point(size = 2.4) +
+  facet_wrap(~ dimension_lab, ncol = 1) +
+  scale_colour_manual(values = c(Modèle = "#1f4e79", Consensus = "#b5651d")) +
+  scale_x_continuous(limits = c(0, 1)) +
+  labs(x = "Kappa pondéré avec le codage humain", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 10) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    legend.position = "bottom"
+  )
+```
+
+```{r}
+#| label: fig-biais
+#| fig-cap: "Biais moyen par rapport au codage humain. À droite de zéro, le codeur automatique attribue des scores plus élevés que l'annotateur."
+#| fig-height: 3.6
+
+ggplot(resultats, aes(x = biais, y = codeur_f, fill = dimension_lab)) +
+  geom_vline(xintercept = 0, colour = "grey35") +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  scale_fill_manual(values = c("#1f4e79", "#5b8db8", "#a8c4dc"), name = NULL) +
+  labs(x = "Écart moyen au codage humain (points d'échelle)", y = NULL) +
+  theme_minimal(base_size = 10) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    legend.position = "bottom"
+  )
+```
+
+## Modèle le plus proche du codage humain
+
+```{r}
+#| label: synthese
+#| results: asis
+
+synthese <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+  sous <- modeles_seuls[modeles_seuls$dimension == dim, ]
+  meilleur <- sous[which.max(sous$kappa), ]
+  # Modèles dont l'intervalle recouvre le point estimé du meilleur : on ne
+  # peut pas les en distinguer avec cet échantillon.
+  indistincts <- sous$codeur[
+    sous$haut >= meilleur$kappa & sous$codeur != meilleur$codeur
+  ]
+  data.frame(
+    Dimension = unname(ETIQ_DIM[[dim]]),
+    `Plus proche` = meilleur$codeur,
+    Kappa = sprintf("%.3f", meilleur$kappa),
+    `Non distinguable de` = if (length(indistincts)) {
+      paste(indistincts, collapse = ", ")
+    } else {
+      "aucun"
+    },
+    `Plus éloigné` = sous$codeur[which.min(sous$kappa)],
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+}))
+
+emettre(
+  synthese,
+  caption = "Modèle le plus proche du codage humain, par dimension",
+  align = c("l", "l", "r", "l", "l"),
+  row.names = FALSE
+)
+
+cat(paste(
+  "La colonne « non distinguable de » recense les modèles dont l'intervalle",
+  "de confiance atteint l'estimation du meilleur. Les y voir figurer signifie",
+  paste0("qu'avec ", N, " verbatims, l'écart observé ne suffit pas à les"),
+  "départager : le classement des premières places n'est pas interprétable.\n"
+))
+```
+
+## Le consensus fait-il mieux ?
+
+```{r}
+#| label: consensus-lecture
+#| results: asis
+
+comparaison <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+  sous <- resultats[resultats$dimension == dim, ]
+  cons <- sous[sous$cle == "consensus", ]
+  meilleur <- sous[sous$cle != "consensus", ]
+  meilleur <- meilleur[which.max(meilleur$kappa), ]
+  data.frame(
+    Dimension = unname(ETIQ_DIM[[dim]]),
+    Consensus = sprintf("%.3f", cons$kappa),
+    `Meilleur modèle seul` = sprintf("%s (%.3f)", meilleur$codeur, meilleur$kappa),
+    Écart = sprintf("%+.3f", cons$kappa - meilleur$kappa),
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+}))
+
+emettre(
+  comparaison,
+  caption = "Médiane des quatre modèles contre le meilleur modèle isolé",
+  align = c("l", "r", "l", "r"),
+  row.names = FALSE
+)
+
+gains <- sum(
+  vapply(DIMENSIONS, function(dim) {
+    sous <- resultats[resultats$dimension == dim, ]
+    cons <- sous$kappa[sous$cle == "consensus"]
+    cons > max(sous$kappa[sous$cle != "consensus"])
+  }, logical(1))
+)
+
+cat(sprintf(
+  paste(
+    "Le consensus dépasse le meilleur modèle isolé sur **%d dimension%s sur 3**.",
+    "Le résultat n'est pas anodin : agréger plusieurs codeurs n'améliore la",
+    "mesure que si leurs erreurs se compensent. Quand l'agrégation n'apporte",
+    "rien, c'est que les modèles se trompent dans le même sens — ce que la",
+    "figure des biais permet de vérifier directement.\n\n"
+  ),
+  gains, if (gains > 1) "s" else ""
+))
+
+cat(sprintf(
+  paste(
+    "Une réserve sur la construction du consensus : quatre codeurs donnent une",
+    "médiane à mi-chemin entre deux niveaux dans %s des cas selon la dimension",
+    "(%s verbatims sur %d). Ces ex aequo sont arrondis vers le haut. C'est un",
+    "choix, non une évidence : l'arrondi par défaut de R les aurait tous",
+    "envoyés vers 0 ou 2, jamais vers 1 ou 3, ce qui aurait déformé la",
+    "distribution du consensus sans que cela se voie.\n"
+  ),
+  paste0(round(100 * min(ex_aequo) / N), " à ", round(100 * max(ex_aequo) / N),
+         if (knitr::is_latex_output()) " \\%" else " %"),
+  paste(ex_aequo, collapse = ", "),
+  N
+))
+```
+
+# Tables de confusion
+
+```{r}
+#| label: confusion
+#| results: asis
+
+for (dim in DIMENSIONS) {
+  sous <- modeles_seuls[modeles_seuls$dimension == dim, ]
+  a_montrer <- unique(c(
+    sous$cle[which.max(sous$kappa)],
+    sous$cle[which.min(sous$kappa)]
+  ))
+
+  cat(sprintf("\n## %s\n\n", ETIQ_DIM[[dim]]))
+
+  for (cle in a_montrer) {
+    v <- codes[[cle]][, dim]
+    tc <- table(
+      factor(humain[[dim]], levels = NIVEAUX),
+      factor(v, levels = NIVEAUX)
+    )
+    df <- as.data.frame.matrix(tc)
+    names(df) <- paste0("auto = ", NIVEAUX)
+    rownames(df) <- paste0("humain = ", NIVEAUX)
+
+    role <- if (identical(cle, sous$cle[which.max(sous$kappa)])) {
+      "le plus proche"
+    } else {
+      "le plus éloigné"
+    }
+
+    emettre(
+      df,
+      caption = paste0(
+        ETIQ_DIM[[dim]], " : humain (lignes) contre ",
+        NOMS_MODELES[[cle]], " (colonnes), ", role
+      )
+    )
+
+    sur <- mean(v > humain[[dim]], na.rm = TRUE)
+    sous_est <- mean(v < humain[[dim]], na.rm = TRUE)
+    cat(sprintf(
+      "Surestimation dans %s des cas, sous-estimation dans %s.\n\n",
+      pct_txt(sur, 0), pct_txt(sous_est, 0)
+    ))
+  }
+}
+```
+
+# Portée et limites
+
+```{r}
+#| label: limites
+#| results: asis
+
+cat(sprintf(
+  paste(
+    "**L'échantillon est petit.** %d verbatims donnent des intervalles de",
+    "confiance larges de plusieurs dixièmes de kappa. Ils autorisent à",
+    "écarter un modèle nettement décroché, pas à classer ceux qui se tiennent",
+    "dans un mouchoir. Passer à 200 ou 300 annotations réduirait ces",
+    "intervalles d'environ moitié.\n\n"
+  ),
+  N
+))
+
+cat(paste(
+  "**Un seul annotateur.** Sans second codage humain, il est impossible de",
+  "distinguer ce qui relève de l'erreur du modèle et ce qui relève de la",
+  "part d'appréciation inhérente à la tâche. Un accord modèle-humain de 0,70",
+  "n'a pas la même signification selon que deux humains s'accordent à 0,95",
+  "ou à 0,75 entre eux : dans le second cas, le modèle serait au niveau",
+  "d'un codeur humain.\n\n"
+))
+
+cat(paste(
+  "**Un accord élevé ne garantit pas la validité du construit.** Modèle et",
+  "annotateur peuvent partager la même lecture erronée des catégories de",
+  "Moynihan, par exemple en assimilant l'expression d'un mécontentement à",
+  "l'existence d'un coût. Cette question se règle en amont, par la définition",
+  "des catégories, pas par la statistique d'accord.\n\n"
+))
+
+cat(paste(
+  "**Le biais est plus actionnable que le kappa.** Un modèle décalé d'un",
+  "demi-point mais bien ordonné reste utilisable après recalage, tandis qu'un",
+  "modèle sans biais mais désordonné ne l'est pas. La colonne « biais moyen »",
+  "et la comparaison entre accord exact et accord à ±1 disent lequel des deux",
+  "problèmes est en cause.\n\n"
+))
+
+if (!is.na(n_artefacts) && n_artefacts > 0) {
+  cat(paste(
+    "**Le corpus soumis aux modèles contient des artefacts de conversion.**",
+    "La chaîne `_x000D_`, échappement XML du retour chariot, parsème les",
+    "descriptions : Excel l'a produite en convertissant le classeur d'origine,",
+    "et rien ne l'a retirée avant l'appel aux modèles. Elle est donc présente",
+    "dans les prompts. L'effet sur les codages est probablement marginal, les",
+    "modèles de cette taille tolérant bien ce genre de bruit, mais ce n'est",
+    "pas vérifié. Le tester coûte peu : nettoyer le texte, recoder ce même",
+    "échantillon annoté avec un seul modèle, et comparer. À faire avant de",
+    "publier les chiffres, car c'est le type de détail qu'un rapporteur",
+    "relève.\n"
+  ))
+}
+```
+
+```{r}
+#| label: session
+#| results: asis
+
+rejetes <- sum(resultats$rejetes)
+cat("\n---\n\n")
+if (rejetes > 0) {
+  cat(sprintf(
+    paste(
+      "Sur %s tirages bootstrap au total, %s ont été écartés faute de kappa",
+      "définissable (échantillon dégénéré).\n\n"
+    ),
+    format(N_BOOTSTRAP * nrow(resultats), big.mark = " "),
+    format(rejetes, big.mark = " ")
+  ))
+}
+cat(sprintf(
+  "Document produit le %s — %s, ggplot2 %s. Graine : %d.\n",
+  format(Sys.time(), "%d/%m/%Y à %H:%M"),
+  R.version.string,
+  packageVersion("ggplot2"),
+  GRAINE
+))
+```

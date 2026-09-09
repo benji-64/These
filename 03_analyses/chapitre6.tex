@@ -1,0 +1,567 @@
+\documentclass[../these.tex]{subfiles}
+\begin{document}
+
+Les chapitres précédents ont permis d'identifier les principales dimensions émotionnelles exprimées par les usagers et de montrer qu'elles varient selon les caractéristiques de leur expérience avec l'administration. Ces résultats répondent aux deux premières questions de recherche de cette thèse, mais laissent ouverte une question plus directement opérationnelle : que permettent concrètement d'apprendre les émotions exprimées sur la nature des difficultés rencontrées par les usagers ? La seule observation d'un niveau élevé de détresse, de désillusion ou de contestation ne permet pas encore d'identifier les caractéristiques de l'expérience administrative qui les ont suscitées. Pour que les émotions puissent constituer un véritable outil de diagnostic, il faut donc pouvoir les relier à des dimensions interprétables de l'interaction avec l'administration.
+
+La théorie des fardeaux administratifs offre un cadre particulièrement adapté à cette mise en relation. Comme présenté dans la première partie de cette thèse, \textcite{moynihan15} distinguent trois formes de coûts susceptibles d'être supportées par les usagers : les coûts d'apprentissage, liés à la recherche et à la compréhension de l'information nécessaire à la réalisation d'une démarche ; les coûts de conformité, qui correspondent aux efforts nécessaires pour satisfaire les exigences administratives ; et les coûts psychologiques, associés à l'expérience subjective de la relation avec l'administration. Cette distinction permet de dépasser une conception globale du fardeau administratif pour caractériser plus précisément la nature des difficultés rencontrées. Elle fournit ainsi une grille d'interprétation des émotions susceptible de transformer celles-ci en information exploitable par l'administration. Cette articulation constitue l'objet de la troisième question de recherche :
+
+\begin{quote}
+QR3 : Les émotions exprimées permettent-elles d'identifier la nature du fardeau administratif subi ?
+\end{quote}
+
+Répondre à cette question suppose toutefois de disposer, pour chaque expérience publiée sur JDMA, d'une mesure des différentes formes de coûts administratifs. Or ces dimensions ne sont pas directement renseignées dans la plateforme : elles doivent être inférées à partir des verbatims rédigés par les usagers. Le volume du corpus rend impossible une annotation intégralement manuelle. Ce chapitre mobilise donc des larges modèles de langage pour attribuer à chaque expérience un niveau de coût d'apprentissage, de conformité et psychologique. Plusieurs modèles sont d'abord évalués à partir d'un échantillon annoté manuellement afin de sélectionner celui dont les classifications se rapprochent le plus du jugement humain. Cette étape permet également d'identifier les limites de la mesure, notamment la plus grande difficulté à détecter le coût d'apprentissage. Les performances observées conduisent à retenir Gemma~4 pour l'annotation de l'ensemble du corpus. 
+
+Le chapitre décrit ensuite la présence et l'intensité des trois formes de coûts dans les expériences JDMA, ainsi que leur tendance à se cumuler. Il examine enfin leurs relations avec les cinq dimensions émotionnelles identifiées précédemment. L'analyse procède successivement par l'étude des corrélations puis par des modèles multivariés permettant d'isoler l'association propre de chaque forme de coût avec les émotions exprimées. Cette démarche vise moins à établir qu'un fardeau administratif est associé à une expérience émotionnelle négative, ce qui est attendu, qu'à déterminer si différentes formes de fardeau correspondent à des configurations émotionnelles distinctes. Une telle correspondance permettrait aux émotions de ne plus seulement signaler qu'une expérience administrative s'est mal déroulée, mais d'apporter également des indications sur la nature du problème rencontré par l'usager.
+
+
+
+\section{Sélection du modèle LLM}
+
+Les corrélations entre les annotations humaines et celles produites par les LLM con\-firment une performance relativement stable et haute pour les coûts de conformité et psychologique. Pour la conformité, les coefficients de Spearman s'échelonnent de 0,815 à 0,858 selon les modèles, tandis qu'ils varient de 0,772 à 0,881 pour le coût psychologique. À l'inverse, la performance diminue nettement pour le coût d'apprentissage, pour lequel les corrélations ne dépassent pas 0,696 et descendent jusqu'à 0,549. Cette baisse est observée pour chacun des quatre modèles et ne paraît donc pas propre à un LLM particulier. Elle suggère que le coût d'apprentissage constitue une dimension plus difficile à identifier automatiquement à partir des verbatims, alors que les coûts de conformité et psychologique sont restitués de manière plus robuste par l'ensemble des modèles testés.
+
+%\begin{table}[ht]
+%\centering
+%\caption{Corrélations de Spearman entre les scores des LLM et l'annotation humaine}
+%\label{tab:llm_spearman}
+%\small
+%\begin{tabular}{lccc}
+%\toprule
+%Modèle & Apprentissage & Conformité & Psychologique \\
+%\midrule
+%Gemma   & 0.641 & \textbf{0.858} & \textbf{0.881} \\
+%Qwen3   & 0.549 & 0.815 & 0.847 \\
+%Mistral & \textbf{0.696} & 0.824 & 0.836 \\
+%EuroLLM & 0.690 & 0.836 & 0.772 \\
+%\bottomrule
+%\end{tabular}
+%
+%\vspace{0.2cm}
+%
+%\begin{minipage}{0.85\textwidth}
+%\footnotesize
+%\textit{Note :} Toutes les corrélations sont statistiquement significatives à $p<0.001$.
+%\end{minipage}
+%\end{table}
+
+
+
+Les performances des quatre modèles varient sensiblement selon la dimension considérée. Pour le coût d’apprentissage, EuroLLM obtient les meilleurs résultats, avec un kappa pondéré de 0,684 et une MAE de 0,458. Gemma se situe en retrait sur cette dimension, avec un kappa de 0,561 et une MAE de 0,591. À l’inverse, Gemma présente les meilleures performances pour le coût de conformité, avec un kappa de 0,842 et une MAE de 0,291, ainsi que pour le coût psychologique, avec un kappa de 0,875 et une MAE de 0,215. Agrégées sur les trois dimensions, les performances placent Gemma légèrement en tête, avec un kappa moyen de 0,759 et une MAE moyenne de 0,366.
+
+\begin{table}[ht]
+\centering
+\caption{Performance des LLM par rapport à l'annotation humaine}
+\label{tab:llm_performance}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{Apprentissage}
+& \multicolumn{2}{c}{Conformité}
+& \multicolumn{2}{c}{Psychologique} \\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+Modèle & $\kappa_w$ & MAE & $\kappa_w$ & MAE & $\kappa_w$ & MAE \\
+\midrule
+Gemma   & 0.561 & 0.591 & \textbf{0.842} & \textbf{0.291} & \textbf{0.875} & \textbf{0.215} \\
+Qwen3   & 0.418 & 0.729 & 0.777 & 0.377 & 0.833 & 0.245 \\
+Mistral & 0.648 & 0.498 & 0.778 & 0.415 & 0.740 & 0.486 \\
+EuroLLM & \textbf{0.684} & \textbf{0.458} & 0.812 & 0.368 & 0.750 & 0.362 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.92\textwidth}
+\footnotesize
+\textit{Note :} $\kappa_w$ désigne le kappa de Cohen pondéré quadratiquement. La MAE correspond à l'erreur absolue moyenne.
+\end{minipage}
+\end{table}
+
+
+Ces résultats conduisent à retenir Gemma pour l'annotation des trois dimensions. Ce choix ne repose donc pas sur une supériorité systématique du modèle pour chaque type de coût, mais sur ses performances globales et sur la volonté de conserver un dispositif d'annotation homogène. L'emploi d'un même modèle pour les trois dimensions limite le risque que les différences observées entre coûts d'apprentissage, de conformité et psychologique reflètent des comportements propres à des systèmes d'annotation différents. La sous-estimation du coût d'apprentissage par Gemma doit néanmoins être conservée à l'esprit lors de l'interprétation des analyses portant sur cette dimension.
+
+
+
+
+\begin{table}[ht]
+\centering
+\caption{Matrice de confusion de Gemma pour le coût d'apprentissage}
+\label{tab:gemma_confusion_apprentissage}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{4}{c}{Score prédit par Gemma} \\
+\cmidrule(lr){2-5}
+Score humain & 0 & 1 & 2 & 3 \\
+\midrule
+0 & 181 & 6  & 2  & 0 \\
+1 & 98  & 28 & 7  & 1 \\
+2 & 46  & 36 & 55 & 6 \\
+3 & 5   & 4  & 25 & 6 \\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+\section{Présentation des coûts administratifs}
+
+
+La sélection du modèle permet désormais de caractériser les coûts administratifs présents dans l'ensemble des 160~962 expériences étudiées. Pour chacune d'elles, Gemma attribue un niveau d'intensité compris entre 0 et 3 aux trois dimensions retenues : coût d'apprentissage, coût de conformité et coût psychologique. Avant d'examiner leur relation avec les émotions exprimées par les usagers, il convient de décrire la manière dont ces coûts se répartissent dans les données.
+
+Cette étape descriptive poursuit deux objectifs. Le premier est d'identifier la fréquence et l'intensité propres à chaque forme de coût. Leur présence est en effet loin d'être uniforme : le coût d'apprentissage est absent dans près des deux tiers des expériences, tandis que les coûts de conformité et psychologique apparaissent beaucoup plus fréquemment. Le second est d'examiner leur accumulation au sein d'une même expérience. Les trois dimensions ne constituent pas nécessairement des difficultés isolées : 40,19\,\% des expériences présentent deux formes de coûts et 30,72\,\% les trois simultanément. Cette présentation permet ainsi de préciser la structure empirique des fardeaux administratifs observés dans JDMA avant d'étudier les configurations émotionnelles qui leur sont associées.
+
+\begin{figure}[ht]
+    \centering
+    \caption{Distribution des coûts administratifs par niveau d'intensité}
+    \label{fig:distribution_couts}
+    \includegraphics[width=0.85\textwidth]{images/chap6/distribution_couts_administratifs.pdf}
+\end{figure}
+
+La figure~\ref{fig:distribution_couts} fait apparaître des distributions relativement proches pour les coûts de conformité et psychologique, tandis que le coût d'apprentissage se distingue par une absence beaucoup plus fréquente. Cette différence peut, a posteriori, recevoir plusieurs interprétations. Les coûts de conformité et psychologique interviennent principalement au cours de la réalisation de la démarche et peuvent donc être plus saillants, ou plus récents, au moment où l'usager dépose son avis. À l'inverse, les coûts d'apprentissage apparaissent plus en amont, dès la recherche d'information et la compréhension de ce qu'il faut faire. Leur moindre présence peut également suggérer que de nombreux usagers savent ce qu'ils doivent accomplir, mais rencontrent ensuite des difficultés à mener la démarche à son terme malgré cette compréhension initiale.
+
+
+\begin{table}[ht]
+\centering
+\caption{Nombre de types de coûts administratifs présents par expérience}
+\label{tab:cumul_couts}
+\begin{tabular}{lrr}
+\toprule
+Nombre de coûts présents & Nombre d'expériences & Proportion (\%) \\
+\midrule
+0 & 25\,448 & 15,81 \\
+1 & 21\,376 & 13,28 \\
+2 & 64\,694 & 40,19 \\
+3 & 49\,444 & 30,72 \\
+\midrule
+Total & 160\,962 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[ht]
+\centering
+\caption{Corrélations entre les dimensions des coûts administratifs}
+\label{tab:corr_couts}
+\begin{tabular}{lccc}
+\toprule
+ & Apprentissage & Conformité & Psychologique \\
+\midrule
+Apprentissage & 1,00 & 0,28 & 0,27 \\
+Conformité & 0,28 & 1,00 & 0,75 \\
+Psychologique & 0,27 & 0,75 & 1,00 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.85\textwidth}
+\footnotesize
+\textit{Note :} Les coefficients correspondent aux corrélations de rang de Spearman. Toutes les corrélations sont significatives (\(p<0,001\)).
+\end{minipage}
+\end{table}
+
+Le tableau~\ref{tab:cumul_couts} montre que les coûts administratifs apparaissent rarement de manière isolée. Seules 15,81\% des expériences ne présentent aucun des trois coûts étudiés et 13,28\% n'en présentent qu'un seul. À l'inverse, 40,19\% des expériences cumulent deux formes de coûts et 30,72\% les trois simultanément. Ainsi, dans plus de sept expériences sur dix, le fardeau administratif identifié comporte au moins deux dimensions. Ce résultat invite à considérer les coûts d'apprentissage, de conformité et psychologique non comme des phénomènes systématiquement indépendants, mais comme des dimensions susceptibles de se combiner au cours d'une même expérience administrative.
+
+Le tableau~\ref{tab:corr_couts} précise toutefois que cette accumulation ne concerne pas les trois dimensions de manière équivalente. Le coût d'apprentissage n'est que faiblement corrélé aux coûts de conformité (\(\rho=0{,}28\)) et psychologique (\(\rho=0{,}27\)), tandis que ces deux derniers présentent une corrélation beaucoup plus élevée (\(\rho=0{,}75\)). Cette proximité peut refléter le fait que les difficultés rencontrées dans l'exécution concrète d'une démarche s'accompagnent fréquemment d'une expérience psychologique négative. À l'inverse, le coût d'apprentissage semble constituer une composante plus distincte du fardeau. Ces corrélations restent néanmoins descriptives et ne permettent pas de déterminer si l'un de ces coûts entraîne l'autre ; elles montrent surtout la nécessité de les introduire simultanément dans les analyses suivantes afin d'isoler leur relation propre avec les différentes dimensions émotionnelles.
+
+
+\FloatBarrier
+\section{La relation entre coûts administratifs et émotions}
+
+Les analyses précédentes montrent que les trois dimensions du fardeau administratif sont fréquemment présentes simultanément, mais qu'elles ne se confondent pas pour autant. Cette distinction permet désormais d'interroger leur manifestation émotionnelle afin de déterminer si certaines dimensions émotionnelles sont plus particulièrement associées à certaines formes de coûts.
+
+Cette section examine donc la relation entre les coûts d'apprentissage, de conformité et psychologique et les cinq dimensions émotionnelles identifiées dans les chapitres précédents. Une première analyse repose sur les corrélations de Spearman afin de décrire les associations bivariées entre chaque coût et chaque émotion. Elle est ensuite complétée par des régressions introduisant simultanément les trois dimensions de coûts, de manière à distinguer leur contribution propre malgré leur corrélation, particulièrement élevée entre les coûts de conformité et psychologique. L'objectif est ainsi d'identifier d'éventuelles configurations émotionnelles spécifiques à chaque forme de fardeau, plutôt que de considérer les émotions négatives comme une réaction uniforme à toute difficulté administrative.
+
+%\begin{figure}[ht]
+%    \centering
+%    \caption{Corrélations entre les coûts administratifs et les dimensions émotionnelles}
+%    \label{fig:heatmap_couts_emotions}
+%    \includegraphics[width=0.9\textwidth]{images/chap6/heatmap_couts_emotions.pdf}
+%\end{figure}
+
+
+
+\begin{table}[ht]
+\centering
+\caption{Corrélations entre les coûts administratifs et les dimensions émotionnelles}
+\label{tab:corr_couts_emotions}
+\small
+
+\begin{tabular}{lrrrrr}
+\toprule
+ & Satisfaction & Perplexité & Désillusion & Contestation & Détresse \\
+\midrule
+Coût d'apprentissage
+    & -0,16 & 0,33 & 0,19 & 0,09 & 0,25 \\
+
+Coût de conformité
+    & -0,47 & 0,16 & 0,59 & 0,50 & 0,51 \\
+
+Coût psychologique
+    & -0,58 & 0,08 & 0,61 & 0,61 & 0,54 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.9\textwidth}
+\footnotesize
+\textit{Note :} Les valeurs correspondent aux coefficients de corrélation de Spearman entre les différentes dimensions des coûts administratifs et les scores émotionnels.
+\end{minipage}
+
+\end{table}
+
+
+
+
+
+
+Le tableau~\ref{tab:corr_couts_emotions} met en évidence des associations différenciées entre les trois formes de coûts et les dimensions émotionnelles. Les coûts de conformité et psychologique sont notamment fortement associés à la désillusion, à la contestation et à la détresse, tandis que le coût d'apprentissage se distingue surtout par sa relation avec la perplexité. Ces corrélations ne prennent pas en compte les associations entre les coûts eux-mêmes. Cette limite est particulièrement importante pour les coûts de conformité et psychologique, dont la corrélation atteint \(0{,}75\).
+
+Afin de distinguer les associations propres à chaque forme de coût, les trois dimensions sont donc introduites simultanément dans des régressions OLS pour chacune des cinq dimensions émotionnelles (tableau~\ref{tab:ols_couts_emotions}). Les coefficients obtenus permettent ainsi d'estimer la relation entre un coût et une émotion à niveau donné des deux autres coûts, et de vérifier si les configurations observées dans la carte de chaleur persistent une fois leur covariation prise en compte.
+
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Régressions des dimensions émotionnelles sur les coûts administratifs}
+\label{tab:ols_couts_emotions}
+\begin{tabular}{lccccc}
+\toprule
+ & Satisfaction & Perplexité & Désillusion & Contestation & Détresse \\
+\midrule
+Apprentissage 
+& -0.002 & 0.299*** & 0.013*** & -0.099*** & 0.081*** \\
+
+Conformité 
+& -0.110*** & 0.205*** & 0.329*** & 0.110*** & 0.227*** \\
+
+Psychologique 
+& -0.503*** & -0.166*** & 0.369*** & 0.536*** & 0.349*** \\
+
+\midrule
+$R^2_{\text{ajusté}}$
+& 0.348 & 0.117 & 0.428 & 0.360 & 0.322 \\
+
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.85\textwidth}
+\footnotesize
+\textit{Note :} Les coefficients correspondent aux coefficients standardisés issus de régressions OLS avec erreurs standards robustes HC3. *** $p<0,001$.
+\end{minipage}
+\end{table}
+
+Le tableau~\ref{tab:ols_couts_emotions} confirme que les trois formes de coûts administratifs ne sont pas associées de manière uniforme aux dimensions émotionnelles. Les modèles expliquent une part substantielle de la variance du satisfaction (\(R^2=0{,}348\)), de la désillusion (\(R^2=0{,}428\)), de la contestation (\(R^2=0{,}360\)) et de la détresse (\(R^2=0{,}322\)). Leur pouvoir explicatif est en revanche nettement plus faible pour la perplexité (\(R^2=0{,}117\)). À l'exception de la relation entre coût d'apprentissage et satisfaction, l'ensemble des coefficients est statistiquement significatif à \(p<0{,}001\).
+
+Le \textbf{coût d'apprentissage} présente le profil le plus distinct. Une fois les deux autres coûts maintenus constants, il n'est pratiquement pas associé au satisfaction (\(\beta=-0{,}002\)), mais constitue le coût le plus fortement associé à la perplexité (\(\beta=0{,}299\)). Ses relations avec la désillusion (\(\beta=0{,}013\)) et la détresse (\(\beta=0{,}081\)) sont beaucoup plus faibles, tandis que son coefficient est négatif pour la contestation (\(\beta=-0{,}099\)). Ce profil est cohérent avec la nature du coût d'apprentissage : une difficulté à trouver l'information, à comprendre une procédure ou à déterminer ce qui est attendu semble avant tout s'accompagner d'incertitude et de perplexité, plutôt que d'une réaction émotionnelle uniformément négative. Il convient toutefois de rappeler que cette dimension est également celle pour laquelle l'annotation automatique est la moins précise, ce qui impose davantage de prudence dans l'interprétation de ses coefficients.
+
+Le \textbf{coût de conformité} est associé à un ensemble plus large de réactions négatives. Son augmentation s'accompagne d'une diminution de la satisfaction (\(\beta=-0{,}110\)) et d'une augmentation de la perplexité (\(\beta=0{,}205\)), de la désillusion (\(\beta=0{,}329\)), de la contestation (\(\beta=0{,}110\)) et de la détresse (\(\beta=0{,}227\)). Parmi ces associations, la désillusion est la plus forte. Les difficultés rencontrées pour satisfaire concrètement les exigences de l'administration comme fournir des pièces, respecter des procédures, attendre ou répéter certaines actions, semblent donc particulièrement liées à l'impression que la démarche ne se déroule pas comme attendu. La relation avec la détresse est également notable, tandis que celle avec la contestation demeure plus limitée.
+
+Le \textbf{coût psychologique} présente les associations les plus fortes avec plusieurs dimensions émotionnelles. Il est de loin le coût le plus fortement associé à une diminution de la satisfaction (\(\beta=-0{,}503\)) et à une augmentation de la contestation (\(\beta=0{,}536\)). Il est également fortement associé à la désillusion (\(\beta=0{,}369\)) et à la détresse (\(\beta=0{,}349\)). Cette configuration suggère que les expériences mettant directement en jeu la manière dont l'usager vit ou perçoit sa relation avec l'administration sont celles qui s'accompagnent des réactions émotionnelles les plus marquées. La prédominance de la contestation est particulièrement cohérente avec une dimension comprenant notamment la colère, l'indignation et le sentiment d'injustice : lorsqu'un usager perçoit le traitement reçu comme dégradant, injuste ou psychologiquement coûteux, la réaction semble dépasser la seule insatisfaction pour prendre une dimension plus directement morale.
+
+La perplexité constitue cependant un cas particulier. Alors que sa corrélation bivariée avec le coût psychologique est légèrement positive (\(\rho=0{,}08\)), le coefficient devient négatif lorsque les trois coûts sont introduits simultanément (\(\beta=-0{,}166\)). Ce changement de signe doit être interprété à la lumière de la forte corrélation entre les coûts psychologique et de conformité (\(\rho=0{,}75\)). Il indique qu'une fois neutralisée la part de coût psychologique qui accompagne les difficultés de conformité, sa composante propre n'est plus associée à davantage de perplexité. Ce résultat renforce l'idée que la perplexité est davantage caractéristique des difficultés de compréhension et, dans une moindre mesure, d'exécution de la démarche que de son coût psychologique propre.
+
+Pris ensemble, ces résultats font donc apparaître des profils émotionnels différenciés selon la nature du fardeau administratif. Le coût d'apprentissage se distingue principalement par la perplexité ; le coût de conformité est surtout associé à la désillusion, tout en contribuant à la détresse ; le coût psychologique est fortement lié à la baisse de la satisfaction, à la contestation, à la désillusion et à la détresse. Il ne s'agit pas pour autant de correspondances exclusives : une même émotion peut être associée à plusieurs coûts et une même forme de coût à plusieurs émotions. Le tableau montre néanmoins que leur intensité relative diffère suffisamment pour que la configuration émotionnelle d'une expérience apporte une information sur la nature du fardeau rencontré. Ces résultats apportent ainsi un premier élément de réponse à la troisième question de recherche, qui sera précisé en examinant la manière dont ces relations évoluent selon l'intensité de chacun des coûts.
+
+\section{Évaluation d'une relation non linéaire entre coûts et émotions}
+
+Les régressions précédentes supposent une relation linéaire entre l'intensité des coûts administratifs et les dimensions émotionnelles : le passage d'un niveau de coût au suivant est ainsi considéré comme produisant un effet constant. Cette hypothèse permet de résumer simplement les associations observées, mais elle peut masquer des variations de forme entre les différents niveaux d'intensité comme des effets de seuil ou de saturation. La figure~\ref{fig:courbecout} suggère en effet que plusieurs relations s'écartent d'une progression strictement linéaire, certaines semblant atteindre rapidement un plateau, tandis que d'autres changent de direction aux niveaux les plus élevés. 
+
+Afin d'examiner plus précisément ces formes, les coûts d'apprentissage, de conformité et psychologique sont donc introduits comme variables catégorielles, le niveau \(0\) constituant la catégorie de référence. Cette spécification permet d'estimer séparément l'association de chaque niveau d'intensité avec les cinq dimensions émotionnelles, sans imposer qu'un passage de \(0\) à \(1\), de \(1\) à \(2\) ou de \(2\) à \(3\) produise une variation identique. L'objectif est ainsi de déterminer si les relations mises en évidence précédemment reposent sur une progression régulière de l'effet ou si certaines formes de fardeau produisent des configurations émotionnelles plus complexes selon leur intensité.
+
+
+\begin{table}[ht]
+\centering
+\caption{Régressions des dimensions émotionnelles sur les niveaux d'intensité des coûts administratifs}
+\label{tab:couts_nonlineaires}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{tabular}{lccccc}
+\toprule
+& \textbf{Satisfaction} & \textbf{Perplexité} & \textbf{Désillusion} 
+& \textbf{Contestation} & \textbf{Détresse} \\
+\midrule
+
+Constante
+& 1.133*** & -0.708*** & -1.241*** & -0.820*** & -1.033*** \\
+
+\addlinespace
+
+\multicolumn{6}{l}{\textit{Coût d'apprentissage}}\\
+
+Niveau 1
+& 0.096*** & 0.378*** & -0.087*** & -0.150*** & 0.137*** \\
+
+Niveau 2
+& 0.111*** & 0.607*** & -0.097*** & -0.253*** & 0.136*** \\
+
+Niveau 3
+& -0.033** & 0.527*** & 0.150*** & -0.378*** & 0.123*** \\
+
+\addlinespace
+
+\multicolumn{6}{l}{\textit{Coût de conformité}}\\
+
+Niveau 1
+& -0.480*** & 0.596*** & 0.564*** & 0.073*** & 0.472*** \\
+
+Niveau 2
+& -0.398*** & 0.493*** & 0.750*** & 0.115*** & 0.550*** \\
+
+Niveau 3
+& -0.177*** & 0.432*** & 0.812*** & 0.253*** & 0.604*** \\
+
+\addlinespace
+
+\multicolumn{6}{l}{\textit{Coût psychologique}}\\
+
+Niveau 1
+& -1.020*** & 0.428*** & 0.889*** & 0.798*** & 0.593*** \\
+
+Niveau 2
+& -1.360*** & 0.052*** & 1.109*** & 1.376*** & 0.906*** \\
+
+Niveau 3
+& -1.697*** & -0.546*** & 1.121*** & 1.478*** & 1.185*** \\
+
+\midrule
+
+$R^2_{\text{ajusté}}$
+& 0.429 & 0.232 & 0.498 & 0.376 & 0.346 \\
+
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.95\textwidth}
+\footnotesize
+\textit{Note :} Chaque colonne correspond à une régression OLS distincte.
+Les trois dimensions de coûts administratifs sont introduites simultanément
+sous forme catégorielle, avec le niveau 0 comme catégorie de référence.
+Les erreurs standards sont robustes à l'hétéroscédasticité (HC3).
+$^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.
+\end{minipage}
+\end{table}
+
+
+\begin{figure}[ht]
+    \centering
+    \caption{Illustration de la relation entre coûts administratifs et dimension émotionnelle}
+    \label{fig:courbecout}
+    \includegraphics[width=\textwidth]{images/chap6/couts_emotions_5x3.pdf}
+\end{figure}
+
+
+Le tableau~\ref{tab:couts_nonlineaires} et la figure~\ref{fig:courbecout} confirment que la relation entre coûts administratifs et émotions ne suit pas une progression uniforme avec l'intensité du fardeau. La figure représente graphiquement ces coefficients et permet de les visualiser plus directement. Le passage d'une spécification linéaire à une spécification catégorielle améliore sensiblement le pouvoir explicatif des modèles, notamment pour la satisfaction, dont le \(R^2_{\text{ajusté}}\) passe de 0,348 à 0,429, pour la perplexité, de 0,117 à 0,232, et pour la désillusion, de 0,428 à 0,498. Les gains sont plus modestes pour la contestation et la détresse.
+
+\textbf{Le coût psychologique} présente les relations les plus régulières avec plusieurs dimensions émotionnelles. Son association à la satisfaction devient progressivement plus négative lorsque son intensité augmente, passant de \(\beta=-1{,}020\) au niveau 1 à \(-1{,}360\) au niveau 2 puis \(-1{,}697\) au niveau 3. Une progression comparable apparaît pour la détresse, dont les coefficients passent de \(0{,}593\) à \(0{,}906\) puis \(1{,}185\). La contestation augmente également fortement entre les niveaux 1 et 2, de \(0{,}798\) à \(1{,}376\), avant de progresser plus faiblement au niveau 3 (\(1{,}478\)). La désillusion suit une dynamique similaire de saturation : son association est déjà forte au niveau 1 (\(0{,}889\)), augmente au niveau 2 (\(1{,}109\)), puis demeure presque stable au niveau 3 (\(1{,}121\)). Ces résultats suggèrent qu'une aggravation du coût psychologique ne produit pas nécessairement une augmentation proportionnelle de toutes les réactions négatives : certaines continuent de s'intensifier, tandis que d'autres semblent atteindre un plafond.
+
+La perplexité associée au coût psychologique suit au contraire une trajectoire nettement différente. Positive au niveau 1 (\(\beta=0{,}428\)), elle devient presque nulle au niveau 2 (\(0{,}052\)) puis négative au niveau 3 (\(-0{,}546\)). Une interprétation possible serait que la perplexité caractérise davantage les situations dans lesquelles l'usager rencontre une difficulté encore incertaine ou mal comprise. Lorsque le coût psychologique devient plus intense, cette incertitude pourrait progressivement laisser place à des réactions plus déterminées comme la désillusion, la détresse ou la contestation. La figure ne permet toutefois pas d'établir un tel mécanisme ; elle montre seulement que l'intensification du coût psychologique s'accompagne d'une recomposition du profil émotionnel plutôt que d'une augmentation parallèle de toutes les dimensions.
+
+\textbf{Le coût de conformité} présente lui aussi plusieurs formes de relation. Son association à la désillusion augmente avec l'intensité, de \(0{,}564\) au niveau 1 à \(0{,}750\) au niveau 2 puis \(0{,}812\) au niveau 3. La détresse suit une progression comparable mais plus modérée (\(0{,}472\), \(0{,}550\) puis \(0{,}604\)). À l'inverse, la perplexité est maximale dès le niveau 1 (\(0{,}596\)) puis diminue aux niveaux 2 (\(0{,}493\)) et 3 (\(0{,}432\)). La satisfaction présente une configuration encore différente : son association est la plus négative au premier niveau (\(-0{,}480\)), puis s'atténue à \(-0{,}398\) et \(-0{,}177\). Ce dernier résultat ne signifie pas qu'un coût de conformité plus intense améliore la satisfaction : les trois coefficients demeurent négatifs par rapport au niveau 0. Il indique seulement que, une fois les coûts d'apprentissage et psychologique contrôlés, l'effet du coût de conformité est moins fortement associée à la diminution de la satisfaction aux niveaux les plus élevés. Cette lecture est cohérente avec la forte corrélation observée entre conformité et coût psychologique.
+
+Enfin, \textbf{le coût d'apprentissage} conserve le profil le plus spécifique. Son association avec la perplexité est forte à chacun des trois niveaux et atteint son maximum au niveau 2 (\(0{,}378\), \(0{,}607\), puis \(0{,}527\)). Les autres dimensions présentent des coefficients beaucoup plus faibles ou des trajectoires moins régulières : la satisfaction demeure proche de zéro, la détresse varie peu entre les niveaux, tandis que la désillusion ne devient franchement positive qu'au niveau 3. Cette configuration renforce l'idée que la perplexité constitue la manifestation émotionnelle la plus caractéristique des difficultés d'apprentissage.
+
+Dans l'ensemble, ces résultats montrent que l'intensification d'un fardeau administratif ne conduit pas simplement à une amplification uniforme des mêmes émotions. Selon le type de coût, certaines dimensions progressent régulièrement, d'autres atteignent rapidement un plateau et certaines changent même de direction. Les émotions semblent ainsi renseigner non seulement sur la nature du fardeau administratif, mais aussi, dans certains cas, sur son niveau d'intensité et sur la configuration dans laquelle il est vécu. Il ne s'agit toutefois pas d'une correspondance mécanique entre une émotion et un type de coût : c'est davantage la combinaison relative des différentes dimensions émotionnelles qui paraît susceptible de constituer un outil de diagnostic du fardeau rencontré.
+
+\FloatBarrier
+
+
+
+
+%\section{Capacité diagnostique des émotions}
+%
+%Les analyses précédentes ont montré que les différentes formes de fardeau administratif sont associées à des configurations émotionnelles distinctes. Cependant, l'existence d'associations statistiques ne permet pas à elle seule d'établir que les émotions contiennent une information suffisante pour identifier la nature du coût rencontré par un usager. Cette section inverse donc la relation étudiée : les dimensions émotionnelles sont utilisées pour prédire la présence des trois formes de fardeau administratif.
+%
+%\subsection{Une association différenciée entre émotions et coûts administratifs}
+%
+%Les trois modèles logistiques estimés sur l'échantillon d'entraînement confirment que les coûts administratifs ne présentent pas les mêmes profils émotionnels. Le tableau~\ref{tab:diag_logit} présente les coefficients associés à chaque dimension émotionnelle lorsque les cinq émotions sont introduites simultanément.
+%
+%
+%
+%\begin{table}[ht]
+%\centering
+%\caption{Régressions logistiques de la présence des coûts administratifs sur les dimensions émotionnelles}
+%\label{tab:diag_logit}
+%\small
+%\begin{tabular}{lrrr}
+%\toprule
+%Dimension émotionnelle
+%& Apprentissage
+%& Conformité
+%& Psychologique \\
+%\midrule
+%Contentement      & -0.367 & -0.473 & -0.890 \\
+%Perplexité        &  0.699 &  0.348 & -0.033 \\
+%Désillusion       & -0.113 &  0.859 &  0.759 \\
+%contestation  & -0.020 &  0.186 &  1.240 \\
+%Détresse          &  0.257 &  0.494 &  0.910 \\
+%\midrule
+%Constante         & -0.662 &  2.113 &  1.735 \\
+%\bottomrule
+%\end{tabular}
+%
+%\vspace{0.2cm}
+%
+%\begin{minipage}{0.88\textwidth}
+%\footnotesize
+%\textit{Note :} Chaque colonne correspond à une régression logistique distincte estimée sur
+%l'échantillon d'entraînement ($N=128\,364$). La variable dépendante prend la valeur 1
+%lorsque le coût considéré est présent et 0 lorsqu'il est absent. Les cinq dimensions émotionnelles sont introduites
+%simultanément. Les coefficients sont exprimés sur l'échelle logit.
+%\end{minipage}
+%\end{table}
+%
+%
+%Le coût d'apprentissage est principalement associé à la perplexité. Celle-ci présente le coefficient positif le plus élevé du modèle ($\beta=0,699$), indiquant que les expériences exprimant davantage d'incertitude, de doute ou de confusion ont une probabilité plus élevée de comporter un coût d'apprentissage. La détresse contribue également positivement au diagnostic ($\beta=0,257$), tandis que le contentement est négativement associé à la présence du coût ($\beta=-0,367$). Les autres dimensions apportent une contribution plus limitée une fois la perplexité prise en compte.
+%
+%Le coût de conformité présente une signature différente. La désillusion constitue son principal marqueur émotionnel ($\beta=0,859$), devant la détresse ($\beta=0,494$) et la perplexité ($\beta=0,348$). La diminution du contentement est également associée à une probabilité plus élevée de présence du coût. Ce profil suggère que le coût de conformité est moins caractérisé par l'incertitude face à la démarche que par une expérience d'échec des attentes ou de déception vis-à-vis du fonctionnement administratif.
+%
+%Enfin, le coût psychologique se distingue par une configuration émotionnelle plus large. La contestation constitue le coefficient le plus élevé ($\beta=1,240$), suivie par la détresse ($\beta=0,910$) et la désillusion ($\beta=0,759$), tandis que le contentement est fortement négativement associé à la présence du coût ($\beta=-0,890$). À la différence des deux autres coûts, aucune émotion unique ne semble épuiser la signature du coût psychologique.
+%
+%
+%
+%\subsection{Une capacité diagnostique confirmée hors échantillon}
+%
+%La capacité des émotions à identifier les coûts administratifs est ensuite évaluée sur un échantillon de validation indépendant, puis sur le gold standard humain. Le tableau~\ref{tab:diag_performance} présente les performances obtenues.
+%
+%
+%
+%\begin{table}[ht]
+%\centering
+%\caption{Performance diagnostique des profils émotionnels}
+%\label{tab:diag_performance}
+%\small
+%\begin{tabular}{lrrrrr}
+%\toprule
+%Coût
+%& ROC-AUC
+%& PR-AUC
+%& Sensibilité
+%& Spécificité
+%& Balanced accuracy \\
+%\midrule
+%\multicolumn{6}{l}{\textit{Échantillon de validation -- annotations automatiques ($N=32\,092$)}} \\
+%\addlinespace
+%Apprentissage  & 0.712 & 0.547 & 0.743 & 0.562 & 0.653 \\
+%Conformité     & 0.884 & 0.958 & 0.871 & 0.757 & 0.814 \\
+%Psychologique  & 0.947 & 0.974 & 0.875 & 0.864 & 0.870 \\
+%\midrule
+%\multicolumn{6}{l}{\textit{Gold standard humain ($N=506$)}} \\
+%\addlinespace
+%Apprentissage  & 0.827 & 0.859 & 0.697 & 0.788 & 0.743 \\
+%Conformité     & 0.907 & 0.983 & 0.801 & 0.912 & 0.857 \\
+%Psychologique  & 0.941 & 0.960 & 0.883 & 0.837 & 0.860 \\
+%\bottomrule
+%\end{tabular}
+%
+%\vspace{0.2cm}
+%
+%\begin{minipage}{0.90\textwidth}
+%\footnotesize
+%\textit{Note :} Les modèles sont estimés sur un échantillon d'entraînement de
+%128\,364 expériences. Les seuils de classification sont déterminés exclusivement sur
+%l'échantillon de validation de 32\,092 expériences à partir de l'indice de Youden, puis
+%conservés sans modification lors de l'évaluation sur les 506 expériences du gold standard
+%humain. La balanced accuracy correspond à la moyenne de la sensibilité et de la
+%spécificité.
+%\end{minipage}
+%\end{table}
+%
+%
+%Sur l'échantillon de validation constitué d'expériences non utilisées lors de l'estimation des modèles, les résultats montrent des capacités discriminantes différenciées selon la nature du coût. Le coût d'apprentissage est le moins bien identifié, avec une aire sous la courbe ROC de 0,712. Cette valeur reste néanmoins supérieure au hasard et indique que le profil émotionnel contient une information utile pour distinguer les expériences présentant un coût d'apprentissage de celles qui n'en présentent pas.
+%
+%Les performances sont nettement supérieures pour les deux autres coûts. Le modèle de conformité atteint une ROC-AUC de 0,884 et une balanced accuracy de 0,814. Le coût psychologique présente la capacité diagnostique la plus élevée, avec une ROC-AUC de 0,947 et une balanced accuracy de 0,870. Les émotions semblent donc particulièrement informatives lorsque le fardeau administratif implique une expérience émotionnelle intense combinant indignation, détresse et désillusion.
+%
+%Ces résultats se maintiennent lorsque les modèles sont appliqués aux 506 expériences du gold standard humain. L'absence de réestimation des modèles et des seuils avant cette étape permet d'évaluer la généralisation de la relation apprise sur des annotations indépendantes du modèle diagnostique. Les performances restent élevées : la ROC-AUC atteint 0,827 pour l'apprentissage, 0,907 pour la conformité et 0,941 pour le coût psychologique.
+%
+%Cette validation humaine nuance également les résultats obtenus sur les annotations automatiques. Le coût d'apprentissage, moins bien détecté lorsque la cible correspondait aux annotations automatiques, présente une performance nettement supérieure face au jugement humain. Ce résultat suggère que les limites observées précédemment proviennent en partie de la difficulté d'annotation automatique de cette dimension plutôt que d'une absence de relation entre émotions et coût d'apprentissage.
+%
+%
+%
+%\subsection{Des signatures émotionnelles de nature différente selon les coûts}
+%
+%Afin de déterminer si la capacité diagnostique repose sur une combinaison d'émotions ou sur un marqueur émotionnel particulier, les modèles complets sont comparés à des modèles utilisant uniquement l'émotion la plus caractéristique de chaque coût. Les résultats du tableau~\ref{tab:diag_signature} montrent que les trois coûts administratifs ne présentent pas la même structure diagnostique.
+%
+%
+%
+%
+%\begin{table}[ht]
+%\centering
+%\caption{Apport du profil émotionnel complet au diagnostic des coûts administratifs}
+%\label{tab:diag_signature}
+%\small
+%\begin{tabular}{llp{2cm}p{1.5cm}r}
+%\toprule
+%Coût
+%& Marqueur principal
+%& AUC \hspace{0.7cm} marqueur
+%& AUC profil complet
+%& $\Delta$ AUC [IC 95\,\%] \\
+%\midrule
+%Apprentissage
+%& Perplexité
+%& 0.734
+%& 0.827
+%& 0.093 [0.071 ; 0.117] \\
+%
+%Conformité
+%& Désillusion
+%& 0.909
+%& 0.907
+%& -0.002 [-0.016 ; 0.013] \\
+%
+%Psychologique
+%& contestation
+%& 0.866
+%& 0.941
+%& 0.075 [0.049 ; 0.104] \\
+%\bottomrule
+%\end{tabular}
+%
+%\vspace{0.2cm}
+%
+%\begin{minipage}{0.90\textwidth}
+%\footnotesize
+%\textit{Note :} Les performances sont évaluées sur les 506 expériences du gold standard
+%humain. Pour chaque coût, le modèle complet comprenant les cinq dimensions émotionnelles
+%est comparé à un modèle reposant uniquement sur la dimension émotionnelle qui lui est
+%le plus fortement associée. Les intervalles de confiance à 95\,\% de la différence d'AUC
+%sont obtenus par bootstrap apparié à partir de 5\,000 rééchantillonnages.
+%\end{minipage}
+%\end{table}
+%
+%
+%Pour le coût d'apprentissage, la perplexité constitue bien le marqueur émotionnel principal, mais elle ne suffit pas à elle seule. Le modèle reposant uniquement sur la perplexité atteint une ROC-AUC de 0,734 sur le gold standard humain, contre 0,827 pour le profil complet. La différence d'AUC est de 0,093 et son intervalle de confiance à 95\% exclut zéro [0,071 ; 0,117]. La combinaison des cinq dimensions émotionnelles apporte donc une information diagnostique supplémentaire. Le coût d'apprentissage apparaît ainsi exprimé principalement à travers l'incertitude, mais nuancé par d'autres dimensions émotionnelles.
+%
+%La situation est différente pour le coût de conformité. La désillusion seule atteint une ROC-AUC de 0,909, pratiquement identique au modèle comprenant les cinq émotions (0,907). La différence observée (-0,002) n'est pas statistiquement distinguable de zéro [−0,016 ; 0,013]. La capacité diagnostique du coût de conformité semble donc essentiellement exprimé par une émotion spécifique : le sentiment d'une attente déçue ou d'un échec de la démarche administrative.
+%
+%Enfin, le coût psychologique présente le profil le plus clairement multidimensionnel. La contestation seule permet déjà une bonne discrimination (ROC-AUC=0,866), mais le modèle complet atteint 0,941. Le gain de 0,075 est significatif [0,049 ; 0,104]. La présence d'un coût psychologique ne se manifeste donc pas à travers une émotion particulière : elle correspond à une configuration combinant notamment indignation, détresse, désillusion et diminution du contentement.
+%
+%Dans l'ensemble, ces résultats montrent que les émotions ne constituent pas uniquement des manifestations associées au fardeau administratif ; elles contiennent également une information permettant d'en identifier la nature. Cette capacité diagnostique varie toutefois selon le type de coût considéré. Certains fardeaux possèdent un marqueur émotionnel dominant, comme la désillusion pour la conformité, tandis que d'autres reposent sur une configuration émotionnelle plus complexe, comme le coût psychologique.
+
+\section{Conclusion}
+
+Ce chapitre avait pour objectif de répondre à la troisième question de recherche de cette thèse : les émotions exprimées par les usagers permettent-elles d'identifier la nature du fardeau administratif subi ? Pour y répondre, il était nécessaire de dépasser une approche considérant le fardeau administratif comme une expérience globale négative et de distinguer les trois dimensions proposées par la littérature : les coûts d'apprentissage, les coûts de conformité et les coûts psychologiques.
+
+La première contribution du chapitre réside dans la construction d'une mesure à grande échelle de ces trois dimensions à partir des verbatims déposés par les usagers sur JDMA. La plateforme ne renseignant pas directement la nature des difficultés rencontrées, cette information a été inférée à l'aide de modèles de langage évalués sur un échantillon annoté manuellement. Les résultats montrent que les coûts de conformité et psychologique sont identifiés avec une forte proximité avec le jugement humain, tandis que le coût d'apprentissage demeure une dimension plus difficile à reconnaître automatiquement. Le choix de retenir un modèle unique pour les trois dimensions permet néanmoins de conserver la même procédure et de limiter le risque que les différences observées entre coûts reflètent des différences entre systèmes d'annotation. Cette limite rappelle toutefois que les résultats portant sur le coût d'apprentissage doivent être interprétés avec davantage de prudence.
+
+L'analyse descriptive des coûts révèle ensuite qu'il est rare qu'un seul type de fardeau administratif soit présent dans les avis déposés sur JDMA. Plus de sept expériences sur dix présentent au moins deux formes de coûts simultanément, ce qui confirme que les difficultés administratives vécues par les usagers résultent souvent d'une combinaison de mécanismes plutôt que d'un obstacle isolé. Cette accumulation ne signifie cependant pas que les différentes dimensions du fardeau se confondent. Les coûts de conformité et psychologique sont fortement liés, tandis que le coût d'apprentissage présente une relation plus distincte avec les autres dimensions.
+
+Les analyses multivariées montrent surtout que ces différentes formes de fardeau correspondent à des configurations émotionnelles spécifiques. Le coût d'apprentissage se distingue principalement par la perplexité, traduisant une difficulté à comprendre l'information nécessaire ou à déterminer ce qui est attendu. Le coût de conformité est davantage associé à la désillusion, reflétant l'expérience d'une démarche qui ne se déroule pas comme anticipé malgré les efforts entrepris. Le coût psychologique correspond quant à lui à une configuration émotionnelle plus intense associant diminution de la satisfaction, contestation, désillusion et détresse. Ces résultats montrent que les émotions ne constituent pas uniquement un indicateur général d'insatisfaction administrative : elles apportent une information sur la nature du problème rencontré.
+
+L'évaluation de la capacité diagnostique des émotions renforce cette interprétation. Les profils émotionnels permettent effectivement de distinguer les expériences présentant ou non chaque forme de coût, avec des performances particulièrement élevées pour les coûts de conformité et psychologique. Les différentes dimensions émotionnelles ne s'interprètent pas similairement pour chaque type de fardeau. Le coût de conformité peut être identifié presque entièrement à partir de la désillusion seule, ce qui suggère l'existence d'un marqueur émotionnel dominant. À l'inverse, les coûts d'apprentissage et psychologique reposent davantage sur une combinaison de dimensions émotionnelles : leur diagnostic est amélioré lorsque l'ensemble du profil émotionnel est considéré plutôt qu'une émotion isolée.
+
+Ainsi, ce chapitre apporte un élément nouveau dans l'étude du fardeau administratif en montrant que les émotions exprimées par les usagers peuvent constituer une source d'information diagnostique. Elles ne permettent pas seulement de mesurer si une expérience administrative a été positive ou négative ; elles peuvent contribuer à identifier la nature de la difficulté rencontrée. Cette perspective ouvre une voie complémentaire aux approches traditionnelles du fardeau administratif, généralement fondées sur l'observation des procédures, des règles ou des caractéristiques institutionnelles. Les traces émotionnelles laissées par les usagers peuvent devenir un moyen d'observer les mécanismes par lesquels ces contraintes sont effectivement vécues et interprétées.
+
+Ces résultats répondent ainsi à la troisième question de recherche et complètent les analyses précédentes sur la structuration des émotions dans les expériences administratives. Après avoir montré que les émotions exprimées par les usagers peuvent être identifiées et organisées en dimensions cohérentes, ce chapitre montre qu'elles peuvent également renseigner sur les mécanismes administratifs qui les génèrent. 
+
+
+\end{document}

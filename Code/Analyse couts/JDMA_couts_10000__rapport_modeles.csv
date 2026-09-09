@@ -1,0 +1,5 @@
+﻿model_id,model_slug,success,duree,output_path,log_path
+google/gemma-4-26B-A4B-it,gemma4_26b_a4b,True,0 s,JDMA_couts_10000__gemma4_26b_a4b.csv,JDMA_couts_10000__gemma4_26b_a4b.shard0.log
+mistralai/Mistral-Small-3.2-24B-Instruct-2506,mistral_small_3_2_24b,True,0 s,JDMA_couts_10000__mistral_small_3_2_24b.csv,JDMA_couts_10000__mistral_small_3_2_24b.shard0.log
+Qwen/Qwen3.6-27B,qwen3_6_27b,True,33 min 29 s,JDMA_couts_10000__qwen3_6_27b.csv,JDMA_couts_10000__qwen3_6_27b.shard0.log
+utter-project/EuroLLM-22B-Instruct-2512,eurollm_22b_instruct_2512,True,11 min 13 s,JDMA_couts_10000__eurollm_22b_instruct_2512.csv,JDMA_couts_10000__eurollm_22b_instruct_2512.shard0.log

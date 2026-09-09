@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<!-- saved from url=(0136)https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/?__frame_v=manifest.14a5398c0bc96a59.json#s3 -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><!-- frame-runtime --><!--<base href="/_f/1787742871-5843/">--><base href="."><script>window.__FRAME_PREAMBLE={"v":1,"capabilities":{"artifact":"artifact.oqIe8shs.js","assets":"assets.DBUJcvq_.js","comments":"comments.GLuHR3zP.js","db":"db.CRhVHzSt.js","downloads":"downloads.C3GSvEDP.js","embed":"embed.CxGAyc-v.js","mcp":"mcp.Bvma3qD7.js","network":"network.B5UA9Su4.js","permissions":"permissions.BNySkLV5.js","room":"room.DE7EMui-.js","sample":"sample.BW2Uysoh.js","self":"artifact.oqIe8shs.js","user":"user.BpKav-Rf.js"},"transforms":"_transforms.CQm3TZ9K.js","comments":"_comments.PBVy184F.js","translate":"_translate.5HCW4BJh.js"}</script><script>(function(){"use strict";var Z=["light","dark","system"],J=/^[A-Za-z0-9_-]{1,64}$/,z=/^[a-zA-Z_:][a-zA-Z0-9_:.-]{0,127}$/,Q=new Set(["class","hidden","value","checked"]);function ee(e){const t=e.toLowerCase();return t.startsWith("data-")||t.startsWith("aria-")||Q.has(t)}var Me="http://www.w3.org/1999/xhtml",te="http://www.w3.org/2000/svg",re=new Set(["script","style","iframe","noscript","noframes","noembed","xmp","plaintext","template","title","textarea","object","embed"]),ne=new Set(["script","style"]);function oe(e){const t=e.localName.toLowerCase();return e.namespaceURI==="http://www.w3.org/1999/xhtml"?!re.has(t):e.namespaceURI===te?!ne.has(t):!1}var se=new Set(["html","head","body","frameset"]);function ae(e){return e.namespaceURI==="http://www.w3.org/1999/xhtml"&&se.has(e.localName)}function ie(e){if(e===null||typeof e!="object")return!1;const t=e;if(typeof t.target!="string"||!J.test(t.target)||t.text!==void 0&&typeof t.text!="string")return!1;if(t.attrsSet!==void 0){if(t.attrsSet===null||typeof t.attrsSet!="object")return!1;for(const[r,n]of Object.entries(t.attrsSet))if(!z.test(r)||typeof n!="string")return!1}if(t.attrsRemoved!==void 0){if(!Array.isArray(t.attrsRemoved))return!1;for(const r of t.attrsRemoved)if(typeof r!="string"||!z.test(r))return!1}return!0}function ce(e,t){if(e===null||typeof e!="object")return!1;const{seq:r,elements:n}=e;if(typeof r!="number"||!Number.isSafeInteger(r)||!Array.isArray(n)||n.length===0||n.length>64)return!1;for(let s=0;s<n.length;s++)if(!t(n[s]))return!1;return!0}function le(e){return e===null||typeof e!="object"?!1:ce(e.__frame_patch,ie)}function ue(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_init;return t!==null&&typeof t=="object"}function fe(e){return e!==null&&typeof e=="object"&&e.__frame_size_poke===!0}function pe(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_theme;if(t===null||typeof t!="object")return!1;const r=t.theme;return typeof r=="string"&&Z.includes(r)}var g=/^[\w.-]+\.js$/;function de(e,t,r){return r?"inert":typeof t=="string"&&g.test(t)?e?[t]:"inert":e?"inert":"framed"}function me(){return{post(e,t){parent.postMessage(e,t)},on(e){const t=r=>{r.source===parent&&e(r.data,r.origin)};return addEventListener("message",t),()=>removeEventListener("message",t)}}}function he(){return{post:()=>{},on:()=>()=>{}}}var O="__frame_scroll",_e=150,ve=310,ye=160,we=3e4;function be(){let e=0,t=!1,r=!1,n=!1,s=0,a=null;const u=i=>{try{sessionStorage.setItem(O,JSON.stringify({y:i}))}catch{}},f=()=>{if(clearTimeout(e),a===null)return;const i=a;a=null,u(i)},R=()=>{if(t){t=!1;return}r=!0,a=scrollY,clearTimeout(e),e=setTimeout(f,_e)};try{addEventListener("scroll",R,{passive:!0}),addEventListener("pagehide",f)}catch{}const v=()=>{let i;try{i=sessionStorage.getItem(O)}catch{return null}if(i===null)return null;let m;try{m=JSON.parse(i)}catch{m=null}const l=m?.y;if(!(typeof l=="number"&&Number.isFinite(l)&&l>=0)){try{sessionStorage.removeItem(O)}catch{}return null}return l};let S=!1;const h=i=>{try{const m=scrollY;scrollTo({top:i,left:0,behavior:"instant"}),s=i,n=!0,clearTimeout(e),a=null,u(i);const l=scrollY;l!==m&&(t=!0),l!==i&&!S&&(S=!0,addEventListener("load",()=>{try{if(scrollY===l){const k=v();h(k!==null?k:s)}}catch{}},{once:!0}))}catch{}},y=()=>{try{return!!location.hash}catch{return!0}};let o=!1;const p=()=>{try{if(o||innerWidth>ve||innerHeight>ye)return;o=!0;const i=Date.now(),m=()=>{try{removeEventListener("resize",m)}catch{}if(Date.now()-i>we||r||y())return;const l=v();h(l!==null?l:s)};addEventListener("resize",m)}catch{}};let _=!1,w=!1;return{restore(){if(_||(_=!0,y()))return;const i=v();i!==null&&(h(i),p())},promoted(){if(w||(w=!0,y()))return;const i=v();i!==null?(h(i),p()):n&&h(s)}}}function Ee(e,t,r){let n=null;try{n=window.trustedTypes?.createPolicy("frame-runtime",{createScriptURL:f=>f})??null}catch{}const s=window.Worker,a=s?.prototype,u=Object.freeze({Worker:s,workerOn:a?.addEventListener,workerPost:a?.postMessage,workerTerminate:a?.terminate,fetch:window.fetch.bind(window),preventDefault:Event.prototype.preventDefault,policy:n});t(e).then(f=>f?.bootTopLevel?f.bootTopLevel(u,{settle:r}):r()).catch(r)}var Oe="modulepreload",Ce=function(e){return"/"+e},je={},ge=function(t,r,n){let s=Promise.resolve();function a(u){const f=new Event("vite:preloadError",{cancelable:!0});if(f.payload=u,window.dispatchEvent(f),!f.defaultPrevented)throw u}return s.then(u=>{for(const f of u||[])f.status==="rejected"&&a(f.reason);return t().catch(a)})},Ae=window===top,H=Object.getOwnPropertyDescriptor(window,"claude"),T=de(Ae,window.__FRAME_PREAMBLE?.topLevel,H?.writable===!1),C=typeof T=="object"&&T[0],d=C?he():me();(function(){const e=Object.defineProperty,t=globalThis,r=["RTCPeerConnection","webkitRTCPeerConnection","RTCDataChannel","RTCIceCandidate","RTCSessionDescription","RTCRtpSender","RTCRtpReceiver"];let n=0;for(let s=0;s<r.length;s++){const a=r[s];try{e(t,a,{value:void 0,writable:!1,configurable:!1})}catch{try{delete t[a]}catch{}try{e(t,a,{value:void 0,writable:!1,configurable:!0})}catch{}}typeof t[a]=="function"&&n++}if(n&&T==="framed")try{d.post({__frame_rtc_lockdown_failed:n},"*")}catch{}})();var Re=1e4,Se=Object.freeze([...window.__FRAME_PREAMBLE?.origins??["https://claude.ai","https://preview.claude.ai"]]);function q(e){for(const t of Se)if(t.endsWith(":*"))try{const r=new URL(e);if(`${r.protocol}//${r.hostname}:*`===t)return!0}catch{}else if(e===t)return!0;return!1}var L=Object.freeze({...window.__FRAME_PREAMBLE?.capabilities}),j=window.__FRAME_PREAMBLE?.transforms,N=window.__FRAME_PREAMBLE?.comments,I=window.__FRAME_PREAMBLE?.translate;function A(e){return ge(()=>import("/_runtime/"+e),void 0)}function W(e,t){return{contract:e.contract,changes:new Set(e.changes??[]),flags:new Set(e.flags??[]),capabilities:e.capabilities??{},capBudgets:e.capBudgets??{},transforms:new Map,shellOrigin:t,mount:G,pipe:()=>({wrap:(r,n)=>(...s)=>{try{return n(...s)}catch(a){return Promise.reject(a)}}})}}var P=null,b=null;function $(e,t,r){try{Object.defineProperty(e,t,{value:r,writable:!1,configurable:!1,enumerable:!0})}catch{try{Object.defineProperty(e,t,{value:r,writable:!1,configurable:!0,enumerable:!0})}catch{}}}var B=!1;function ke(e,t){const r=[];for(const n of e.elements){const s=document.querySelector(`[data-id="${n.target}"]`);if(!s){d.post({__frame_patch_miss:{seq:e.seq}},t);return}if([...Object.keys(n.attrsSet??{}),...n.attrsRemoved??[]].some(a=>!ee(a))){d.post({__frame_patch_miss:{seq:e.seq}},t);return}if(n.text!==void 0&&(!oe(s)||ae(s))){d.post({__frame_patch_miss:{seq:e.seq}},t);return}for(const[a,u]of Object.entries(n.attrsSet??{}))if(!Y(s,a)){try{s.setAttribute(a,u)}catch{}K(s,a,u)}for(const a of n.attrsRemoved??[])Y(s,a)||(s.removeAttribute(a),K(s,a,null));typeof n.text=="string"&&(s.textContent=n.text),r.push(n.target)}try{document.dispatchEvent(new CustomEvent("claude:edit",{detail:{seq:e.seq,targets:r}}))}catch{}}function K(e,t,r){if(!(e instanceof HTMLInputElement))return;const n=t.toLowerCase();n==="checked"?e.checked=r!==null:n==="value"&&e.type!=="file"&&(e.value=r??"")}function Y(e,t){const r=t.toLowerCase(),n=e;return r==="data-id"||(r==="value"||r==="checked")&&(n.__artifactSecret===!0||/^(password|hidden|file)$/.test(n.type??"")||/(^|\s)(cc-|one-time-code|current-password|new-password)/i.test(`${e.getAttribute("autocomplete")??""} ${n.autocomplete??""}`))}function X(e){const t=document.documentElement;e==="light"||e==="dark"?(t.dataset.theme=e,t.style.colorScheme=e,B=!0):B&&(delete t.dataset.theme,t.style.colorScheme="",B=!1)}var M=new Map;function Te(){let e;const t={u:new Promise(r=>{e=r}),r:r=>{t.done=!0,e(r)},done:!1,nulled:!1};return t}function U(){for(const e of M.values())e.done||(e.nulled=!0,e.r(null))}var Le=Object.freeze(Object.assign(Object.create(null),{call:Function.prototype.call,apply:Function.prototype.apply,bind:Function.prototype.bind})),G=(e,t)=>{const r=M.get(e);if(!r||r.done){r?.nulled&&b&&d.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:e}},b);return}const n=typeof t=="function"?Object.setPrototypeOf(t,Le):Object.assign(Object.create(null),t);typeof n.then=="function"&&delete n.then,r.r(Object.freeze(n))};function V(){const e=H?.value??{};$(window,"claude",e);for(const t of Object.keys(L)){if(e[t]!==void 0){$(e,t,e[t]);continue}M.set(t,Te())}if(e.use===void 0){const t=r=>{if(typeof r!="string"||!Object.hasOwn(L,r))return Promise.resolve(null);const n=M.get(r);return n?n.u:Promise.resolve(e[r]??null)};try{Object.defineProperty(e,"use",{value:t,writable:!0,configurable:!0,enumerable:!1})}catch{}}}if(T==="framed"){const e=j&&g.test(j)?A(j).catch(()=>{}):Promise.resolve(void 0),t=o=>{if(o.type==="auxclick"&&o.button!==1)return;const p=o.target,_=p&&p.closest?p.closest("a[href],area[href]"):null;if(!_)return;const w=_.getAttribute("href");if(!w)return;let i;try{i=new URL(w,document.baseURI)}catch{return}if((i.protocol==="http:"||i.protocol==="https:")&&i.origin!==location.origin){o.preventDefault();const m=(_.getAttribute("target")??"").toLowerCase(),l=o.type==="auxclick"||o.metaKey||o.ctrlKey||o.shiftKey||o.altKey||!["","_self","_top","_parent"].includes(m);d.post({__frame_nav:!0,url:i.href,newTab:l},"*")}};addEventListener("click",t,!0),addEventListener("auxclick",t,!0);const r={},n=o=>{o.isTrusted&&(r.pointer=!0)},s=o=>{o.isTrusted&&(r.click=!0)};addEventListener("pointermove",n,{capture:!0,passive:!0}),addEventListener("click",s,{capture:!0,passive:!0}),e.then(o=>{o?.wireNav&&(o.wireNav(),removeEventListener("click",t,!0),removeEventListener("auxclick",t,!0),removeEventListener("pointermove",n,!0),removeEventListener("click",s,!0),o.wireEngagement?.(r))});let a=null;try{a=be()}catch{}V();let u=null,f=null,R=0;const v=d.on((o,p)=>{q(p)&&ue(o)&&(u=o.__frame_init,b=p,v(),clearTimeout(R),f?.())});d.post({__frame_connect:!0},"*");const S=new Promise(o=>{f=o,R=setTimeout(()=>{v(),o()},Re)}),h=document.readyState==="loading"?new Promise(o=>document.addEventListener("DOMContentLoaded",()=>o(),{once:!0})):Promise.resolve();h.then(()=>{try{a?.restore()}catch{}});const y={cb:null};d.on((o,p)=>{if(q(p)&&fe(o)){try{a?.promoted()}catch{}y.cb?.()}}),S.then(async()=>{if(!u||!b){U();return}X(u.theme);const o=b;let p=!1,_=!1;d.on((c,D)=>{if(D!==o)return;pe(c)&&X(c.__frame_theme.theme),le(c)&&ke(c.__frame_patch,o);const E=c?.__fc_mode;E&&typeof E=="object"&&!p&&N&&g.test(N)&&(p=!0,A(N).then(F=>F.install?.(o,E.on===!0)).catch(()=>{}));const x=c?.__ft_cmd;x&&typeof x=="object"&&!_&&I&&g.test(I)&&(_=!0,A(I).then(F=>F.install?.(o,x)).catch(()=>{}))});const w=Object.keys(u.capabilities??{}).filter(c=>Object.hasOwn(L,c)).map(c=>[c,L[c]]).filter(c=>typeof c[1]=="string"&&g.test(c[1])),i=await Promise.allSettled(w.map(([,c])=>A(c))),m=await e,l=b;if(m?.buildBoot||d.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:"_transforms"}},l),m?.buildBoot)try{P=m.buildBoot(u,m.TRANSFORMS??{},{shellOrigin:l,mount:G},c=>d.post({__frame_cap_telemetry:c},l))}catch{d.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:"_transforms"}},l),P=W(u,l)}else P=W(u,l);const k=c=>d.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:c}},l),Pe=P;i.forEach((c,D)=>{const E=w[D][0];if(c.status!=="fulfilled"){k(E);return}try{c.value?.install?.(Pe)}catch{k(E)}}),U(),await h,d.post({__frame_ready:!0},b),e.then(c=>c?.installSizeReporter?.(l,y))})}else C&&(V(),Ee(C,A,U))})();</script><!-- /frame-runtime --><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Manuel de l'introduction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link rel="stylesheet" href="./css2">
+
+<style>
+:root{
+  --paper:#FCFCFD;
+  --surface:#F1F2F6;
+  --surface-2:#E8EAF1;
+  --ink:#12162A;
+  --ink-soft:#4C536B;
+  --ink-faint:#7A8199;
+  --rule:#DBDFE9;
+  --rule-soft:#E7EAF1;
+  --accent:#A6363F;
+  --accent-tint:#F7EDEE;
+  --marine:#22518A;
+  --marine-tint:#EAEFF7;
+  --shadow:0 1px 2px rgba(18,22,42,.05);
+
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Spectral",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+
+  --col:min(68ch,100%);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0D0F17;
+    --surface:#161A26;
+    --surface-2:#1D2231;
+    --ink:#E9EAF1;
+    --ink-soft:#A2A9BD;
+    --ink-faint:#767E95;
+    --rule:#282D3D;
+    --rule-soft:#202433;
+    --accent:#E28189;
+    --accent-tint:#251A1D;
+    --marine:#8CB2E2;
+    --marine-tint:#161E2C;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0D0F17;
+  --surface:#161A26;
+  --surface-2:#1D2231;
+  --ink:#E9EAF1;
+  --ink-soft:#A2A9BD;
+  --ink-faint:#767E95;
+  --rule:#282D3D;
+  --rule-soft:#202433;
+  --accent:#E28189;
+  --accent-tint:#251A1D;
+  --marine:#8CB2E2;
+  --marine-tint:#161E2C;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+@media (max-width:640px){body{font-size:16px}}
+
+a{color:var(--marine);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible,input:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px;border-radius:2px;
+}
+
+/* ---------- shell ---------- */
+.shell{
+  display:grid;
+  grid-template-columns:236px minmax(0,1fr);
+  gap:0;
+  max-width:1180px;
+  margin:0 auto;
+  padding:0 28px;
+}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:0 20px}
+}
+
+/* ---------- masthead ---------- */
+.masthead{
+  grid-column:1/-1;
+  border-bottom:1px solid var(--rule);
+  padding:52px 0 26px;
+  margin-bottom:44px;
+}
+.eyebrow{
+  font-family:var(--f-display);
+  font-variation-settings:"wdth" 118;
+  font-weight:600;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.masthead h1{
+  font-family:var(--f-display);
+  font-variation-settings:"wdth" 108;
+  font-weight:700;
+  font-size:clamp(34px,5.4vw,52px);
+  line-height:1.04;
+  letter-spacing:-.018em;
+  margin:14px 0 0;
+  text-wrap:balance;
+}
+.masthead .standfirst{
+  margin:16px 0 0;
+  max-width:60ch;
+  font-size:1.06em;
+  color:var(--ink-soft);
+}
+.masthead .meta{
+  margin-top:22px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 22px;
+  font-family:var(--f-display);
+  font-size:12px;
+  font-variation-settings:"wdth" 112;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+}
+
+/* ---------- nav ---------- */
+.toc{
+  align-self:start;
+  position:sticky;
+  top:0;
+  max-height:100vh;
+  overflow-y:auto;
+  padding:6px 26px 60px 0;
+  border-right:1px solid var(--rule-soft);
+}
+.toc h2{
+  font-family:var(--f-display);
+  font-variation-settings:"wdth" 116;
+  font-size:10px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  font-weight:600;
+  margin:0 0 12px;
+}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.toc a{
+  display:flex;
+  gap:9px;
+  padding:5px 8px 5px 9px;
+  font-family:var(--f-display);
+  font-size:12.5px;
+  line-height:1.35;
+  font-variation-settings:"wdth" 100;
+  color:var(--ink-soft);
+  text-decoration:none;
+  border-left:2px solid transparent;
+  border-radius:0 3px 3px 0;
+}
+.toc a:hover{background:var(--surface);color:var(--ink)}
+.toc a .n{color:var(--ink-faint);font-variant-numeric:tabular-nums;font-weight:500}
+.toc a.on{border-left-color:var(--accent);color:var(--ink);font-weight:600;background:var(--surface)}
+.toc a.on .n{color:var(--accent)}
+@media (max-width:900px){
+  .toc{
+    position:static;max-height:none;border-right:0;
+    border-bottom:1px solid var(--rule);padding:0 0 22px;margin-bottom:34px;
+  }
+  .toc ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:2px 10px}
+}
+
+/* ---------- main ---------- */
+main{padding:0 0 120px;min-width:0}
+@media (min-width:901px){main{padding-left:46px}}
+.wrap{width:var(--col)}
+
+section{
+  padding-top:26px;
+  margin-bottom:66px;
+  scroll-margin-top:20px;
+}
+h2.sec{
+  font-family:var(--f-display);
+  font-variation-settings:"wdth" 106;
+  font-weight:700;
+  font-size:clamp(24px,3.2vw,31px);
+  line-height:1.12;
+  letter-spacing:-.014em;
+  margin:6px 0 18px;
+  text-wrap:balance;
+}
+h3{
+  font-family:var(--f-display);
+  font-variation-settings:"wdth" 104;
+  font-weight:600;
+  font-size:18px;
+  line-height:1.28;
+  letter-spacing:-.005em;
+  margin:34px 0 10px;
+  text-wrap:balance;
+}
+h4{
+  font-family:var(--f-display);
+  font-variation-settings:"wdth" 112;
+  font-weight:600;
+  font-size:12px;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin:26px 0 8px;
+}
+p{margin:0 0 15px}
+p.lead{font-size:1.07em;color:var(--ink-soft)}
+strong{font-weight:600}
+em{font-style:italic}
+.small{font-size:.9em;color:var(--ink-soft)}
+
+ul.plain,ol.steps{margin:0 0 16px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+ul.plain li{padding-left:18px;position:relative}
+ul.plain li::before{
+  content:"";position:absolute;left:2px;top:.72em;
+  width:5px;height:5px;border-radius:50%;background:var(--ink-faint);
+}
+ol.steps{counter-reset:s}
+ol.steps li{padding-left:32px;position:relative;counter-increment:s}
+ol.steps li::before{
+  content:counter(s);
+  position:absolute;left:0;top:.06em;
+  font-family:var(--f-display);font-size:12px;font-weight:600;
+  font-variation-settings:"wdth" 112;
+  color:var(--accent);
+  border:1px solid var(--rule);
+  background:var(--surface);
+  width:21px;height:21px;border-radius:50%;
+  display:grid;place-items:center;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- registers ---------- */
+.bloc{
+  border-left:2px solid var(--rule);
+  padding:2px 0 2px 20px;
+  margin:22px 0;
+}
+.bloc > .tab{
+  display:inline-block;
+  font-family:var(--f-display);
+  font-size:10.5px;font-weight:600;
+  font-variation-settings:"wdth" 116;
+  letter-spacing:.13em;text-transform:uppercase;
+  margin-bottom:7px;
+}
+.bloc p:last-child,.bloc ul:last-child,.bloc ol:last-child{margin-bottom:0}
+
+.bloc.these{border-left-color:var(--marine);background:var(--marine-tint);padding:14px 18px 14px 20px;border-radius:0 4px 4px 0}
+.bloc.these > .tab{color:var(--marine)}
+.bloc.these a{color:var(--marine)}
+
+.bloc.piege{border-left-color:var(--accent);background:var(--accent-tint);padding:14px 18px 14px 20px;border-radius:0 4px 4px 0}
+.bloc.piege > .tab{color:var(--accent)}
+
+.bloc.test{border-left-color:var(--ink-faint);padding:2px 0 2px 18px}
+.bloc.test > .tab{color:var(--ink-faint)}
+
+.gabarit{
+  font-family:var(--f-mono);
+  font-size:13.5px;
+  line-height:1.62;
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-radius:4px;
+  padding:14px 16px;
+  margin:16px 0;
+  overflow-x:auto;
+}
+.gabarit .lab{
+  display:block;
+  font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;margin-bottom:9px;
+}
+.gabarit var{font-style:normal;color:var(--accent);font-weight:500}
+.gabarit p{margin:0 0 10px}
+.gabarit p:last-child{margin:0}
+
+/* ---------- brick cards ---------- */
+.brique{
+  border-top:1px solid var(--rule);
+  padding-top:22px;
+  margin-top:34px;
+}
+.brique-head{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.brique-num{
+  font-family:var(--f-display);
+  font-variation-settings:"wdth" 118;
+  font-weight:700;font-size:12px;letter-spacing:.06em;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+  flex:none;
+}
+.brique h3{margin:0;font-size:20px}
+.brique-role{
+  font-family:var(--f-display);
+  font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-faint);margin:6px 0 14px;font-variation-settings:"wdth" 108;
+}
+
+/* ---------- funnel ---------- */
+.funnel{margin:28px 0 8px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.funnel .band{
+  border:1px solid var(--rule);
+  background:var(--surface);
+  border-radius:3px;
+  padding:9px 14px;
+  text-align:center;
+  font-family:var(--f-display);
+  font-size:12.5px;
+  font-variation-settings:"wdth" 104;
+  color:var(--ink-soft);
+  width:100%;
+}
+.funnel .band b{color:var(--ink);font-weight:600}
+.funnel .band.k{border-color:var(--accent);background:var(--accent-tint)}
+.funnel .band.k b{color:var(--accent)}
+.funnel .arrow{width:1px;height:7px;background:var(--rule)}
+.funnel-cap{
+  font-family:var(--f-display);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-faint);margin-top:12px;text-align:center;
+}
+
+/* ---------- table ---------- */
+.tblwrap{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+th{
+  font-family:var(--f-display);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:600;color:var(--ink-faint);background:var(--surface);
+  border-bottom:1px solid var(--rule);
+}
+tr:last-child td{border-bottom:0}
+td.k{color:var(--ink);font-weight:600}
+
+/* ---------- checklist ---------- */
+.check{margin:22px 0;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.check-h{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:11px 16px;background:var(--surface);border-bottom:1px solid var(--rule);
+}
+.check-h span{
+  font-family:var(--f-display);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
+  font-weight:600;color:var(--ink-faint);
+}
+.check-h button{
+  font-family:var(--f-display);font-size:11px;letter-spacing:.06em;
+  background:none;border:1px solid var(--rule);border-radius:3px;
+  color:var(--ink-soft);padding:4px 9px;cursor:pointer;
+}
+.check-h button:hover{color:var(--ink);border-color:var(--ink-faint)}
+.check ul{list-style:none;margin:0;padding:0}
+.check li{border-bottom:1px solid var(--rule-soft)}
+.check li:last-child{border-bottom:0}
+.check label{display:flex;gap:12px;padding:11px 16px;cursor:pointer;align-items:flex-start}
+.check label:hover{background:var(--surface)}
+.check input{margin:.36em 0 0;accent-color:var(--accent);flex:none;width:15px;height:15px}
+.check input:checked + span{color:var(--ink-faint);text-decoration:line-through;text-decoration-color:var(--rule)}
+.check label span{font-size:15px;line-height:1.5}
+
+hr.soft{border:0;border-top:1px solid var(--rule-soft);margin:34px 0}
+
+footer.end{
+  border-top:1px solid var(--rule);
+  padding-top:22px;margin-top:20px;
+  font-size:14px;color:var(--ink-faint);
+}
+
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">Sciences de gestion · DRM Paris Dauphine-PSL</div>
+    <h1>Manuel de l'introduction</h1>
+    <p class="standfirst">Comment se construit l'introduction générale d'une thèse : les neuf briques qui la composent, l'ordre dans lequel elles s'enchaînent, et ce qui les fait tenir. Chaque principe est suivi de son application au manuscrit en cours sur les émotions exprimées par les usagers de l'administration.</p>
+    <div class="meta">
+      <span>10 sections</span>
+      <span>9 briques</span>
+      <span>Gabarits &amp; check-list</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Sommaire">
+    <h2>Sommaire</h2>
+    <ol>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s1" class=""><span class="n">01</span><span>Ce que le jury lit</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s2" class=""><span class="n">02</span><span>La forme en entonnoir</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s3" class="on"><span class="n">03</span><span>Les neuf briques</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s4" class=""><span class="n">04</span><span>Du manque à la question</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s5" class=""><span class="n">05</span><span>Faire tenir une chaîne</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s6" class=""><span class="n">06</span><span>Écrire : registre et temps</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s7" class=""><span class="n">07</span><span>Dix pièges de jury</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s8" class=""><span class="n">08</span><span>Six exercices, dans l'ordre</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s9" class=""><span class="n">09</span><span>Diagnostic de ton brouillon</span></a></li>
+      <li><a href="https://38c2e63e-5341-4f51-9c26-cdd7c28e470c.frame.claudeusercontent.com/_f/1787742871-5843/#s10" class=""><span class="n">10</span><span>Check-list finale</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+  <div class="wrap">
+
+<!-- ================= 01 ================= -->
+<section id="s1">
+  <div class="eyebrow">Section 01</div>
+  <h2 class="sec">Ce que le jury lit vraiment dans les quinze premières pages</h2>
+
+  <p class="lead">Une introduction de thèse n'est pas une entrée en matière. C'est un contrat : elle énonce ce que le manuscrit promet de démontrer, et le jury y revient à la fin pour vérifier que la promesse a été tenue.</p>
+
+  <p>Un rapporteur lit l'introduction d'abord, puis la conclusion, puis les chapitres. Pendant cette première lecture, il cherche à répondre à cinq questions, et il les pose dans cet ordre :</p>
+
+  <ol class="steps">
+    <li><strong>De quoi parle-t-on ?</strong> — l'objet, le terrain, l'échelle.</li>
+    <li><strong>Pourquoi est-ce un problème ?</strong> — l'enjeu, pratique et théorique.</li>
+    <li><strong>Qu'est-ce qui manque dans ce qu'on sait déjà ?</strong> — le manque, formulé comme un défaut identifié, pas comme une absence constatée.</li>
+    <li><strong>Quelle question précise cette thèse pose-t-elle ?</strong> — une phrase, à laquelle on peut répondre.</li>
+    <li><strong>Qu'est-ce que je saurai à la fin que je ne savais pas au début ?</strong> — les contributions.</li>
+  </ol>
+
+  <p>Si les cinq réponses sont lisibles, l'introduction fonctionne, quel que soit son style. Si l'une manque, le reste du manuscrit passe son temps à la rattraper. C'est le seul critère qui compte, et tout ce qui suit dans ce manuel n'est qu'une manière de le satisfaire.</p>
+
+  <div class="bloc test">
+    <span class="tab">Test</span>
+    <p>Donne ton introduction à quelqu'un de ton labo qui ne travaille pas sur ton sujet. Demande-lui de te redire, sans relire, la question de recherche et une contribution. S'il hésite plus de dix secondes, ce n'est pas lui le problème.</p>
+  </div>
+
+  <h3>Quand l'écrire</h3>
+  <p>La formule courante — « l'introduction s'écrit en dernier » — est vraie pour la version finale et fausse pour toutes les autres. Une introduction plantée tôt, même mauvaise, sert d'instrument de navigation : elle rend visibles les chapitres qui ne servent pas la question, et les questions auxquelles aucun chapitre ne répond. Écris une version à 5 pages maintenant, réécris-la après chaque chapitre bouclé, et refais-la entièrement quand tout est écrit. Ce sera un texte différent, mais il aura été utile huit fois entre-temps.</p>
+
+  <div class="bloc these">
+    <span class="tab">Sur ta thèse</span>
+    <p>Deux de tes titres de chapitres portent encore la mention « titre à changer ». Ce n'est pas un détail cosmétique à traiter en fin de course : un titre de chapitre est la réponse courte à une sous-question. Écrire l'introduction est précisément ce qui va les fixer — pas l'inverse. Traite les titres provisoires comme un symptôme utile : ils t'indiquent où la sous-question correspondante n'est pas encore stabilisée.</p>
+  </div>
+</section>
+
+<!-- ================= 02 ================= -->
+<section id="s2">
+  <div class="eyebrow">Section 02</div>
+  <h2 class="sec">La forme en entonnoir, et sa vraie contrainte</h2>
+
+  <p>L'introduction va du large au précis, sans jamais revenir en arrière. Chaque paragraphe restreint le champ ouvert par le précédent. C'est ce mouvement, plus que la longueur ou l'érudition, qui donne au lecteur l'impression d'être conduit.</p>
+
+  <div class="funnel">
+    <div class="band"><b>Un fait du monde</b> &nbsp;·&nbsp; ce qui se passe, hors académie</div>
+    <div class="arrow"></div>
+    <div class="band"><b>Un enjeu</b> &nbsp;·&nbsp; pourquoi ce fait compte, et pour qui</div>
+    <div class="arrow"></div>
+    <div class="band" style="width:92%"><b>Ce qu'on sait</b> &nbsp;·&nbsp; le décor théorique minimal</div>
+    <div class="arrow"></div>
+    <div class="band k" style="width:78%"><b>Ce qui manque</b> &nbsp;·&nbsp; le défaut, pas l'absence</div>
+    <div class="arrow"></div>
+    <div class="band k" style="width:60%"><b>La question</b> &nbsp;·&nbsp; une phrase</div>
+    <div class="arrow"></div>
+    <div class="band" style="width:74%"><b>Le positionnement</b> &nbsp;·&nbsp; d'où tu parles</div>
+    <div class="arrow"></div>
+    <div class="band" style="width:84%"><b>Le dispositif</b> &nbsp;·&nbsp; terrain, données, méthode</div>
+    <div class="arrow"></div>
+    <div class="band" style="width:92%"><b>Les contributions</b> &nbsp;·&nbsp; ce qu'on saura de plus</div>
+    <div class="arrow"></div>
+    <div class="band"><b>Le plan</b> &nbsp;·&nbsp; l'enchaînement des chapitres</div>
+  </div>
+  <p class="funnel-cap">L'entonnoir se referme sur la question, puis se rouvre — mais sur ta démonstration, pas sur le monde</p>
+
+  <p>La contrainte réelle n'est pas la forme, c'est ce qu'elle interdit : <strong>on ne remonte pas.</strong> Dès que la question de recherche est posée, tout ce qui vient après lui est subordonné. Un paragraphe de contexte qui réapparaît après la question signale que la question n'était pas encore mûre au moment où tu l'as écrite.</p>
+
+  <h3>Combien de pages</h3>
+  <p>En sciences de gestion, une introduction générale de thèse fait couramment entre quinze et trente pages. La longueur importe moins que la répartition : le déséquilibre le plus fréquent est une revue de littérature de douze pages suivie d'une demi-page de contributions.</p>
+
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th>Bloc</th><th>Part indicative</th><th>Signal d'alarme</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Ouverture + contexte</td><td>15 – 20 %</td><td>Au-delà de 25 % : tu écris un rapport, pas une thèse</td></tr>
+      <tr><td class="k">Ce qu'on sait + le manque</td><td>25 – 30 %</td><td>Au-delà de 40 % : c'est le chapitre 1 qui déborde</td></tr>
+      <tr><td class="k">Question + positionnement</td><td>15 %</td><td>En dessous de 8 % : la question est sous-argumentée</td></tr>
+      <tr><td class="k">Dispositif</td><td>10 – 15 %</td><td>Au-delà de 20 % : c'est le chapitre méthodo qui déborde</td></tr>
+      <tr><td class="k">Contributions</td><td>10 – 15 %</td><td>En dessous de 8 % : le défaut le plus courant</td></tr>
+      <tr><td class="k">Plan</td><td>8 – 10 %</td><td>Si c'est un sommaire reformulé, c'est déjà trop</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ================= 03 ================= -->
+<section id="s3">
+  <div class="eyebrow">Section 03</div>
+  <h2 class="sec">Les neuf briques</h2>
+  <p class="lead">Chaque brique a un rôle, un test de réussite, un gabarit de phrase et un piège caractéristique. L'ordre donné ici est l'ordre d'écriture par défaut ; la section 05 en discute les variantes légitimes.</p>
+
+  <!-- B1 -->
+  <div class="brique" id="b1">
+    <div class="brique-head"><span class="brique-num">B1</span><h3>L'ouverture</h3></div>
+    <div class="brique-role">Rôle · donner une raison de lire · ½ à 1 page</div>
+
+    <p>La première page ne se négocie pas avec la littérature, elle se négocie avec le réel. Trois ouvertures fonctionnent, et une seule à la fois :</p>
+    <ul class="plain">
+      <li><strong>Le fait têtu</strong> — un chiffre que le lecteur ne peut pas ignorer, et dont il ne sait pas quoi faire.</li>
+      <li><strong>La scène</strong> — un extrait de terrain, court, non commenté, qui contient déjà tout le problème.</li>
+      <li><strong>Le paradoxe</strong> — deux faits vrais et difficilement compatibles, posés côte à côte sans être encore résolus.</li>
+    </ul>
+
+    <div class="bloc test">
+      <span class="tab">Test</span>
+      <p>Si ton premier paragraphe peut être collé en tête d'une autre thèse du même laboratoire sans qu'on s'en aperçoive, il est raté.</p>
+    </div>
+
+    <div class="gabarit">
+      <span class="lab">Gabarit — le paradoxe</span>
+      <p>« <var>[Fait 1, chiffré, vérifiable]</var>. Dans le même temps, <var>[fait 2, tout aussi établi, qui devrait rendre le fait 1 impossible ou inutile]</var>. »</p>
+    </div>
+
+    <div class="bloc piege">
+      <span class="tab">Piège</span>
+      <p>L'ouverture atemporelle : « Depuis toujours, les émotions fascinent… », « À l'heure du numérique… ». Elle ne coûte rien à écrire et ne rapporte rien à lire. Un jury la lit comme un aveu que tu n'avais pas de meilleure entrée.</p>
+    </div>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <p>Tu disposes du matériau d'ouverture le plus enviable qui soit : des verbatim d'usagers, publics, courts, écrits par des gens qui ne savaient pas qu'on les lirait pour une thèse. Un avis JDMA de six lignes en exergue, non commenté, fait un meilleur premier paragraphe que n'importe quelle phrase que tu écrirais toi-même.</p>
+      <p>Le paradoxe est disponible aussi, et il est solide : l'État s'est doté après 2019 d'un dispositif d'écoute à grande échelle, dont il ressort principalement un taux de satisfaction — c'est-à-dire un indicateur qui dit qu'un usager est mécontent, mais pas de quoi. Des centaines de milliers de textes en entrée, un scalaire en sortie. Poser ce paradoxe à la première page, c'est avoir déjà à moitié posé le manque.</p>
+    </div>
+  </div>
+
+  <!-- B2 -->
+  <div class="brique" id="b2">
+    <div class="brique-head"><span class="brique-num">B2</span><h3>Le contexte et l'enjeu</h3></div>
+    <div class="brique-role">Rôle · montrer que le phénomène compte pour quelqu'un d'autre que toi · 1 à 2 pages</div>
+
+    <p>Deux enjeux doivent apparaître, et ils ne se substituent pas l'un à l'autre. L'<strong>enjeu pratique</strong> : qui, hors de l'académie, a un problème que ton objet touche. L'<strong>enjeu de connaissance</strong> : ce que ce phénomène met en difficulté dans ce qu'on croit savoir. Une thèse de gestion qui n'a que le premier est un rapport de conseil ; une thèse qui n'a que le second peut passer, mais devra le payer en soutenance.</p>
+
+    <div class="bloc piege">
+      <span class="tab">Piège</span>
+      <p>La revue de presse. Trois pages de contexte institutionnel sourcées sur des communiqués, sans qu'aucune ne serve à établir le manque. Règle : si un fait de contexte n'est pas repris plus loin dans l'argument, il n'a rien à faire là.</p>
+    </div>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <p>La chaîne est déjà écrite dans ton chapitre de méthodologie : crise de confiance, Grand Débat national de 2019, programme Services Publics+, plateforme « Je donne mon avis ». Elle a une qualité que peu de contextes de thèse possèdent : elle est <em>causale</em>. Le dispositif que tu étudies existe parce qu'un problème a été identifié — donc le décrire, c'est déjà énoncer l'enjeu, sans avoir à le plaquer.</p>
+      <p>Garde de cette chaîne uniquement ce que la suite réutilise. Les chiffres du Grand Débat sur le renoncement aux droits et sur l'illisibilité du millefeuille servent l'argument : ils annoncent les coûts d'apprentissage et de conformité du chapitre 6. Ce sont eux qu'il faut garder. Le reste appartient au chapitre 3.</p>
+    </div>
+  </div>
+
+  <!-- B3 -->
+  <div class="brique" id="b3">
+    <div class="brique-head"><span class="brique-num">B3</span><h3>Ce qu'on sait, resserré</h3></div>
+    <div class="brique-role">Rôle · installer le décor théorique minimal · 2 à 3 pages</div>
+
+    <p>Ce n'est pas une revue de littérature : la revue est dans tes chapitres théoriques, et le jury le sait. Ici, tu poses uniquement ce sans quoi le manque serait incompréhensible. Le critère de sélection est brutal et il est unique : <strong>chaque paragraphe doit être nécessaire à l'énoncé du manque.</strong></p>
+
+    <div class="bloc test">
+      <span class="tab">Test</span>
+      <p>Supprime un paragraphe. Relis le paragraphe du manque. S'il reste compréhensible, supprime le paragraphe pour de bon. Recommence jusqu'à ce que chaque suppression casse quelque chose.</p>
+    </div>
+
+    <p>La forme la plus efficace n'est pas l'inventaire des travaux (« Untel a montré que… ; Untel a montré que… ») mais le <strong>récit d'un déplacement</strong> : la littérature a d'abord mesuré A, s'est heurtée à une limite, a déplacé la mesure vers B, et cette solution laisse ouvert le problème que tu traites.</p>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <p>Ton chapitre 1 raconte exactement ce déplacement, et l'introduction n'a plus qu'à le compresser en quatre mouvements : <strong>(1)</strong> la relation usager s'évalue par la satisfaction, sur le modèle de la non-confirmation des attentes ; <strong>(2)</strong> la satisfaction bute sur une limite opérationnelle — un score unique agrège des causes de mécontentement hétérogènes, et n'indique donc pas quoi corriger ; <strong>(3)</strong> la justice perçue offre une grille plus fine, distributive, procédurale, interactionnelle ; <strong>(4)</strong> mais elle suppose de savoir d'avance dans quelle catégorie ranger ce que dit l'usager. D'où les émotions.</p>
+      <p>Quatre mouvements, quatre paragraphes, deux pages. Tout le reste du chapitre 1 — les régimes historiques du citoyen administré au quasi-client, le New Public Management — est passionnant et n'a pas sa place dans l'introduction, sauf si tu t'en sers pour établir le manque. Ce qui, incidemment, est possible : la superposition des rôles de l'usager est une raison théorique de penser qu'un répertoire émotionnel importé d'ailleurs ne tiendra pas ici.</p>
+    </div>
+  </div>
+
+  <!-- B4 -->
+  <div class="brique" id="b4">
+    <div class="brique-head"><span class="brique-num">B4</span><h3>Le manque</h3></div>
+    <div class="brique-role">Rôle · la brique la plus difficile · 1 page</div>
+
+    <p>Un manque n'est pas une absence. « Personne n'a étudié X » n'est pas un argument : l'absence peut être parfaitement justifiée, et le jury pensera d'abord à cette hypothèse-là. Un manque, c'est <strong>un défaut identifié dans ce qui existe</strong>, dont tu montres qu'il a des conséquences. Trois formes tiennent devant un jury, et elles ne se valent pas.</p>
+
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>Forme</th><th>Ce que tu dois établir</th><th>Solidité</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="k">Couverture<br><span class="small">l'objet n'a pas été étudié</span></td>
+          <td>Que l'objet est important <em>et</em> que son absence de traitement n'est pas due à une bonne raison</td>
+          <td>Faible seule</td>
+        </tr>
+        <tr>
+          <td class="k">Cohérence<br><span class="small">deux littératures s'ignorent ou se contredisent</span></td>
+          <td>Que les deux corpus portent bien sur le même phénomène, et que leur désaccord n'est pas verbal</td>
+          <td>Bonne</td>
+        </tr>
+        <tr>
+          <td class="k">Transposition<br><span class="small">l'outil existe mais ne survit pas au terrain</span></td>
+          <td>Que l'outil repose sur une hypothèse que ton terrain ne satisfait pas — et pourquoi</td>
+          <td>La plus forte</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="gabarit">
+      <span class="lab">Gabarit — manque de transposition</span>
+      <p>« La littérature sur <var>[domaine]</var> mesure <var>[objet]</var> au moyen de <var>[instrument]</var>. Or <var>[instrument]</var> suppose <var>[hypothèse implicite]</var>, condition que <var>[ton terrain]</var> ne satisfait pas, parce que <var>[raison théorique, pas pratique]</var>. Ce que l'instrument manque alors est précisément <var>[ce qui compte pour l'enjeu posé en B2]</var>. »</p>
+    </div>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <p>Ton manque est de la troisième forme, la plus solide, et il est déjà formulé dans ta conclusion de première partie : les catégories émotionnelles dépendent des situations dans lesquelles elles se forment, donc aucun répertoire établi sur un autre terrain ne se transpose sans validation. C'est un argument théorique, pas une commodité — c'est exactement ce qu'il faut.</p>
+      <p>Tu peux le doubler d'un second manque, méthodologique : mesurer l'émotion à grande échelle sur du texte libre <em>non sollicité</em>. Les instruments classiques de mesure de l'émotion sont des questionnaires, c'est-à-dire des dispositifs où le chercheur choisit les catégories avant de collecter. Ton corpus inverse l'ordre.</p>
+    </div>
+
+    <div class="bloc piege">
+      <span class="tab">Objection à anticiper</span>
+      <p>Un manque de nature instrumentale — « l'outil de mesure n'existe pas » — appelle mécaniquement la question : <em>et alors, qu'est-ce que ça change pour la théorie de la relation usager ?</em> Une thèse de gestion qui répond « on dispose désormais d'une échelle » se fait qualifier de travail méthodologique, ce qui n'est pas un compliment en soutenance.</p>
+      <p>Ta réponse existe dans les résultats du chapitre 4, et elle est meilleure que ça : ta dimension de perplexité est pratiquement indépendante de la satisfaction. Autrement dit, il existe un registre de ce que vivent les usagers qu'<em>aucune</em> échelle de satisfaction ne peut capter, non par imprécision, mais parce qu'il ne se situe pas sur l'axe qu'elle mesure. Ce n'est plus un manque d'outil, c'est un défaut de couverture conceptuelle de la mesure dominante. À toi de vérifier que tu peux le défendre à ce niveau — mais si oui, c'est là qu'est ton introduction.</p>
+    </div>
+  </div>
+
+  <!-- B5 -->
+  <div class="brique" id="b5">
+    <div class="brique-head"><span class="brique-num">B5</span><h3>La question de recherche</h3></div>
+    <div class="brique-role">Rôle · la phrase la plus lue de la thèse · ½ page</div>
+
+    <p>Une question de recherche, c'est une seule phrase interrogative, qui contient l'objet, le terrain, et de quoi deviner à quoi ressemblerait une réponse. Elle passe trois tests :</p>
+
+    <ol class="steps">
+      <li><strong>Le test de la réponse imaginable.</strong> Un lecteur peut-il décrire, sans connaître tes résultats, la <em>forme</em> qu'aurait une réponse ? Si non, la question est rhétorique.</li>
+      <li><strong>Le test du démenti.</strong> Existe-t-il un résultat possible qui te donnerait tort ? Si aucun, tu n'as pas posé une question mais annoncé un programme.</li>
+      <li><strong>Le test du déjà-su.</strong> Si la réponse est évidente avant l'enquête, la question est un prétexte. Une bonne question de thèse est une question dont tu ignorais la réponse en la posant.</li>
+    </ol>
+
+    <p>Les sous-questions — deux à quatre — se déduisent de la question principale. Chacune correspond à un chapitre empirique. La règle qui les gouverne : elles doivent former une <strong>chaîne</strong>, où chaque question naît d'une nécessité créée par la réponse précédente, et non une liste de trois choses intéressantes.</p>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <p>Tes trois sous-questions forment déjà une chaîne, et c'est une chance : <em>quelles émotions les usagers expriment-ils</em> (ch. 4) → <em>qu'est-ce qui les fait varier</em> (ch. 5) → <em>comment les traduire en quelque chose d'actionnable</em> (ch. 6). Mesurer, expliquer, traduire. Chaque question est rendue nécessaire par la précédente, ta conclusion de première partie le dit explicitement.</p>
+      <p>Ce qui manque est au-dessus : la question-chapeau. Sans elle, un jury lira trois études juxtaposées. À titre d'exemple de forme, et non de proposition à recopier : <em>« Que révèle de la relation entre les usagers et l'administration la mesure des émotions qu'ils expriment ? »</em> — l'objet (les émotions exprimées), le terrain (la relation usager), et le type de réponse attendu (ce que la mesure révèle) y sont. La tienne dira autre chose ; garde la structure.</p>
+    </div>
+
+    <div class="bloc piege">
+      <span class="tab">Piège</span>
+      <p>La question à tiroirs : « Comment les émotions exprimées par les usagers peuvent-elles, dans le contexte de la transformation numérique de l'action publique, permettre de mieux comprendre et d'améliorer la relation de service ? » Trois questions dans une, aucune n'a de réponse identifiable, et le « permettre d'améliorer » engage une démonstration que tu ne feras pas. Une question de recherche n'a pas à contenir tout le sujet.</p>
+    </div>
+  </div>
+
+  <!-- B6 -->
+  <div class="brique" id="b6">
+    <div class="brique-head"><span class="brique-num">B6</span><h3>Le positionnement</h3></div>
+    <div class="brique-role">Rôle · dire d'où tu parles · ½ à 1 page</div>
+
+    <p>Dans une thèse de gestion française, le paragraphe épistémologique est attendu explicitement. Il doit dire trois choses : la posture (ce que tu considères comme un fait observable), le cadre théorique de référence, et — c'est ce qu'on oublie — <strong>ce que tu refuses de faire</strong>. Un positionnement qui n'exclut rien ne positionne rien.</p>
+
+    <div class="bloc test">
+      <span class="tab">Test</span>
+      <p>Ton positionnement doit avoir une conséquence visible sur ta méthode. Si tu peux remplacer « positiviste aménagé » par « interprétativiste » sans qu'aucune ligne de ton chapitre méthodologique ne bouge, le paragraphe est décoratif — et un jury le repérera.</p>
+    </div>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <p>Ton positionnement est plus intéressant que la moyenne, et il tient en une distinction que ton chapitre 2 a établie : ce que tu mesures est de l'émotion <em>exprimée</em>, adressée à un lecteur — pas de l'émotion ressentie. Ce n'est pas une limite qu'on concède en fin de thèse, c'est une position, et elle a des conséquences directes : elle justifie le corpus, elle justifie que tu construises le répertoire sur le terrain, et elle explique pourquoi la modération et la publicité de la plateforme sont des propriétés de l'objet et non des biais.</p>
+      <p>Énonce-la en introduction. Un jury qui découvre au chapitre 2 que l'objet n'est pas ce qu'il croyait depuis vingt pages le prend mal ; un jury à qui on l'annonce page 12 y voit une thèse qui sait ce qu'elle fait.</p>
+    </div>
+  </div>
+
+  <!-- B7 -->
+  <div class="brique" id="b7">
+    <div class="brique-head"><span class="brique-num">B7</span><h3>Le dispositif de recherche</h3></div>
+    <div class="brique-role">Rôle · rendre la démonstration crédible avant de la lire · 1 page</div>
+
+    <p>Terrain, données, méthode par sous-question, et la <em>raison</em> de chaque choix. Pas le détail : le détail est au chapitre méthodologique, et le répéter ici donne l'impression que tu ne fais pas confiance à ton propre plan.</p>
+
+    <div class="bloc test">
+      <span class="tab">Test</span>
+      <p>Après ce paragraphe, un lecteur doit pouvoir dire ce que tu as fait, sur quoi, et pourquoi cette méthode plutôt qu'une autre — sans avoir ouvert le chapitre méthodologique.</p>
+    </div>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <p>Un paragraphe suffit : le corpus des avis déposés sur JDMA, textes libres de 100 à 2 000 caractères, anonymes et publics ; une annotation émotionnelle par inférence en langage naturel, qui permet de partir d'un répertoire large plutôt que d'un questionnaire fermé ; une analyse factorielle exploratoire suivie d'une réplication, pour établir la structure ; des comparaisons entre administrations, départements et démarches ; une annotation des coûts administratifs par modèle de langue pour la mise en correspondance finale.</p>
+      <p>Le mot qui porte tout ici est « exploratoire ». Il justifie ta démarche entière et il vaut la peine d'être assumé dès l'introduction, plutôt que d'apparaître comme une concession.</p>
+    </div>
+  </div>
+
+  <!-- B8 -->
+  <div class="brique" id="b8">
+    <div class="brique-head"><span class="brique-num">B8</span><h3>Les contributions annoncées</h3></div>
+    <div class="brique-role">Rôle · le contrat proprement dit · 1 page</div>
+
+    <p>En gestion, trois registres sont attendus : <strong>théorique</strong> (ce que ta thèse change à ce qu'on croyait savoir), <strong>méthodologique</strong> (ce qu'elle rend faisable qui ne l'était pas), <strong>managérial ou pratique</strong> (ce qu'un décideur peut en faire). Les trois doivent être là ; leur poids relatif dépend de la thèse.</p>
+
+    <p>La règle d'or est une règle d'honnêteté : <strong>on annonce ce qu'on démontre, ni plus.</strong> Le jury relit ce paragraphe après avoir lu la conclusion, en comparant. Toute contribution annoncée et non tenue coûte plus cher que trois contributions modestes et tenues.</p>
+
+    <div class="gabarit">
+      <span class="lab">Gabarit — contribution théorique</span>
+      <p>« Sur le plan théorique, la thèse établit que <var>[résultat précis]</var>. Ce résultat amende <var>[modèle ou position établie]</var>, qui postulait <var>[hypothèse]</var>, en montrant que <var>[la condition sous laquelle elle ne tient pas]</var>. »</p>
+    </div>
+
+    <div class="bloc piege">
+      <span class="tab">Piège</span>
+      <p>« Cette thèse contribue à la littérature sur les émotions dans le secteur public. » Ce n'est pas une contribution, c'est une adresse postale. Une contribution est une phrase dont on peut dire qu'elle est fausse.</p>
+    </div>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <ul class="plain">
+        <li><strong>Théorique</strong> — une structure des émotions exprimées dans la relation administrative en cinq dimensions, dont une, la perplexité, ne s'ordonne pas sur l'axe de valence : elle est donc hors d'atteinte des mesures de satisfaction, quelle que soit leur finesse.</li>
+        <li><strong>Méthodologique</strong> — une chaîne reproductible qui va du texte libre non sollicité à une échelle validée, sans questionnaire préalable, et testée par réplication.</li>
+        <li><strong>Managériale</strong> — une correspondance entre les émotions exprimées et les types de coûts administratifs, qui transforme un signal émotionnel en indication de ce qu'il faut corriger — apprentissage, conformité ou traitement.</li>
+      </ul>
+      <p class="small">Ces trois formulations sont un point de départ tiré de tes chapitres, pas un verdict : c'est à toi de vérifier que chacune est bien tenue par ta démonstration, et de rabattre celles qui ne le seraient qu'à moitié.</p>
+    </div>
+  </div>
+
+  <!-- B9 -->
+  <div class="brique" id="b9">
+    <div class="brique-head"><span class="brique-num">B9</span><h3>Le plan</h3></div>
+    <div class="brique-role">Rôle · montrer que l'ordre des chapitres est nécessaire · ½ à 1 page</div>
+
+    <p>Un plan d'introduction n'est pas un sommaire reformulé. C'est un enchaînement où chaque chapitre répond à une nécessité créée par le précédent. Le mot qui relie deux chapitres n'est jamais « ensuite ».</p>
+
+    <div class="bloc test">
+      <span class="tab">Test</span>
+      <p>Remplace chaque « puis » et chaque « ensuite » par « or » ou « dès lors ». Si la phrase devient fausse, ton plan est une liste et il faut retravailler la transition — c'est-à-dire, en réalité, l'articulation entre les deux chapitres.</p>
+    </div>
+
+    <div class="bloc these">
+      <span class="tab">Sur ta thèse</span>
+      <p>Ta conclusion de première partie fait déjà ce travail, et bien : les catégories émotionnelles dépendent du terrain, <em>donc</em> il faut construire le répertoire (ch. 4) ; l'évaluation cognitive dit que l'émotion naît de l'interprétation, <em>donc</em> les variations d'émotions entre usagers signalent des évaluations différentes de leur interaction (ch. 5) ; un décideur ne sait quoi faire d'une émotion sans clé de lecture, <em>donc</em> il faut les rapporter à une typologie de coûts (ch. 6). Ces trois « donc » sont ton plan. Reprends-les.</p>
+    </div>
+
+    <div class="bloc piege">
+      <span class="tab">Piège</span>
+      <p>La figure du plan qui remplace le raisonnement. Un schéma d'architecture de thèse est utile <em>en plus</em> du paragraphe, jamais à sa place : une flèche ne dit pas pourquoi elle va dans ce sens.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 ================= -->
+<section id="s4">
+  <div class="eyebrow">Section 04</div>
+  <h2 class="sec">Du manque à la question : la manœuvre la plus difficile</h2>
+
+  <p class="lead">C'est là que la plupart des introductions se cassent. Le manque est bien posé, la question est bien formulée, et pourtant l'une ne découle pas de l'autre.</p>
+
+  <p>Le symptôme est facile à repérer : entre le paragraphe du manque et la question, il y a un « c'est pourquoi nous nous demandons » — et rien d'autre. Le lecteur est prié d'admettre la déduction sur parole.</p>
+
+  <p>La manœuvre correcte tient en trois temps, et ils doivent être écrits :</p>
+
+  <ol class="steps">
+    <li><strong>Le manque a une conséquence.</strong> Pas seulement « il manque quelque chose », mais : à cause de ce manque, on ne peut pas faire <em>telle chose précise</em>.</li>
+    <li><strong>Cette chose précise vaut la peine d'être faite.</strong> Et c'est ici, et pas ailleurs, que tu réutilises l'enjeu posé en B2. La boucle se referme.</li>
+    <li><strong>Donc on demande.</strong> La question est alors la reformulation interrogative de ce qu'on ne peut pas encore faire. À ce stade elle ne surprend plus personne : c'est le signe qu'elle est bien amenée.</li>
+  </ol>
+
+  <div class="gabarit">
+    <span class="lab">Gabarit — l'enchaînement complet</span>
+    <p>« <var>[Manque]</var>. Il en résulte qu'on ne peut aujourd'hui pas <var>[chose précise et vérifiable]</var>. Or <var>[rappel de l'enjeu de B2, en une proposition]</var>. La question qui organise ce travail est donc la suivante : <var>[question]</var>. »</p>
+  </div>
+
+  <div class="bloc these">
+    <span class="tab">Sur ta thèse</span>
+    <p>Applique-le à ton cas : les répertoires émotionnels ne se transposent pas d'un terrain à l'autre <em>(manque)</em> ; il en résulte qu'on ne peut pas dire aujourd'hui ce que les usagers de l'administration expriment, ni donc s'en servir pour établir ce qui, dans une démarche, produit quoi <em>(conséquence)</em> ; or c'est précisément ce qu'un dispositif d'écoute massif est censé permettre, et ce que le score de satisfaction ne fournit pas <em>(enjeu, rappelé)</em>. La question tombe alors toute seule.</p>
+  </div>
+
+  <h3>Le cas particulier des thèses à plusieurs questions</h3>
+  <p>Quand une thèse a une question principale et trois sous-questions, la manœuvre se fait <strong>deux fois</strong> : une fois pour la question principale, à partir du manque général ; puis une fois, en abrégé, pour chaque sous-question, à partir de ce que la réponse précédente laisse ouvert. Ce second passage est souvent bâclé — c'est pourtant lui qui distingue une thèse d'un recueil de trois articles.</p>
+</section>
+
+<!-- ================= 05 ================= -->
+<section id="s5">
+  <div class="eyebrow">Section 05</div>
+  <h2 class="sec">Faire tenir la chaîne : variantes et arbitrages</h2>
+
+  <p>L'ordre des neuf briques est un défaut, pas une loi. Deux variantes sont couramment admises.</p>
+
+  <h3>Variante « question précoce »</h3>
+  <p>La question de recherche est annoncée dès la deuxième page, en version courte, puis argumentée dans le reste de l'introduction. Avantage : le lecteur sait immédiatement où il va, et lit tout le reste comme une justification. Coût : le manque perd son effet, puisque le lecteur en connaît déjà la conclusion. À choisir quand la question est très contre-intuitive et gagne à être posée avant qu'on ait le temps de s'y opposer.</p>
+
+  <h3>Variante « contributions précoces »</h3>
+  <p>Les contributions sont annoncées juste après la question, avant le dispositif. C'est la norme dans les articles de rang A anglo-saxons, et cela remonte progressivement dans les thèses de gestion. Avantage : le contrat est explicite très tôt. Coût : il faut être sûr de le tenir.</p>
+
+  <div class="bloc piege">
+    <span class="tab">Ce qui ne se déplace jamais</span>
+    <p>Le manque vient <strong>toujours</strong> avant la question, et le dispositif <strong>toujours</strong> après elle. Une méthode présentée avant la question qu'elle sert donne l'impression — souvent juste — que la méthode a précédé le questionnement. C'est le reproche le plus difficile à défaire en soutenance, parce qu'il est parfois vrai.</p>
+  </div>
+
+  <div class="bloc these">
+    <span class="tab">Sur ta thèse</span>
+    <p>Ton risque principal n'est aucune de ces variantes : c'est celui des <em>trois travaux agrafés</em>. Trois chapitres empiriques, trois questions, trois méthodes différentes — un jury cherchera d'abord à savoir si c'est une thèse ou une collection.</p>
+    <p>La parade est entièrement dans l'introduction, et elle tient en une phrase à écrire : dire ce que <strong>seule</strong> la succession des trois permet d'obtenir, et qu'aucun des trois ne donnerait seul. Le chapitre 4 sans le 5 produit un instrument sans usage ; le 5 sans le 6 produit des différences qu'on ne sait pas interpréter ; le 6 sans le 4 n'aurait rien à mettre en correspondance. Si tu écris cette phrase, la question de la collection ne se posera pas.</p>
+  </div>
+</section>
+
+<!-- ================= 06 ================= -->
+<section id="s6">
+  <div class="eyebrow">Section 06</div>
+  <h2 class="sec">Écrire : registre, temps, personne</h2>
+
+  <h4>La personne</h4>
+  <p>En sciences de gestion françaises, le « nous » de modestie reste la norme, le « je » est admis dans les travaux réflexifs et les thèses qualitatives où la position du chercheur fait partie de l'objet. Le « on » est à éviter : il rend indécidable qui fait quoi, ce qui est précisément ce qu'une introduction doit trancher. Choisis une fois et n'en change plus — l'alternance est le premier signe d'un texte écrit sur trois ans sans relecture d'ensemble.</p>
+
+  <h4>Les temps</h4>
+  <p>Présent pour ce que la thèse fait et pour l'état des connaissances (« la littérature mesure », « ce travail établit »). Passé composé pour ce que tu as fait matériellement (« le corpus a été annoté »). Le futur est à rationner : « nous verrons que », « nous montrerons que » répété douze fois donne à l'introduction un air de bande-annonce. Une annonce au futur par brique suffit.</p>
+
+  <h4>La longueur des phrases</h4>
+  <p>Les phrases qui portent l'argument — le manque, la question, chaque contribution — doivent être courtes. Une thèse se juge en partie sur la capacité de son auteur à énoncer sa propre thèse sans subordonnée. Si ta question de recherche fait quatre lignes, ce n'est pas un problème de style, c'est que la question n'est pas encore décidée.</p>
+
+  <h4>Les citations</h4>
+  <p>Une introduction cite peu et cite fort : uniquement les références qui portent un maillon de l'argument. Une grappe de six références entre parenthèses signale généralement qu'aucune des six n'a été vraiment mobilisée.</p>
+
+  <div class="bloc test">
+    <span class="tab">Test de relecture</span>
+    <p>Surligne dans ton introduction chaque phrase qui, seule, resterait vraie et informative. S'il y en a moins d'une par page, le texte est en train de tourner autour de son objet.</p>
+  </div>
+</section>
+
+<!-- ================= 07 ================= -->
+<section id="s7">
+  <div class="eyebrow">Section 07</div>
+  <h2 class="sec">Dix pièges qui font tiquer un jury</h2>
+
+  <ol class="steps">
+    <li><strong>Le gap par absence.</strong> « À notre connaissance, aucune étude n'a… » — sans dire pourquoi cette absence est un défaut.</li>
+    <li><strong>La question rhétorique.</strong> Une question dont la réponse est contenue dans son énoncé.</li>
+    <li><strong>Le chapitre 1 qui déborde.</strong> Huit pages de revue de littérature dans l'introduction : le jury en conclut que la revue du chapitre 1 est redondante, ou que l'introduction n'a pas été retravaillée.</li>
+    <li><strong>Les contributions non falsifiables.</strong> « Contribue à », « éclaire », « ouvre des perspectives ».</li>
+    <li><strong>La méthode avant la question.</strong> Signale, souvent à raison, une thèse construite à partir d'un jeu de données disponible.</li>
+    <li><strong>Le plan-sommaire.</strong> « Le chapitre 1 présente… le chapitre 2 présente… » : aucun lien logique, donc aucune nécessité.</li>
+    <li><strong>Les limites en introduction.</strong> Elles vont en conclusion. En introduction, elles se lisent comme un pré-désaveu.</li>
+    <li><strong>L'inflation de contributions.</strong> Sept contributions annoncées : le jury en vérifiera deux, au hasard, et jugera sur celles-là.</li>
+    <li><strong>Le glissement d'objet.</strong> L'introduction annonce une chose, les chapitres en font une autre légèrement différente, et personne n'a remis à jour l'introduction. Vérifiable en une heure, fatal en trois minutes.</li>
+    <li><strong>L'absence d'enjeu pratique.</strong> Rédhibitoire en sciences de gestion, où le jury attend qu'on lui dise ce qu'un praticien fait du résultat.</li>
+  </ol>
+
+  <div class="bloc these">
+    <span class="tab">Sur ta thèse — les trois à surveiller</span>
+    <ul class="plain">
+      <li><strong>Le n° 5.</strong> Tu travailles sur un corpus existant et volumineux. Il faudra que l'introduction établisse sans ambiguïté que la question précède le corpus, et non l'inverse. Le fait que ton chapitre 2 fournisse une raison théorique de construire le répertoire sur le terrain est ton meilleur atout ici : c'est un argument qui ne dépend pas de la disponibilité des données.</li>
+      <li><strong>Le n° 9.</strong> Ton corpus de travail a évolué — trente-sept indicateurs retenus sur soixante-quatorze, puis vingt-huit après purification, cinq dimensions. Une version antérieure de ton dossier porte encore une solution à quatre facteurs sur dix-sept items. Une introduction rédigée trop tôt et jamais reprise annoncera les mauvais chiffres, et c'est le genre d'écart qu'un rapporteur relève systématiquement.</li>
+      <li><strong>Le n° 10.</strong> Tu l'as, mais il est enfoui dans le chapitre 6. Fais-le remonter : un responsable d'administration qui lit ton résultat doit pouvoir en tirer une action.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 08 ================= -->
+<section id="s8">
+  <div class="eyebrow">Section 08</div>
+  <h2 class="sec">Six exercices, dans l'ordre</h2>
+  <p class="lead">Ne commence pas par écrire l'introduction. Commence par ces six exercices, qui produisent le matériau dont elle est faite. Compte une journée pour l'ensemble, et fais-les dans l'ordre : chacun consomme le précédent.</p>
+
+  <ol class="steps">
+    <li>
+      <strong>La thèse en une phrase.</strong> Une phrase affirmative, sans subordonnée, qui dit ce que tu as trouvé. Pas ce que tu as étudié — ce que tu as <em>trouvé</em>. Si tu n'y arrives pas, c'est là qu'est le travail, et aucune quantité de rédaction ne le remplacera.
+    </li>
+    <li>
+      <strong>Le paragraphe-noyau.</strong> Dix lignes qui enchaînent : manque → conséquence → question → réponse trouvée. C'est l'introduction en miniature ; tout le reste en est le déploiement. Si l'enchaînement ne tient pas en dix lignes, il ne tiendra pas en vingt pages.
+    </li>
+    <li>
+      <strong>L'inventaire des contributions.</strong> Liste tout ce que ta thèse établit et que personne n'établissait avant. Puis raye tout ce que tu ne peux pas démontrer par un renvoi précis à une section. Ce qui reste est ton B8.
+    </li>
+    <li>
+      <strong>Les trois « donc ».</strong> Écris la transition entre chaque paire de chapitres consécutifs sous la forme « X, donc Y ». Celles qui résistent t'indiquent les articulations faibles du manuscrit — pas de l'introduction.
+    </li>
+    <li>
+      <strong>Le procès.</strong> Écris les cinq objections les plus dures qu'un rapporteur peut formuler. Pour chacune : une phrase de réponse, et où elle est démontrée. Les objections auxquelles tu ne peux pas répondre dans le manuscrit doivent être traitées <em>dans</em> l'introduction, par un choix assumé — jamais laissées au hasard.
+    </li>
+    <li>
+      <strong>Alors seulement, rédige.</strong> Brique par brique, dans l'ordre de la section 03. Tu ne cherches plus quoi dire : tu mets en forme ce que les cinq exercices précédents ont produit.
+    </li>
+  </ol>
+
+  <div class="bloc these">
+    <span class="tab">Sur ta thèse — l'exercice 5 par anticipation</span>
+    <p>Trois objections que tu peux commencer à préparer dès maintenant, parce qu'elles viendront :</p>
+    <ul class="plain">
+      <li><em>« Vous mesurez ce que les gens écrivent, pas ce qu'ils ressentent. »</em> — Réponse disponible et forte, à condition qu'elle soit en introduction et non en défense : c'est un choix d'objet, argumenté au chapitre 2, pas une limite subie.</li>
+      <li><em>« Vos indices d'ajustement ne sont pas aux seuils conventionnels. »</em> — Ton chapitre 4 argumente déjà le choix de l'indice pertinent au vu du nombre d'indicateurs. Ce débat n'a pas sa place en introduction, mais ta phrase de promesse ne doit pas s'appuyer sur un critère que tu ne revendiques pas.</li>
+      <li><em>« Qui a annoté ? Un modèle de langue ? »</em> — L'annotation automatique est au cœur de ta chaîne. L'introduction doit l'assumer en une proposition, avec la raison de ce choix, plutôt que de la laisser découvrir au chapitre 3.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 09 ================= -->
+<section id="s9">
+  <div class="eyebrow">Section 09</div>
+  <h2 class="sec">Diagnostic de ton brouillon actuel</h2>
+
+  <p>Ton fichier d'introduction contient aujourd'hui quatre questions :</p>
+
+  <div class="gabarit">
+    <span class="lab">État actuel — Intro/Introduction.tex</span>
+    <p>Les usagers parlent à l'État, que disent-ils&nbsp;?<br>
+    Comment écouter autant de gens d'un coup&nbsp;?<br>
+    Pourquoi les écouter&nbsp;?<br>
+    Et après on en fait quoi&nbsp;?</p>
+  </div>
+
+  <h3>Ce qui fonctionne</h3>
+  <p>Plus que tu ne le crois. Ces quatre questions recouvrent presque exactement l'architecture de ta thèse : la première est ta sous-question 1 (le chapitre 4), la deuxième est ton chapitre méthodologique, la troisième est ton enjeu, la quatrième est ta sous-question 3 (le chapitre 6). Tu as posé, en quatre lignes et sans t'en rendre compte, la structure de ton argument. Elles sont aussi écrites dans une langue directe, ce qui est un actif : la plupart des introductions de thèse échouent dans l'autre sens.</p>
+
+  <h3>Ce qui manque</h3>
+  <ul class="plain">
+    <li><strong>Le manque, entièrement absent.</strong> Aucune des quatre questions ne dit pourquoi ce qu'on sait déjà ne suffit pas. C'est la brique B4, et c'est celle qui transforme quatre bonnes questions en une thèse.</li>
+    <li><strong>La comparaison avec la satisfaction, absente.</strong> C'est pourtant le pivot de ton chapitre 1 et l'argument le plus fort dont tu disposes. Sans lui, « que disent-ils ? » est une question de curiosité ; avec lui, c'est une question de recherche.</li>
+    <li><strong>Ta sous-question 2 manquante.</strong> Ce qui fait varier les émotions — administration, département, démarche — n'apparaît nulle part dans les quatre. C'est ton chapitre 5 entier.</li>
+    <li><strong>Les réponses.</strong> Une introduction de thèse annonce ses résultats. Ces quatre questions ne promettent rien : elles pourraient ouvrir un projet de thèse en première année autant qu'un manuscrit fini.</li>
+  </ul>
+
+  <div class="bloc piege">
+    <span class="tab">Objection</span>
+    <p>Il y a une tentation, avec un brouillon comme celui-ci, de garder les quatre questions en exergue et de les développer une par une. Résiste : une introduction organisée en questions successives reproduit la structure du sommaire et n'argumente rien. Ces quatre questions sont un excellent <em>plan de travail</em> — garde-les comme telles, dans tes notes — mais le texte final doit enchaîner des propositions, pas des interrogations.</p>
+  </div>
+
+  <h3>Par où commencer, concrètement</h3>
+  <ol class="steps">
+    <li>Fais l'exercice 1 de la section 08 : ta thèse en une phrase affirmative. Aujourd'hui, tu n'as que des questions.</li>
+    <li>Écris B4 — le manque — en te servant du gabarit « transposition ». Tu as le matériau dans ta conclusion de première partie.</li>
+    <li>Écris B5 — la question-chapeau — par la manœuvre en trois temps de la section 04.</li>
+    <li>Écris B8 — les contributions — avant tout le reste du texte. C'est ce qui te dira quelle ouverture choisir, et non l'inverse.</li>
+    <li>Alors seulement, reprends tes quatre questions et vois lesquelles survivent. Certaines feront de bonnes phrases de transition.</li>
+  </ol>
+</section>
+
+<!-- ================= 10 ================= -->
+<section id="s10">
+  <div class="eyebrow">Section 10</div>
+  <h2 class="sec">Check-list finale</h2>
+  <p class="lead">À passer avant d'envoyer l'introduction à ton directeur, puis une seconde fois avant le dépôt. Ton avancement est conservé dans ce navigateur.</p>
+
+  <div class="check" data-key="manuel-intro-checklist">
+    <div class="check-h">
+      <span>Vingt vérifications</span>
+      <button type="button" data-reset="">Tout décocher</button>
+    </div>
+    <ul>
+      <li><label><input type="checkbox"><span>Le premier paragraphe ne pourrait pas ouvrir une autre thèse.</span></label></li>
+      <li><label><input type="checkbox"><span>Un enjeu pratique et un enjeu de connaissance sont tous deux énoncés.</span></label></li>
+      <li><label><input type="checkbox"><span>Chaque paragraphe de littérature est nécessaire à l'énoncé du manque.</span></label></li>
+      <li><label><input type="checkbox"><span>Le manque est un défaut identifié, pas une absence constatée.</span></label></li>
+      <li><label><input type="checkbox"><span>La conséquence du manque est écrite noir sur blanc.</span></label></li>
+      <li><label><input type="checkbox"><span>La question de recherche tient en une phrase, sans subordonnée.</span></label></li>
+      <li><label><input type="checkbox"><span>Un lecteur peut décrire la forme d'une réponse sans connaître les résultats.</span></label></li>
+      <li><label><input type="checkbox"><span>Chaque sous-question naît d'une nécessité créée par la précédente.</span></label></li>
+      <li><label><input type="checkbox"><span>Une phrase dit ce que seule la succession des chapitres permet d'obtenir.</span></label></li>
+      <li><label><input type="checkbox"><span>Le positionnement épistémologique a une conséquence visible sur la méthode.</span></label></li>
+      <li><label><input type="checkbox"><span>Le dispositif est compréhensible sans ouvrir le chapitre méthodologique.</span></label></li>
+      <li><label><input type="checkbox"><span>Les trois registres de contribution sont présents.</span></label></li>
+      <li><label><input type="checkbox"><span>Chaque contribution renvoie à une section qui la démontre.</span></label></li>
+      <li><label><input type="checkbox"><span>Aucune contribution annoncée n'est formulée de façon infalsifiable.</span></label></li>
+      <li><label><input type="checkbox"><span>Le plan enchaîne des « donc », pas des « ensuite ».</span></label></li>
+      <li><label><input type="checkbox"><span>Les chiffres et résultats annoncés correspondent à la version finale des chapitres.</span></label></li>
+      <li><label><input type="checkbox"><span>Aucune limite n'est traitée en introduction.</span></label></li>
+      <li><label><input type="checkbox"><span>La personne (nous / je) est constante d'un bout à l'autre.</span></label></li>
+      <li><label><input type="checkbox"><span>Les annonces au futur ont été réduites à une par brique.</span></label></li>
+      <li><label><input type="checkbox"><span>Un collègue extérieur au sujet a redit la question et une contribution sans relire.</span></label></li>
+    </ul>
+  </div>
+
+  <footer class="end">
+    <p>Manuel établi pour la thèse en cours au DRM (Université Paris Dauphine-PSL) sur les émotions exprimées par les usagers de l'administration. Les blocs « Sur ta thèse » s'appuient sur l'état du manuscrit au 26 août 2026 ; ce sont des propositions de rédaction, à valider avec ta direction de thèse.</p>
+  </footer>
+</section>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  // ---- scroll-spy ----
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
+    if (el) map[id] = a;
+  });
+  var sections = Object.keys(map).map(function(id){ return document.getElementById(id); });
+
+  function setActive(id){
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + id); });
+  }
+
+  if ('IntersectionObserver' in window) {
+    var visible = {};
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
+      var best = null, bestTop = Infinity;
+      sections.forEach(function(s){
+        if (!visible[s.id]) return;
+        var t = s.getBoundingClientRect().top;
+        if (t < bestTop) { bestTop = t; best = s.id; }
+      });
+      if (best) setActive(best);
+    }, { rootMargin: '-10% 0px -70% 0px', threshold: [0, 0.05, 0.3] });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  // ---- checklist persistence (per-viewer convenience only) ----
+  var box = document.querySelector('.check');
+  if (!box) return;
+  var key = box.getAttribute('data-key');
+  var inputs = Array.prototype.slice.call(box.querySelectorAll('input[type=checkbox]'));
+
+  function load(){
+    try {
+      var raw = window.localStorage.getItem(key);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!Array.isArray(saved)) return;
+      inputs.forEach(function(inp, i){ inp.checked = !!saved[i]; });
+    } catch (e) { /* storage unavailable — page still works */ }
+  }
+  function save(){
+    try {
+      window.localStorage.setItem(key, JSON.stringify(inputs.map(function(i){ return i.checked; })));
+    } catch (e) { /* ignore */ }
+  }
+
+  load();
+  inputs.forEach(function(inp){ inp.addEventListener('change', save); });
+  var reset = box.querySelector('[data-reset]');
+  if (reset) reset.addEventListener('click', function(){
+    inputs.forEach(function(i){ i.checked = false; });
+    save();
+  });
+})();
+</script>
+
+</body></html>

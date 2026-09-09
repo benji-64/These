@@ -1,0 +1,613 @@
+---
+title: "Coûts administratifs et émotions"
+subtitle: "Corrélations par dimension et par modèle"
+author: "Benjamin Levy"
+date: today
+date-format: "D MMMM YYYY"
+lang: fr
+number-sections: true
+toc: true
+toc-depth: 2
+format:
+  html:
+    theme: flatly
+    embed-resources: true
+    fig-width: 9
+    fig-height: 6
+    fig-dpi: 200
+  pdf:
+    documentclass: scrartcl
+    papersize: a4
+    geometry:
+      - top=22mm
+      - bottom=22mm
+      - left=20mm
+      - right=20mm
+    fig-width: 7
+    fig-height: 5.4
+    fig-pos: "H"
+  docx:
+    fig-width: 7
+    fig-height: 5.4
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+for (pkg in c("ggplot2", "knitr")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop(
+      "Paquet manquant : ", pkg,
+      '\nInstalle-le avec : install.packages("', pkg, '")'
+    )
+  }
+}
+library(ggplot2)
+library(knitr)
+
+if (packageVersion("ggplot2") < "3.4.0") {
+  stop("ggplot2 ", packageVersion("ggplot2"), " est trop ancien (>= 3.4.0 requis).")
+}
+```
+
+```{r}
+#| label: parametres
+
+DOSSIER_DONNEES <- "."
+
+FICHIERS <- c(
+  "gemma"   = "JDMA_couts_10000__gemma4_26b_a4b.csv",
+  "mistral" = "JDMA_couts_10000__mistral_small_3_2_24b.csv",
+  "qwen"    = "JDMA_couts_10000__qwen3_6_27b.csv",
+  "eurollm" = "JDMA_couts_10000__eurollm_22b_instruct_2512.csv"
+)
+
+NOMS_MODELES <- c(
+  "gemma"   = "gemma-4 26B",
+  "mistral" = "Mistral-Small 3.2 24B",
+  "qwen"    = "Qwen3.6 27B",
+  "eurollm" = "EuroLLM 22B"
+)
+
+NOMS_COURTS <- c(
+  "gemma"   = "gemma-4",
+  "mistral" = "Mistral 3.2",
+  "qwen"    = "Qwen3.6",
+  "eurollm" = "EuroLLM"
+)
+
+DIMENSIONS <- c("apprentissage", "conformite", "psychologique")
+ETIQ_DIM <- c(
+  apprentissage = "Apprentissage",
+  conformite    = "Conformité",
+  psychologique = "Psychologique"
+)
+
+# Colonnes non émotionnelles : tout le reste est traité comme une émotion.
+COL_ID <- "ID expérience"
+COL_HORS_EMOTION <- c(COL_ID, "Date de publication", "Description", DIMENSIONS)
+
+# Ordre d'affichage : émotions négatives d'abord, positives ensuite. Un
+# regroupement par valence rend le motif lisible d'un coup d'œil, là qu'un
+# ordre alphabétique le disperserait.
+EMOTIONS_NEGATIVES <- c(
+  "Colère", "Indignation", "Sentiment d'injustice", "Dépit", "Déception",
+  "Regret", "Inquiétude", "Angoisse", "Anxiété", "Dégoût"
+)
+EMOTIONS_POSITIVES <- c(
+  "Bonheur", "Plaisir", "Gratitude", "Réjouissance", "Enthousiasme",
+  "Tranquillité"
+)
+
+METHODE <- "spearman"
+```
+
+```{r}
+#| label: fonctions
+
+pct_compact <- function(x, chiffres = 0) {
+  sprintf(paste0("%.", chiffres, "f%%"), 100 * x)
+}
+
+# En LaTeX, « % » ouvre un commentaire : dans du texte, il faut le protéger.
+# Les cellules de tableaux, elles, sont échappées par kable(escape = TRUE).
+pc <- function() if (knitr::is_latex_output()) "\\%" else "%"
+
+emettre <- function(x, ...) {
+  cat("\n\n")
+  cat(knitr::kable(x, escape = TRUE, booktabs = TRUE, ...), sep = "\n")
+  cat("\n\n")
+}
+
+lire_csv <- function(chemin) {
+  d <- utils::read.csv(
+    chemin,
+    fileEncoding = "UTF-8-BOM",
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+  names(d) <- sub("^﻿", "", names(d))
+  d
+}
+
+# Part de variance d'un coût expliquée par l'ensemble des émotions.
+# Régression linéaire multiple, en R de base : la question n'est pas de prédire
+# mais de mesurer le recouvrement entre les deux mesures.
+r2_emotions <- function(d, dim, emotions) {
+  ok <- !is.na(d[[dim]])
+  y <- as.numeric(d[[dim]][ok])
+  X <- as.matrix(d[ok, emotions, drop = FALSE])
+  ajuste <- stats::lm.fit(cbind(1, X), y)
+  1 - sum(ajuste$residuals^2) / sum((y - mean(y))^2)
+}
+```
+
+```{r}
+#| label: lecture
+
+cles <- names(FICHIERS)
+chemins <- file.path(DOSSIER_DONNEES, FICHIERS)
+manquants <- cles[!file.exists(chemins)]
+if (length(manquants)) {
+  stop(
+    "Fichiers introuvables :\n  ",
+    paste(FICHIERS[manquants], collapse = "\n  "),
+    "\n\nCSV présents dans ", normalizePath(DOSSIER_DONNEES), " :\n  ",
+    paste(list.files(DOSSIER_DONNEES, pattern = "\\.csv$"), collapse = "\n  ")
+  )
+}
+
+tableaux <- lapply(chemins, lire_csv)
+names(tableaux) <- cles
+
+for (cle in cles) {
+  absentes <- setdiff(DIMENSIONS, names(tableaux[[cle]]))
+  if (length(absentes)) {
+    stop("Dimensions absentes de ", cle, " : ", paste(absentes, collapse = ", "))
+  }
+}
+
+EMOTIONS_ORDRE <- c(EMOTIONS_NEGATIVES, EMOTIONS_POSITIVES)
+emotions_presentes <- setdiff(names(tableaux[[1]]), COL_HORS_EMOTION)
+
+inattendues <- setdiff(emotions_presentes, EMOTIONS_ORDRE)
+introuvables <- setdiff(EMOTIONS_ORDRE, emotions_presentes)
+if (length(inattendues) || length(introuvables)) {
+  stop(
+    "Les colonnes d'émotions ne correspondent pas à la classification par valence.\n",
+    if (length(inattendues)) {
+      paste0("  Présentes mais non classées : ", paste(inattendues, collapse = ", "), "\n")
+    },
+    if (length(introuvables)) {
+      paste0("  Classées mais absentes : ", paste(introuvables, collapse = ", "), "\n")
+    },
+    "Complète EMOTIONS_NEGATIVES ou EMOTIONS_POSITIVES."
+  )
+}
+EMOTIONS <- EMOTIONS_ORDRE
+
+# Les scores d'émotion viennent du corpus d'entrée, identique pour les quatre
+# fichiers : seules les colonnes de coûts diffèrent. Tout écart de corrélation
+# entre modèles est donc imputable au codage des coûts, jamais aux émotions.
+# Ce contrôle le vérifie plutôt que de le supposer.
+emotions_identiques <- all(vapply(cles[-1], function(cle) {
+  isTRUE(all.equal(
+    tableaux[[cle]][, EMOTIONS], tableaux[[cles[1]]][, EMOTIONS],
+    tolerance = 1e-10
+  ))
+}, logical(1)))
+
+N <- nrow(tableaux[[1]])
+
+lacunes <- do.call(rbind, lapply(cles, function(cle) {
+  n <- vapply(DIMENSIONS, function(d) sum(is.na(tableaux[[cle]][[d]])), integer(1))
+  if (sum(n) == 0) return(NULL)
+  data.frame(
+    Modèle = NOMS_MODELES[[cle]],
+    Dimension = unname(ETIQ_DIM[names(n)[n > 0]]),
+    Manquants = unname(n[n > 0]),
+    stringsAsFactors = FALSE
+  )
+}))
+```
+
+```{r}
+#| label: correlations
+
+# Corrélations de Spearman. Les scores d'émotion sont des probabilités
+# fortement bimodales, massées près de 0 et de 1 : une corrélation de Pearson
+# y serait dominée par la forme de la distribution plutôt que par la relation.
+# Le rang s'en affranchit, et convient à des coûts ordinaux.
+correlations <- do.call(rbind, lapply(cles, function(cle) {
+  d <- tableaux[[cle]]
+  do.call(rbind, lapply(DIMENSIONS, function(dim) {
+    rho <- vapply(EMOTIONS, function(e) {
+      stats::cor(
+        d[[dim]], d[[e]],
+        method = METHODE,
+        use = "pairwise.complete.obs"
+      )
+    }, numeric(1))
+    data.frame(
+      cle = cle,
+      modele = unname(NOMS_COURTS[[cle]]),
+      dimension = dim,
+      emotion = EMOTIONS,
+      valence = ifelse(EMOTIONS %in% EMOTIONS_NEGATIVES, "Négative", "Positive"),
+      rho = unname(rho),
+      stringsAsFactors = FALSE
+    )
+  }))
+}))
+
+correlations$modele <- factor(correlations$modele, levels = unname(NOMS_COURTS))
+correlations$dimension_lab <- factor(
+  unname(ETIQ_DIM[correlations$dimension]),
+  levels = unname(ETIQ_DIM)
+)
+correlations$emotion_f <- factor(correlations$emotion, levels = rev(EMOTIONS))
+
+# Seuil de signification à cet effectif. Le calculer une fois vaut mieux que
+# de consteller 192 corrélations d'astérisques qui seraient toutes présentes.
+rho_critique <- 1.96 / sqrt(N - 1)
+
+separation <- length(EMOTIONS_POSITIVES) + 0.5
+
+heatmap_rho <- function(donnees, titre = NULL, sous_titre = NULL) {
+  ggplot(donnees, aes(x = dimension_lab, y = emotion_f, fill = rho)) +
+    geom_tile(colour = "white", linewidth = 0.8) +
+    geom_hline(yintercept = separation, colour = "grey35", linewidth = 0.4) +
+    geom_text(
+      aes(label = sprintf("%.2f", rho), colour = abs(rho) > 0.45),
+      size = 2.5, show.legend = FALSE
+    ) +
+    scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15")) +
+    scale_fill_gradient2(
+      low = "#8c510a", mid = "white", high = "#1f4e79",
+      midpoint = 0, limits = c(-0.8, 0.8), name = "rho"
+    ) +
+    labs(x = NULL, y = NULL, title = titre, subtitle = sous_titre) +
+    theme_minimal(base_size = 9) +
+    theme(
+      panel.grid = element_blank(),
+      axis.text.x = element_text(angle = 20, hjust = 1),
+      plot.title = element_text(face = "bold")
+    )
+}
+```
+
+# Données et méthode
+
+`r format(N, big.mark = " ")` verbatims, `r length(EMOTIONS)` émotions,
+`r length(DIMENSIONS)` dimensions de coût, `r length(cles)` modèles, soit
+`r nrow(correlations)` corrélations.
+
+```{r}
+#| label: controles
+#| results: asis
+
+if (emotions_identiques) {
+  cat(paste(
+    "- Les scores d'émotion sont **identiques dans les quatre fichiers** :",
+    "ils proviennent du corpus d'entrée, seules les colonnes de coût diffèrent.",
+    "Tout écart de corrélation d'un modèle à l'autre est donc imputable au",
+    "codage des coûts, et à lui seul. C'est ce qui rend la comparaison",
+    "interprétable.\n"
+  ))
+} else {
+  cat(paste(
+    "- **Attention** : les scores d'émotion diffèrent d'un fichier à l'autre.",
+    "Les écarts de corrélation entre modèles ne sont alors plus imputables au",
+    "seul codage des coûts. À élucider avant toute comparaison.\n"
+  ))
+}
+
+if (is.null(lacunes)) {
+  cat("- Aucune valeur manquante dans les colonnes de coût.\n")
+} else {
+  cat("- Valeurs manquantes, écartées paire par paire :\n")
+  for (i in seq_len(nrow(lacunes))) {
+    cat(sprintf(
+      "  - %s, %s : %d\n",
+      lacunes$Modèle[i], lacunes$Dimension[i], lacunes$Manquants[i]
+    ))
+  }
+}
+
+cat(sprintf(
+  paste(
+    "\n**Méthode.** Corrélation de Spearman. Les scores d'émotion sont des",
+    "probabilités fortement bimodales, massées près de 0 et de 1 : un",
+    "coefficient de Pearson y refléterait surtout la forme des distributions.",
+    "Le passage par les rangs s'en affranchit et convient à des coûts ordinaux",
+    "à quatre niveaux.\n\n",
+    "**Sur la signification statistique.** À %s observations, le seuil de",
+    "signification à 5 %s se situe autour de |rho| = %.3f. Autrement dit,",
+    "la quasi-totalité des %d corrélations de ce rapport est « significative »,",
+    "ce qui n'apprend rien. Seule l'ampleur des coefficients mérite lecture,",
+    "et c'est pourquoi aucun test n'est rapporté.\n"
+  ),
+  format(N, big.mark = " "), pc(),
+  rho_critique, nrow(correlations)
+))
+```
+
+# Vue d'ensemble
+
+```{r}
+#| label: fig-ensemble
+#| fig-cap: "Corrélations de Spearman entre chaque dimension de coût et chaque émotion, par modèle. Émotions négatives au-dessus du trait, positives en dessous."
+#| fig-height: 6.8
+
+heatmap_rho(correlations) + facet_wrap(~ modele, nrow = 1)
+```
+
+```{r}
+#| label: lecture-ensemble
+#| results: asis
+
+moyennes <- do.call(rbind, lapply(cles, function(cle) {
+  do.call(rbind, lapply(DIMENSIONS, function(dim) {
+    sous <- correlations[correlations$cle == cle & correlations$dimension == dim, ]
+    data.frame(
+      Modèle = unname(NOMS_COURTS[[cle]]),
+      Dimension = unname(ETIQ_DIM[[dim]]),
+      `Émotions négatives` = sprintf("%+.2f", mean(sous$rho[sous$valence == "Négative"])),
+      `Émotions positives` = sprintf("%+.2f", mean(sous$rho[sous$valence == "Positive"])),
+      `|rho| maximal` = sprintf(
+        "%.2f (%s)",
+        max(abs(sous$rho)),
+        sous$emotion[which.max(abs(sous$rho))]
+      ),
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+  }))
+}))
+
+emettre(
+  moyennes,
+  caption = "Corrélation moyenne par valence, et corrélation la plus forte",
+  align = c("l", "l", "r", "r", "l"),
+  row.names = FALSE
+)
+
+cat(paste(
+  "Le signe est le même partout : les coûts montent avec les émotions",
+  "négatives et baissent avec les positives. C'est le minimum qu'on attendait,",
+  "et cela ne valide pas grand-chose — un codeur qui se contenterait de",
+  "mesurer le mécontentement produirait exactement ce motif. Ce qui distingue",
+  "un codage informatif d'un codage affectif, c'est l'ampleur : plus une",
+  "dimension corrèle avec l'ensemble des émotions, moins elle apporte",
+  "d'information propre.\n"
+))
+```
+
+# Stabilité entre modèles
+
+```{r}
+#| label: fig-stabilite
+#| fig-cap: "Écart entre le rho le plus élevé et le plus faible des quatre modèles, pour chaque couple dimension-émotion. Plus la case est foncée, plus les modèles se contredisent sur la relation."
+#| fig-height: 5.2
+
+etendue <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+  do.call(rbind, lapply(EMOTIONS, function(e) {
+    v <- correlations$rho[correlations$dimension == dim & correlations$emotion == e]
+    data.frame(
+      dimension = dim,
+      emotion = e,
+      etendue = max(v) - min(v),
+      stringsAsFactors = FALSE
+    )
+  }))
+}))
+
+etendue$dimension_lab <- factor(
+  unname(ETIQ_DIM[etendue$dimension]),
+  levels = unname(ETIQ_DIM)
+)
+etendue$emotion_f <- factor(etendue$emotion, levels = rev(EMOTIONS))
+
+ggplot(etendue, aes(x = dimension_lab, y = emotion_f, fill = etendue)) +
+  geom_tile(colour = "white", linewidth = 0.8) +
+  geom_hline(yintercept = separation, colour = "grey35", linewidth = 0.4) +
+  geom_text(
+    aes(label = sprintf("%.2f", etendue), colour = etendue > 0.2),
+    size = 2.6, show.legend = FALSE
+  ) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15")) +
+  scale_fill_gradient(
+    low = "#f4f6f8", high = "#7d2b2b", limits = c(0, NA), name = "Étendue"
+  ) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 9) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 20, hjust = 1)
+  )
+```
+
+```{r}
+#| label: lecture-stabilite
+#| results: asis
+
+resume_etendue <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+  sous <- etendue[etendue$dimension == dim, ]
+  data.frame(
+    Dimension = unname(ETIQ_DIM[[dim]]),
+    `Étendue moyenne` = sprintf("%.3f", mean(sous$etendue)),
+    `Étendue maximale` = sprintf("%.3f", max(sous$etendue)),
+    `Émotion concernée` = sous$emotion[which.max(sous$etendue)],
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+}))
+
+emettre(
+  resume_etendue,
+  caption = "Divergence entre modèles, par dimension",
+  align = c("l", "r", "r", "l"),
+  row.names = FALSE
+)
+
+cat(paste(
+  "Cette figure est un instrument de diagnostic. Les scores d'émotion étant",
+  "les mêmes pour les quatre fichiers, une case foncée signifie que les",
+  "modèles ne s'accordent pas sur ce que mesure la dimension. Là où les quatre",
+  "convergent, la relation est une propriété du corpus ; là où ils diffèrent,",
+  "elle dépend du codeur, et on ne peut pas en tirer de conclusion",
+  "substantielle sans avoir d'abord choisi son modèle.\n"
+))
+```
+
+# Recouvrement avec les émotions
+
+```{r}
+#| label: r2
+#| results: asis
+
+r2 <- do.call(rbind, lapply(cles, function(cle) {
+  ligne <- data.frame(
+    Modèle = unname(NOMS_COURTS[[cle]]),
+    check.names = FALSE, stringsAsFactors = FALSE
+  )
+  for (dim in DIMENSIONS) {
+    ligne[[unname(ETIQ_DIM[[dim]])]] <- pct_compact(
+      r2_emotions(tableaux[[cle]], dim, EMOTIONS)
+    )
+  }
+  ligne
+}))
+
+emettre(
+  r2,
+  caption = paste(
+    "Part de variance du coût expliquée par les", length(EMOTIONS),
+    "scores d'émotion (régression linéaire multiple)"
+  ),
+  align = c("l", "r", "r", "r"),
+  row.names = FALSE
+)
+
+cat(paste(
+  "La corrélation émotion par émotion sous-estime le recouvrement, puisque les",
+  "émotions sont elles-mêmes corrélées entre elles. Cette régression le mesure",
+  "d'un coup : elle indique quelle fraction du codage des coûts serait",
+  "reconstituable à partir des seuls scores d'émotion.\n\n",
+  "C'est la question de la validité discriminante. Une dimension dont la",
+  "quasi-totalité de la variance se déduit des émotions n'ajoute rien à ce que",
+  "tu mesures déjà : elle en est une reformulation. À l'inverse, une part",
+  "expliquée faible signale une information propre — ce qui ne garantit pas",
+  "qu'elle soit la bonne, mais qu'elle existe.\n"
+))
+```
+
+# Modèle par modèle
+
+```{r}
+#| label: par-modele
+#| results: asis
+#| fig-height: 5.4
+
+for (cle in cles) {
+  cat(sprintf("\n## %s\n\n", NOMS_MODELES[[cle]]))
+
+  sous <- correlations[correlations$cle == cle, ]
+
+  extremes <- do.call(rbind, lapply(DIMENSIONS, function(dim) {
+    s <- sous[sous$dimension == dim, ]
+    ordonne <- s[order(-s$rho), ]
+    data.frame(
+      Dimension = unname(ETIQ_DIM[[dim]]),
+      `Trois corrélations positives les plus fortes` = paste(
+        sprintf("%s (%+.2f)", head(ordonne$emotion, 3), head(ordonne$rho, 3)),
+        collapse = ", "
+      ),
+      `La plus négative` = sprintf(
+        "%s (%+.2f)",
+        tail(ordonne$emotion, 1), tail(ordonne$rho, 1)
+      ),
+      `Variance expliquée` = pct_compact(r2_emotions(tableaux[[cle]], dim, EMOTIONS)),
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+  }))
+
+  emettre(
+    extremes,
+    caption = paste0(NOMS_MODELES[[cle]], " : corrélations extrêmes par dimension"),
+    align = c("l", "l", "l", "r"),
+    row.names = FALSE
+  )
+
+  print(heatmap_rho(
+    sous,
+    titre = NOMS_MODELES[[cle]],
+    sous_titre = "Rho de Spearman ; négatives au-dessus du trait, positives en dessous"
+  ))
+  cat("\n\n")
+}
+```
+
+# Comment lire ces résultats
+
+```{r}
+#| label: limites
+#| results: asis
+
+cat(paste(
+  "**Une corrélation forte avec les émotions n'est pas un défaut en soi, et",
+  "son interprétation dépend de la dimension.** Le coût psychologique est",
+  "défini par ses effets sur l'état psychique : qu'il corrèle fortement avec",
+  "l'affect est une conséquence de sa définition, pas un signe de confusion.",
+  "Le coût de conformité, en revanche, décrit des efforts matériels — des",
+  "démarches, des délais, des déplacements. Une corrélation élevée y signale",
+  "que le modèle infère l'effort à partir de l'intensité de la plainte plutôt",
+  "que des faits rapportés.\n\n"
+))
+
+cat(paste(
+  "**Corrélation n'est pas causalité, et l'ordre causal est ici ambigu.** Un",
+  "coût administratif élevé peut susciter de la colère ; mais un locuteur en",
+  "colère décrit aussi sa démarche en termes plus sévères, ce que le modèle",
+  "lit ensuite comme un coût plus élevé. Les deux mesures étant tirées du même",
+  "texte par des procédés voisins, elles ne sont pas indépendantes : ces",
+  "coefficients décrivent une co-occurrence lexicale autant qu'une relation",
+  "entre grandeurs.\n\n"
+))
+
+cat(paste(
+  "**Les scores d'émotion ne sont pas non plus une vérité.** Ils sortent d'un",
+  "classifieur, avec ses propres erreurs. Corréler deux mesures automatiques",
+  "renseigne sur leur cohérence mutuelle, pas sur leur exactitude.\n\n"
+))
+
+cat(sprintf(
+  paste(
+    "**La forme des scores d'émotion invite à la prudence.** Ce sont des",
+    "probabilités massées aux extrémités : un rho élevé peut refléter une",
+    "simple coïncidence de dichotomies plus qu'une relation graduée. Si un",
+    "coefficient devait être cité, il vaudrait la peine d'inspecter d'abord",
+    "le nuage de points ou le coût moyen par tranche de probabilité.\n"
+  )
+))
+```
+
+```{r}
+#| label: session
+#| results: asis
+
+cat("\n---\n\n")
+cat(sprintf(
+  "Document produit le %s — %s, ggplot2 %s. Méthode : %s.\n",
+  format(Sys.time(), "%d/%m/%Y à %H:%M"),
+  R.version.string,
+  packageVersion("ggplot2"),
+  METHODE
+))
+```
