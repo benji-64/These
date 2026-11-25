@@ -1,0 +1,38 @@
+\documentclass[a4paper,12pt, openany]{book}
+
+\usepackage{subfiles}
+\usepackage[french]{babel}
+\let\FBfigtabshape\relax  % suppress small-caps on Tableau/Figure labels (avoids TU/lmr/bx/sc warning)
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\else
+  \usepackage{fontspec}
+\fi
+
+% longtable et datetime2 doivent précéder hyperref (chargé dans preambule.tex)
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[french]{datetime2}
+
+\input{\subfix{../preambule.tex}}
+
+\usepackage{threeparttablex}
+\usepackage{adjustbox}
+\graphicspath{%
+  {./Images/}{./Code/outputs/figures/}%       % depuis le maître these.tex
+  {../../Images/}{../../Code/outputs/figures/}% depuis un fragment subfile à la profondeur 2
+}
+\addbibresource{\subfix{../ref.bib}}
+
+\begin{document}
+
+\frontmatter
+
+\pslfrontcover
+
+\cleardoublepage
+
+
+\end{document}

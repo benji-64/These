@@ -1,0 +1,799 @@
+% chapitre2.tex — Chapitre 4 : construction et validation d'une échelle de mesure
+% des émotions exprimées par les usagers des services publics.
+\documentclass[../these.tex]{subfiles}
+
+\begin{document}
+
+Le chapitre~\ref{ch:3} a retenu trente-sept labels émotionnels gradués sur les soixante-qua\-torze interrogés. Chaque commentaire du corpus correspond à une valeur comprise entre 0 et 1 pour chacun des trente-sept labels émotionnels. Ce n'est pas encore une mesure. Ce chapitre cherche à déterminer comment ces labels s'organisent entre eux, comment ils sont regroupés et sur quelles dimensions, ce qui est appelé la structure latente des émotions exprimées dans le corpus. Une fois cette structure identifiée, le chapitre en vérifie la validité interne puis la validité externe. Il répond ainsi à la première question de recherche : quelles émotions les usagers de l'administration expriment-ils ?
+
+
+L'enjeu est posé par le chapitre~\ref{ch:1} : la satisfaction réunit sous un score unique plusieurs situations potentielles qui deviennent indistinguables au-delà de leur nature satisfaisante ou insatisfaisante. Si l'expression émotionnelle ne traduisait qu'une dimension allant du positif au négatif, elle ne ferait que répliquer la mesure de satisfaction avec un vocabulaire plus riche et le même pouvoir de discrimination. Le chapitre doit donc établir une structure latente plus complexe que la valence pour être utile. Le résultat de l'analyse menée dans ce chapitre identifie vingt-huit des trente-sept labels qui se répartissent en cinq dimensions : la satisfaction, la contestation, la désillusion, la détresse et la perplexité.
+
+La section~\ref{sec:4.1} examine d'abord les propriétés des indicateurs pris individuellement. La section~\ref{sec:4.2} établit ensuite leur organisation factorielle et la confronte aux solutions alternatives. La section~\ref{sec:4.3} évalue la robustesse de la solution retenue à partir de sa fiabilité, de sa validité discriminante et de sa réplication sur une partie du corpus tenue à l'écart de la phase de sélection. Enfin, la section~\ref{sec:4.4} soumet l'instrument à une validation extérieure au corpus en examinant l'évolution des émotions exprimées à l'égard de France Titres pendant la crise des titres d'identité.
+
+\section{Propriétés des scores émotionnels}
+\label{sec:4.1}
+
+Cette section examine les trente-sept indicateurs sous trois angles avant de les factoriser. La forme de leur distribution d'abord, qui révèle un score plus proche d'une fréquence que d'une intensité et impose de raisonner sur des rangs plutôt que sur des niveaux. La hiérarchie de ces fréquences ensuite, fidèle à ce qu'un dispositif de prise de parole enregistre, mais qui ne présage en rien du rôle que chaque indicateur jouera dans la structure. Leurs corrélations enfin, où s'amorcent des regroupements et où se confirme une première attente du chapitre~\ref{ch:2}.
+
+\subsection{Distribution et lecture des scores}
+\label{sec:4.1.1}
+
+Les distributions de la figure~\ref{fig:violinplot} suivent une loi Bêta avec $\alpha < 1, \beta < 1$. C'est-à-dire que la masse des données se concentre aux deux extrémités et l'espace intermédiaire reste vide. Sur l'ensemble des scores produits, 58,1~\% sont inférieurs à 0,05 et 9,6~\% supérieurs à 0,95 et 12,9~\% seulement se situent entre 0,20 et 0,80. Le score représente une décision et non une graduation.
+
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Distribution des scores émotionnels}
+  \label{fig:violinplot}
+  \includegraphics[width=\textwidth]{violinplot.png}
+\end{figure}
+
+
+Ce comportement est expliqué au chapitre~\ref{ch:3}, ces scores sont des probabilités de présences et non des scores d'intensité. Ils mesurent la certitude que l'émotion est présente. Une distribution bimodale indique donc que le modèle tranche, soit pour la présence d'une émotion soit son absence, avec une confiance généralement haute. Deux conséquences en découlent, dont toute la suite dépend. La première est que la moyenne d'un label peut être interprétée comme une fréquence. Les deux colonnes du tableau~\ref{tab:distribution-labels} le vérifient : la moyenne d'un label et sa part de commentaires au-dessus de 0,30 corrèlent à 0,996, et les classements qu'elles produisent ne diffèrent jamais de plus de quatre rangs. Que la frustration obtienne une moyenne de 0,677 ne signifie donc pas que les usagers sont très frustrés, mais que la frustration est exprimée dans environ sept commentaires sur dix. Il en découle que le seuil au-delà duquel un label est déclaré présent est largement indifférent : tout seuil raisonnable produit la même hiérarchie.
+
+
+\begin{table}[htbp]
+\caption{Distribution des scores des 37 labels émotionnels, par moyenne décroissante}
+\label{tab:distribution-labels}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrr@{\hspace{2.5em}}lrr@{}}
+\toprule
+Label & Moy. & \% $>$ 0,30 & Label & Moy. & \% $>$ 0,30\\
+\midrule
+Frustration           & 0,677 & 71,7 & Plaisir             & 0,160 & 17,0\\
+Incompréhension       & 0,579 & 64,7 & Rassurance          & 0,154 & 17,9\\
+Incertitude           & 0,502 & 59,0 & Angoisse            & 0,151 & 16,2\\
+Détresse              & 0,495 & 55,9 & Confiance           & 0,144 & 16,5\\
+Déception             & 0,459 & 53,0 & Bonheur             & 0,139 & 15,3\\
+Indignation           & 0,427 & 46,1 & Gratitude           & 0,137 & 14,7\\
+Colère                & 0,408 & 45,1 & Apaisement          & 0,133 & 15,4\\
+Découragement         & 0,389 & 44,4 & Lassitude           & 0,128 & 14,6\\
+Dépit                 & 0,387 & 45,1 & Calme               & 0,126 & 14,1\\
+Appréhension          & 0,372 & 47,1 & Tranquillité        & 0,111 & 12,9\\
+Inquiétude            & 0,321 & 37,0 & Surprise            & 0,110 & 11,6\\
+Regret                & 0,296 & 35,1 & Réjouissance        & 0,104 & 11,7\\
+Sentiment d'injustice & 0,296 & 32,9 & Détermination       & 0,093 & \phantom{0}9,8\\
+Impuissance           & 0,280 & 33,5 & Dégoût              & 0,088 & \phantom{0}9,2\\
+Étonnement            & 0,268 & 31,1 & Sentiment d'abandon & 0,073 & \phantom{0}7,2\\
+Résignation           & 0,267 & 34,1 & Anxiété             & 0,072 & \phantom{0}6,6\\
+Confusion             & 0,258 & 29,5 & Enthousiasme        & 0,067 & \phantom{0}7,5\\
+Désespoir             & 0,222 & 25,4 & Renoncement         & 0,067 & \phantom{0}5,9\\
+Doute                 & 0,212 & 23,8 &                     &       & \\
+\bottomrule
+\end{tabular}
+\end{table}
+La seconde conséquence porte sur la mesure d'association : un tel score classe les commentaires sans les graduer, l'écart entre 0,10 et 0,30 n'étant pas comparable à celui qui sépare 0,70 de 0,90. C'est ce qui justifie le recours au rho de Spearman plutôt qu'au $r$ de Pearson, annoncé au chapitre~\ref{ch:3} et employé dans tout ce qui suit.
+
+Le tableau~\ref{tab:distribution-labels} montre une fréquence attendue d'un dispositif de parole : Les émotions les plus fréquentes sont négatives alors que toutes les émotions positives sont dans la seconde moitié. Comme annoncé au chapitre~\ref{ch:2}, l'échec est plus mémorable que la réussite attendue d'une démarche.  L'écart entre le premier et le dernier label est considérable, de 71,7~\% à 5,9~\%. Cet écart ne représente pas une hiérarchie d'importance, simplement la prévalence de certaines émotions par rapport à d'autres plus spécifiques.
+
+
+\subsection{Les corrélations}
+\label{sec:4.1.2}
+
+La figure~\ref{fig:corrfull} donne les corrélations de Spearman entre les trente-sept labels. Trois choses s'y lisent.
+
+La première est la partition du plan en deux blocs opposés. Les labels positifs corrèlent entre eux à 0,844 en moyenne, les négatifs à 0,620, et les deux blocs s'opposent à $-0{,}540$, jusqu'à $-0{,}801$ pour les paires les plus tranchées. L'opposition des valences est donc claire, mais elle n'est pas symétrique : le registre positif est le plus homogène des deux, ses onze labels variant presque comme un seul, quand le négatif, plus fourni, est aussi plus dispersé. Cela peut s'expliquer par la prévalence d'émotions négatives fournissant plus de données alors que les corrélations positives deviennent une mesure d'activation simultanée au vu du nombre de valeurs quasi nulles.
+
+La deuxième tient à un couple isolé. Étonnement et surprise corrèlent fortement entre eux, à 0,857. Surtout, ils ne se rangent d'aucun côté — $-0{,}021$ en moyenne avec le registre positif, $0{,}338$ avec le négatif — là où tout autre label choisit franchement son camp. C'est le comportement que le chapitre~\ref{ch:2} attendait de la nouveauté, seule dimension d'évaluation dont la valence n'est pas fixée. Le léger penchant négatif ne le contredit pas : dans un corpus où sept commentaires sur dix rapportent une expérience négative, l'écart au script annoncé est plus souvent une mauvaise nouvelle qu'une bonne.
+
+La troisième est l'apparition de regroupements serrés à l'intérieur du bloc négatif. Indignation, colère et sentiment d'injustice corrèlent à 0,898 en moyenne ; anxiété, angoisse et inquiétude à 0,876 ; détresse, découragement et désespoir à 0,919. Cela ne présume en rien des résultats de la section suivante, c'est cependant une indication positive de la compétence du modèle TALN.
+
+
+
+\begin{figure}[!ht]
+  \centering
+  \caption{Corrélation Spearman des labels}
+  \label{fig:corrfull}
+  \includegraphics[width=1\textwidth]{correlationsfull.png}
+\end{figure}
+
+
+
+\FloatBarrier
+
+\section{La structure latente des émotions exprimées}
+\label{sec:4.2}
+
+
+La section précédente s'est arrêtée sur une matrice suggérant une structure sous-jacente mais non définitivement. Cette section-ci la factorise, en quatre temps. Le nombre de dimensions d'abord, arrêté sur un critère de lisibilité posé avant l'estimation, les indices d'ajustement ne départageant rien à cette taille d'échantillon. La purification ensuite, qui écarte un à un les indicateurs partagés entre deux dimensions jusqu'à ce qu'il n'en reste aucun. La solution obtenue elle-même : vingt-huit indicateurs, cinq dimensions, avec ses saturations et les corrélations entre facteurs. Cette décision initiale enfin, réexaminée sur les seuls indicateurs conservés, puisqu'elle a été prise avant la purification et sur un jeu plus large.
+
+\subsection{L'adéquation de la matrice}
+\label{sec:4.2.1}
+
+Une matrice de corrélations n'est pas toujours factorisable : si les indicateurs ne partagent que peu de variance, aucune dimension latente ne peut en rendre compte et la solution obtenue ne serait qu'un artefact de calcul. Deux vérifications précèdent donc l'analyse. L'indice de \textcite{kaiser74} rapporte les corrélations observées aux corrélations partielles et mesure ainsi la part de variance que les indicateurs ont en commun ; il s'établit à 0,965, très au-delà du seuil de 0,60 en deçà duquel une factorisation est déconseillée. Pris un à un, aucun des trente-sept indicateurs ne descend sous ce seuil : aucun n'est isolé des autres. Le test de \textcite{bartlett50}, qui écarte l'hypothèse d'une matrice sans corrélations, est lui aussi concluant ($\chi^2(666) = 4\,735\,515$, $p < 0{,}001$) mais son issue était acquise à soixante-dix mille observations.
+
+
+
+\subsection{Le nombre de dimensions}
+\label{sec:4.2.2}
+
+Le nombre de facteurs n'est pas estimé par le modèle : il est décidé. Les critères statistiques usuels ne tranchent pas ici, parce qu'ils reposent tous, explicitement ou non, sur l'appréciation du caractère négligeable d'une covariance résiduelle. Conçus pour des échantillons de quelques centaines d'observations, ils deviennent à 70\,000 sensibles à la moindre covariance systématique, et retiennent des facteurs qui existent statistiquement sans porter d'indicateur en propre. L'analyse parallèle de \textcite{horn65}, conduite sur les trente-sept indicateurs, en retient huit. Elle fournit une borne haute plutôt qu'une réponse, et les solutions de cinq à neuf facteurs ont été estimées sur la même matrice pour être comparées sur le critère structurel posé au chapitre~\ref{ch:3} : un facteur qui ne porte pas au moins trois indicateurs propres, c'est-à-dire trois indicateurs dont il est la charge principale et dont cette charge atteint 0,40, n'est pas une dimension mais un résidu.
+
+
+\begin{table}[htbp]
+\caption{Comparaison des solutions à cinq, six, sept, huit et neuf facteurs,
+estimées sur les trente-sept indicateurs}
+\label{tab:ch4_grille_k}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Solution & Variance cumulée & Somme des carrés & Facteurs sans trois\\
+         &                  & du plus petit facteur & indicateurs propres\\
+\midrule
+5 facteurs & 0,84 & 3,89 & 0\\
+6 facteurs & 0,86 & 1,19 & 1\\
+7 facteurs & 0,87 & 1,11 & 2\\
+8 facteurs & 0,89 & 1,08 & 2\\
+9 facteurs & 0,89 & 1,43 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le tableau~\ref{tab:ch4_grille_k} rend l'arbitrage vérifiable. Quatre dimensions supplémentaires ne valent que cinq points de variance cumulée, et chacune pèse une somme des carrés comprise entre 1,1 et 1,4, à peine ce que représente un indicateur isolé, quand le plus petit facteur de la solution à cinq en pèse 3,89. Ces facteurs ajoutés ne portent d'ailleurs rien : le plus faible des six ne recueille aucune charge atteignant 0,40, les deux derniers facteurs de la solution à sept se partagent le doute et la frustration à un indicateur chacun, et le dernier facteur de la solution à huit réunit frustration et lassitude sans troisième item.
+
+La solution à neuf facteurs est la seule où les dimensions ajoutées  se remplissent toutes et par un autre mécanisme. Le registre positif s'y scinde en deux, l'un rassemblant réjouissance, bonheur, enthousiasme, gratitude et plaisir, l'autre confiance, détermination, tranquillité, rassurance, calme et apaisement : une distinction entre l'exaltation et la sérénité, qui n'est pas illégitime en soi, mais qui subdivise le seul bloc que la solution à cinq facteurs restituait sans ambiguïté au lieu de lever celles du registre négatif. Dans le même temps, frustration et lassitude n'atteignent plus 0,40 nulle part et cessent d'appartenir à quoi que ce soit.
+
+La solution à cinq facteurs est donc la seule dont toutes les dimensions portent au moins trois indicateurs propres, et c'est celle sur laquelle la suite est estimée. Cette décision est prise sur les trente-sept indicateurs de départ, avant tout retrait ; la section~\ref{sec:4.2.5} vérifiera qu'elle reste la bonne une fois la purification achevée.
+
+
+
+\subsection{La purification de l'échelle}
+\label{sec:4.2.3}
+
+La règle .40 --- .30 --- .20 \parencite{howard16} posée au chapitre~\ref{ch:3} s'applique à chaque indicateur pris isolément, mais le retrait d'un indicateur modifie la matrice sur laquelle les autres sont jugés. Pour cette raison, la procédure retire un seul indicateur par itération, celui dont l'indice de complexité de \textcite{hofmann78} est le plus élevé parmi les contrevenants, puis estime la solution à cinq facteurs à nouveau sur les indicateurs restants.
+
+Dans la solution de départ, huit des trente-sept indicateurs violent la règle, tous par une charge secondaire supérieure à 0,30 (tableau~\ref{tab:ch4_contrevenants}). Aucun n'est dépourvu de charge principale : le problème tient à leur contribution à plusieurs dimensions plutôt qu'à une absence de rattachement. Les retraits successifs modifient les charges des indicateurs restants, de sorte que la liste des contrevenants évolue. Neuf indicateurs sont finalement retirés. À la dixième itération, la structure se stabilise sans violation de la règle de purification.
+
+\begin{table}[htb]
+\caption{Indicateurs violant la règle .40 --- .30 --- .20 dans la solution de départ,
+par complexité décroissante}
+\label{tab:ch4_contrevenants}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Indicateur & Charge principale & Charge secondaire & Complexité\\
+\midrule
+Détresse        & 0,46 & 0,40 & 3,1\\
+Désespoir       & 0,50 & 0,37 & 2,7\\
+Incompréhension & 0,49 & 0,44 & 2,4\\
+Frustration     & 0,48 & 0,36 & 2,3\\
+Lassitude       & 0,56 & 0,34 & 2,2\\
+Dépit           & 0,62 & 0,31 & 1,8\\
+Inquiétude      & 0,66 & 0,44 & 1,8\\
+Appréhension    & 0,61 & 0,34 & 1,7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{La solution retenue}
+\label{sec:4.2.4}
+
+La solution finale retient vingt-huit indicateurs qui se répartissent sur cinq dimensions et qui restituent 84~\% de la variance commune. La figure~\ref{fig:efa} en donne la composition. Les noms employés ici sont adoptés par commodité ; leur justification relève de la section~\ref{sec:7.1}.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Solution retenue et le pourcentage de variance expliquée de chaque facteur}
+  \label{fig:efa}
+  \includegraphics[width=\textwidth]{EFA.pdf}
+\end{figure}
+
+La rotation étant oblique, les dimensions peuvent corréler, et elles le font (figure~\ref{fig:ch4_phi}). Les quatre dimensions négatives vont ensemble, de 0,24 à 0,64, et s'opposent toutes à la satisfaction sauf la perplexité. Celle-ci est pratiquement indépendante de la satisfaction ($-0{,}04$) comme de la contestation (0,06), et ne se rattache faiblement qu'à la détresse (0,41) et à la désillusion (0,32). Ce que la section~\ref{sec:4.1} avait observé sur les seuls indicateurs d'étonnement et de surprise vaut donc pour la dimension entière : elle échappe à l'axe de valence, quand les quatre autres s'y ordonnent. La corrélation la plus faible entre deux dimensions négatives, enfin, sépare la contestation de la détresse (0,24) : s'indigner et s'inquiéter sont, dans ce corpus, deux registres presque distincts.
+
+
+
+
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Corrélations entre dimensions (matrice $\Phi$, rotation oblimin)}
+  \label{fig:ch4_phi}
+  \includegraphics[width=0.85\textwidth]{corrfactor.pdf}
+\end{figure}
+
+
+
+
+
+\subsection{L'ajustement de la solution}
+\label{sec:4.2.5}
+
+Le nombre de dimensions a été arrêté sans recourir aux indices d'ajustement. Le tableau~\ref{tab:ch4_fit} montre pourquoi : ils s'améliorent de façon monotone sur toute la grille et ne départagent donc rien, se contentant de récompenser l'ajout de paramètres.
+
+\begin{table}[htbp]
+\caption{Indices d'ajustement et lisibilité de la structure, solutions à deux à huit
+dimensions estimées sur les vingt-huit indicateurs conservés}
+\label{tab:ch4_fit}
+\centering
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Dimensions & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+RMSEA & 0,215 & 0,200 & 0,182 & 0,159 & 0,132 & 0,116 & 0,104\\
+TLI & 0,630 & 0,680 & 0,733 & 0,798 & 0,860 & 0,892 & 0,912\\
+RMSR & 0,046 & 0,036 & 0,025 & 0,016 & 0,010 & 0,007 & 0,005\\
+Variance expliquée & 0,722 & 0,768 & 0,810 & 0,844 & 0,866 & 0,879 & 0,891\\
+\addlinespace
+Indicateurs partagés & 9 & 5 & 3 & 0 & 2 & 9 & 4\\
+Facteurs maigres & 0 & 0 & 0 & 0 & 1 & 1 & 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les deux dernières lignes, elles, ne varient pas de façon monotone, et ce sont elles qui tranchent. En deçà de cinq dimensions, le nombre d'indicateurs partagés croît à mesure que les dimensions sont contraintes de fusionner : trois à quatre dimensions, cinq à trois, neuf à deux. Au-delà, ce sont les dimensions qui se vident. La solution à cinq est la seule à ne laisser aucun indicateur partagé et aucune dimension sous le seuil de trois indicateurs propres : la décision prise en~\ref{sec:4.2.2} sur les trente-sept indicateurs de départ survit à la purification.
+
+Le RMSEA de cette solution, 0,159, dépasse les seuils conventionnels \parencite{hu99}. Le résidu quadratique moyen, lui, s'établit à 0,016. Les deux indices ne mesurent pas la même chose, et leur désaccord est attendu sur un modèle de cette taille : \textcite{shi20} montrent que le RMSEA n'est fiable que pour un petit nombre de variables et se dégrade à mesure que ce nombre croît, quand le résidu quadratique moyen conserve ses propriétés jusqu'à soixante indicateurs et demeure insensible à la méthode d'estimation retenue. Il a de surcroît une interprétation directe, celle de l'écart moyen entre les corrélations observées et celles que le modèle reproduit. Avec vingt-huit indicateurs, c'est donc lui qui renseigne, et c'est lui qui est rapporté dans tout ce qui suit.
+
+
+
+\section{La validité de l'échelle}
+\label{sec:4.3}
+
+
+Le paradigme de \textcite{churchill79} distingue deux étapes dans la construction d'une échelle, réparties entre la section précédente et celle-ci : d'abord l'épuration des indicateurs, puis l'évaluation de leur validité. Cette seconde étape repose sur la distinction proposée par \textcite{campbell59} entre validité convergente et validité discriminante. Les indicateurs censés mesurer une même grandeur doivent converger, tandis que ceux censés mesurer des grandeurs différentes doivent rester distincts.
+
+Trois questions en découlent. Premièrement, chaque dimension est-elle suffisamment cohérente et les scores qu'elle produit sont-ils exploitables ? Deuxièmement, les dimensions sont-elles réellement distinctes les unes des autres, ou certaines recouvrent-elles en réalité une même grandeur sous des noms différents ? Troisièmement, la structure obtenue résiste-t-elle à un changement de méthode et d'échantillon ? Cette dernière question est examinée de deux façons : en soumettant la structure à un modèle d'équations structurelles plutôt qu'à une analyse exploratoire, puis en l'ajustant sur les 86 514 verbatims qui n'ont jamais été utilisés pendant la procédure de sélection.
+
+Ces trois épreuves portent sur la validité interne de l'instrument. Sa confrontation à un événement extérieur au corpus relève, quant à elle, de la section~\ref{sec:4.4}.
+
+
+\subsection{Fiabilité et validité}
+\label{sec:4.3.1}
+
+Trois indicateurs sont calculés pour chaque dimension (tableau~\ref{tab:ch4_fiabilite}). L'alpha de Cronbach mesure la cohérence interne des indicateurs qui composent une même dimension. La variance moyenne extraite (AVE) mesure la part de variance des indicateurs expliquée par la dimension latente ; elle permet donc d'évaluer la validité convergente. La déterminacy mesure, quant à elle, la correspondance entre les scores factoriels calculés pour chaque verbatim et la dimension latente qu'ils représentent. Elle indique ainsi dans quelle mesure les scores obtenus peuvent être utilisés comme une mesure fiable de la dimension dans les analyses suivantes. Ces trois indicateurs sont calculés à partir de la matrice de corrélations de Spearman.
+
+\begin{table}[htbp]
+\caption{Fiabilité, validité convergente et qualité des scores, par dimension}
+\label{tab:ch4_fiabilite}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dimension & Indicateurs & Alpha & AVE & Déterminacy\\
+\midrule
+Satisfaction  & 11 & 0,98 & 0,85 & 0,93\\
+Désillusion   & 7  & 0,96 & 0,76 & 0,89\\
+Détresse      & 3  & 0,96 & 0,88 & 0,89\\
+Perplexité    & 4  & 0,91 & 0,71 & 0,93\\
+Contestation & 3  & 0,96 & 0,90 & 0,86\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les résultats dépassent largement les seuils habituellement retenus de 0,70 pour l'alpha de Cronbach \parencite{tavakol11} et de 0,50 pour l'AVE \parencite{fornell81}. Les valeurs de déterminacy sont également élevées, puisqu'elles sont comprises entre 0,86 et 0,93. Les scores calculés représentent donc bien les dimensions latentes correspondantes \parencite{grice01}. Il est également intéressant de constater que les dimensions comprenant seulement trois indicateurs ne présentent pas de moins bonnes qualités de mesure. La contestation obtient même l'AVE la plus élevée de l'ensemble. Le nombre d'indicateurs d'une dimension n'est donc pas, à lui seul, un indicateur de sa qualité.
+
+L'alpha de 0,98 obtenu pour la satisfaction mérite toutefois une attention particulière. Une valeur aussi élevée peut indiquer que certains indicateurs sont très proches les uns des autres et apportent une information en partie redondante. Tous ne sont donc peut-être pas nécessaires pour mesurer correctement cette dimension. Ce résultat rejoint l'asymétrie relevée en~\ref{sec:4.2.3}. La section~\ref{sec:7.1} devra donc examiner cette particularité autrement que comme un simple problème d'estimation.
+
+Il reste enfin à vérifier que les cinq dimensions mesurent bien des phénomènes distincts. Le critère de \textcite{fornell81} demande qu'une dimension partage davantage de variance avec ses propres indicateurs qu'avec les autres dimensions. Concrètement, la racine carrée de son AVE doit être supérieure à chacune de ses corrélations avec les autres dimensions. Ce critère est respecté pour les dix paires de dimensions. Le cas le plus proche de la limite concerne la satisfaction et la désillusion : leur corrélation est de 0,66, alors que la plus faible de leurs racines d'AVE est de 0,87.
+
+Le ratio hétérotrait--monotrait (HTMT) conduit à la même conclusion. Sa valeur maximale est de 0,761 pour la paire satisfaction / contestation, ce qui reste inférieur au seuil de 0,85 \parencite{henseler15}. Sa valeur minimale est de 0,219 entre la satisfaction et la perplexité. Ces deux dimensions apparaissaient déjà comme les plus indépendantes dans la matrice $\Phi$. L'ensemble de ces résultats indique donc que les cinq dimensions présentent à la fois une bonne cohérence interne, une bonne validité convergente et une validité discriminante satisfaisante.
+
+
+\subsection{Réplication}
+\label{sec:4.3.2}
+
+L'analyse factorielle exploratoire sert d'abord à faire apparaître une structure : chaque indicateur peut charger librement sur chaque dimension, sans qu'une structure précise soit imposée à l'avance. Le modèle d'équations structurelles exploratoire présenté au chapitre~\ref{ch:3} conserve cette souplesse, mais permet en plus d'évaluer formellement l'ajustement du modèle aux données. Il est ici préférable à un modèle factoriel confirmatoire classique (CFA), car les cinq dimensions et les items qui les composent ne sont pas supposées être indépendants les uns des autres. Les items décrivent des phénomènes émotionnels proches qui peuvent être corrélés, et nécessitent de conserver de faibles charges sur plusieurs dimensions. L'ESEM permet de tenir compte de ces recouvrements plutôt que de fixer systématiquement les charges secondaires à zéro. Les vingt-huit indicateurs et les cinq dimensions sont donc réestimés dans ce cadre, à l'aide d'une rotation cible construite à partir de la structure retenue en~\ref{sec:4.2.3}.
+
+Les résultats reproduisent presque exactement ceux de l'analyse exploratoire. Aucun des vingt-huit indicateurs ne change de dimension et la congruence de Tucker entre les charges factorielles des deux analyses varie de 0,98 à 1,00. La structure obtenue est donc pratiquement identique. Le résultat reste proche lorsque la rotation geomin est utilisée, sans lui fournir de structure cible : la congruence reste supérieure à 0,92 pour quatre dimensions sur cinq et descend à 0,84 pour la perplexité. Le SRMR s'établit à 0,025.
+
+Cette souplesse du modèle est importante. Lorsque le même modèle est contraint à une structure simple, dans laquelle chaque indicateur ne peut charger que sur une seule dimension et toutes ses autres charges sont fixées à zéro, le SRMR passe de 0,025 à 0,093. Les charges secondaires observées dans l'analyse exploratoire ne semblent donc pas être de simples fluctuations aléatoires : elles participent à la structure des données.
+
+\begin{table}[htbp]
+\caption{Ajustement du même modèle sur l'échantillon de construction et sur la réserve}
+\label{tab:ch4_horschamp}
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & $N$ & CFI & TLI & RMSEA & SRMR\\
+\midrule
+Échantillon de construction & 70\,000 & 0,887 & 0,828 & 0,147 & 0,025\\
+Réserve, jamais utilisée & 86\,514 & 0,887 & 0,827 & 0,146 & 0,025\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le modèle est ensuite ajusté sur l'échantillon de réserve, composé des 86 514 verbatims qui n'ont participé à aucune décision de sélection des indicateurs ou des dimensions. L'objectif n'est plus de rechercher une structure, mais de vérifier si celle qui a été obtenue sur l'échantillon de construction se retrouve dans des données indépendantes.
+
+Les résultats sont pratiquement identiques dans les deux échantillons. Les indices d'ajustement présentés dans le tableau~\ref{tab:ch4_horschamp} sont presque inchangés, la congruence de Tucker reste comprise entre 0,98 et 1,00 et aucun indicateur ne change de dimension. Même les matrices de corrélations sont très proches : l'écart maximal entre leurs coefficients n'est que de 0,013.
+
+La structure obtenue ne semble donc pas être propre aux 70 000 verbatims qui ont servi à sa construction. Elle se reproduit presque à l'identique dans un échantillon indépendant.
+
+
+\section{Cas d'usage : France Titres}
+\label{sec:4.4}
+
+
+La section~\ref{sec:4.2} de ce chapitre a identifié le modèle des émotions présentes dans les retours d'expérience des usagers de l'administration. La section~\ref{sec:4.3} a évalué la validité interne de ce modèle. Dans cette section, il est question de la validité externe du modèle. Pour être utile, ce modèle doit être sensible aux changements exogènes et en identifier les conséquences tout en ne créant pas de faux positif. Pour le vérifier, France Titres représente un cas d'usager idéal : c'est l'administration du corpus ayant la plus grande part d'expérience, elle est marquée par des événements identifiables. Les trois périodes analysées sont représentées sur la figure~\ref{fig:propants}.
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Part des expériences France Titres dans JDMA}
+    \label{fig:propants}
+    \includegraphics[width=\textwidth]{propants2.png}
+\end{figure}
+
+
+
+\subsubsection{Crise des délais de 2022}
+
+En 2022, à la réouverture des frontières après la pandémie, la demande pour renouveler ses titres d'identité (passeport et CNI) a explosé. France Titres n'ayant pas anticipé, s'est retrouvée avec des délais inédits pour obtenir un rendez-vous. Alors que l'administration promet un rendez-vous dans les trente jours suivant, la Directrice Générale de France titres admet qu'au pire de la crise les délais ont atteint plus de cent jours. Les enjeux sont doubles, tout d'abord certains usagers n'ont plus de titre d'identité à jour ce qui peut porter à préjudice. Ensuite, les premières vacances depuis deux ans arrivent et sont compromises par l'impossibilité de renouveler son passeport en temps et en heure ce qui peut mener à d'importantes pertes financières s'il faut annuler.
+
+La baisse en qualité du service devrait réduire la satisfaction le long de la période avec possiblement une tendance montante à la fin de la période. La détresse devrait augmenter soudainement face à l'urgence des vacances et la possibilité de devoir annuler avant de redescendre une fois l'annulation effectuée. La détresse redescendue, la désillusion et la contestation devrait prendre la relève avec une augmentation plus lente mais qui dure plus longtemps. En revanche, la crise n'étant pas lié à la complexité de la démarche, la perplexité devrait rester stable. 
+
+La figure~\ref{fig:ITS_2022} montre l'évolution de chaque émotion avant, pendant et après la crise en écart à la moyenne. Cette figure illustre la descente de la satisfaction avant une légère remontée à la rentrée de septembre. La détresse traverse bien un pic au cœur de l'été avant de redescendre soudainement. La désillusion augmente plus lentement mais ne commence à redescendre que plusieurs mois plus tard. La perplexité et la contestation demeurent plutôt stables.
+
+\begin{table}[ht]
+\centering
+\caption{Série temporelle interrompue -- France Titres-ANTS}
+\label{tab:ITS_FranceTitres}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Dimension & Effet immédiat & Variation post-crise & $R^2$ \\
+\midrule
+Satisfaction & $-0,182\;\:$ & $0,020^{**}\;\:$ & $0,542$ \\
+Désillusion & $0,202^{*}$ & $-0,021^{**}\;\:$ & $0,517$ \\
+Détresse & $0,173^{*}$ & $-0,021^{***}$ & $0,530$ \\
+Perplexité & $-0,028\;\:$ & $-0,003\quad\,$ & $0,123$ \\
+Contestation & $0,121\;\:$ & $-0,010\quad\,$ & $0,407$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.85\textwidth}
+\footnotesize
+\textit{Note :} Les coefficients représentent l'effet estimé du début de la crise. L'effet immédiat correspond à la rupture de niveau au début de la crise ; la variation post-crise correspond au changement de pente après la crise. Erreurs standards HAC. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.
+\end{minipage}
+
+\end{table}
+
+
+La table~\ref{tab:ITS_FranceTitres} montre les résultats de cinq séries temporelles interrompues conduite sur chaque émotion. Ce tableau raconte une histoire similaire. Le coefficient associé à l'effet immédiat confirme en premier lieu l'augmentation brutale de la détresse au début de la crise ($\beta=0,173$, $p<0,05$). Cette rupture est la plus importante observée parmi les cinq dimensions et correspond à l'urgence émotionnelle décrite dans les verbatims : l'impossibilité de renouveler un titre avant un déplacement imminent génère une situation de menace concrète et immédiate. La variation post-crise négative ($\beta=-0,021$, $p<0,001$) indique ensuite une diminution progressive de la détresse après le pic estival, cohérente avec la résolution progressive des situations les plus urgentes.
+
+La désillusion suit une trajectoire différente. Contrairement à la détresse, son augmentation n'est pas instantanée mais s'installe progressivement : l'effet immédiat est plus modéré mais significatif ($\beta=0,202$, $p<0,05$), tandis que la pente post-crise devient négative ($\beta=-0,021$, $p<0,01$). Cette dynamique suggère que le sentiment d'échec des attentes envers l'administration persiste au-delà de la période de tension maximale, avant de se résorber plusieurs mois après la crise. La contestation présente une évolution comparable, avec une diminution progressive après la crise ($\beta=-0,010$, $p=0,064$), mais sans rupture immédiate statistiquement significative.
+
+La satisfaction présente un effet immédiat négatif ($\beta=-0,182$), bien que celui-ci ne soit pas statistiquement significatif, suivi d'une augmentation de tendance après la crise ($\beta=0,020$, $p<0,01$). Cette évolution est cohérente avec une récupération graduelle de l'expérience usager après la période de tension. Enfin, conformément à l'hypothèse formulée, la perplexité ne présente aucune modification significative, ni au moment de la crise ($\beta=-0,028$), ni dans sa trajectoire ultérieure. La crise des délais apparaît ainsi moins comme un problème de compréhension ou de complexité procédurale que comme une rupture de capacité de service affectant la possibilité effective d'obtenir un titre dans les délais attendus.
+
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \caption{France Titres : évolution des dimensions émotionnelles en 2022}
+    \label{fig:ITS_2022}
+    \includegraphics[width=\textwidth]{ITS_FranceTitres_2022.pdf}
+\end{figure}
+
+
+
+\subsubsection{Période de contrôle en 2023}
+
+La période de de juin à septembre 2023 représente une période idéale pour le contrôle. La hausse des expériences illustrée dans la figure~\ref{fig:propants} correspond au pic saisonnier des vacances scolaires. Cette période se situe dans un contexte d'administration en cours d'amélioration suite à la crise de l'année précédente mais dont les efforts n'ont pas encore abouti. Le site de France Titres peut occasionnellement être sujet à des pannes techniques, cette période ne contient pas de panne particulièrement importante ni une fréquence plus élevée. Ainsi, et bien que le volume d'expérience ait augmenté disproportionnellement au reste de JDMA, il y a pas d'attente de changement des tendances émotionnelles. La saisonnalité peut générer une hausse initiale des émotions négatives avant de revenir à la normale, et l'inverse pour la satisfaction avec la même stabilité qu'auparavant pour la détresse. Le tableau~\ref{tab:ITS_2023} affiche les résultats pour cette période.
+
+
+\begin{table}[ht]
+\centering
+\caption{Série temporelle interrompue sur la période de juin à septembre 2023}
+\label{tab:ITS_2023}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Dimension & Effet immédiat & Variation post-crise & $R^2$ \\
+\midrule
+Satisfaction & $0,112$ & $0,009^{***}$ & $0,508$ \\
+Désillusion & $-0,054$ & $-0,009^{***}$ & $0,525$ \\
+Détresse & $-0,001$ & $-0,007^{***}$ & $0,479$ \\
+Perplexité & $0,064$ & $-0,001 \quad\,$ & $0,149$ \\
+Contestation & $0,008$ & $-0,006^{***}$ & $0,460$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.85\textwidth}
+\footnotesize
+\textit{Note :} Les coefficients représentent l'effet estimé du début de la période étudiée. 
+L'effet immédiat correspond à la rupture de niveau au début de l'intervention ; 
+la variation post-crise correspond au changement de pente après l'intervention. 
+Erreurs standards HAC. 
+$^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.
+\end{minipage}
+
+\end{table}
+
+Les résultats présentés dans la table~\ref{tab:ITS_2023} confirment l'absence de rupture émotionnelle associée à cette période. Aucun des cinq indicateurs ne présente d'effet immédiat statistiquement significatif au début de l'intervention. Contrairement à la crise de 2022, la hausse temporaire de la visibilité de France Titres dans le corpus JDMA ne s'accompagne donc pas d'une modification brutale du ressenti exprimé par les usagers. De plus, même lorsque les coefficients associés aux variations post-crise atteignent la significativité statistique, leur ordre de grandeur demeure un ordre de grandeur inférieur à celui observé lors de la crise des délais de 2022.
+
+Ces coefficients traduisent donc davantage une poursuite des tendances temporelles existantes qu'un changement associé à la période étudiée. La satisfaction augmente progressivement ($\beta=0,009$, $p<0,001$), tandis que les dimensions négatives de désillusion ($\beta=-0,009$, $p<0,001$), de détresse ($\beta=-0,007$, $p<0,001$) et de contestation ($\beta=-0,006$, $p<0,001$) diminuent progressivement. La perplexité, dont le modèle explique par ailleurs une part limitée de la variance ($R^2=0,149$), ne présente aucune modification significative. 
+
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \caption{France Titres : évolution des dimensions émotionnelles en 2023}
+    \label{fig:ITS_2023}
+    \includegraphics[width=\textwidth]{ITS_FranceTitres_2023.pdf}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Les améliorations de service de 2024}
+
+
+La crise des délais de 2022 a conduit France Titres à engager plusieurs mesures visant à accroître la capacité de traitement et à réduire les contraintes pesant sur les usagers. D'après un entretien réalisé avec la Directrice générale de France Titres, les actions mises en œuvre entre la fin de l'année 2022 et la fin de l'année 2023 ont principalement porté sur l'augmentation des capacités d'accueil et la simplification du parcours usager. Le nombre de guichets permettant d'accueillir les usagers sur rendez-vous a ainsi augmenté de 40\%, tandis que les coûts associés au matériel nécessaire à la production des titres ont été réduits. Parallèlement, France Titres a renforcé l'incitation à utiliser la pré-demande en ligne, dont l'utilisation permet de réduire de moitié la durée moyenne des rendez-vous en mairie. Enfin grâce a des investissements de l'État, l'agence a développé un outil de coordination des créneaux disponibles dans les différents points d'accueil afin de faciliter la recherche de rendez-vous par les usagers. Les bénéfices de ces efforts arrivent en première moitié d'année 2024 à temps pour faire face aux vacances d'été, cela coïncide avec la période de mars à juillet pendant laquelle la part d'expériences dédiées à France Titres dans JDMA est bien plus basse que d'habitude. C'est donc cette période, de mars à juillet 2024, qui a été choisie comme période de référence.
+
+Ces mesures devraient influencer l'évolution des émotions exprimées par les usagers. La résolution progressive des contraintes de capacité devrait d'abord se traduire par une diminution des émotions associées à l'échec de l'expérience administrative, en particulier la détresse et la désillusion. La détresse, liée aux conséquences immédiates d'une absence de titre valide ou d'un rendez-vous indisponible, devrait connaître une augmentation rapide au plus fort de la crise avant de diminuer avec le rétablissement des capacités d'accueil. La désillusion, qui traduit l'écart entre les attentes envers l'administration et l'expérience vécue, devrait suivre une dynamique plus progressive, les usagers intégrant plus lentement l'amélioration du service. En revanche, la perplexité devrait rester relativement stable, la crise étant principalement liée à une insuffisance de capacité plutôt qu'à une difficulté de compréhension de la procédure. Enfin, une amélioration durable du service devrait progressivement restaurer la satisfaction des usagers. 
+
+\begin{table}[ht]
+\centering
+\caption{Série temporelle interrompue sur la période de mars à juillet 2024}
+\label{tab:ITS_2024}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Dimension & Effet immédiat & Variation post-crise & $R^2$ \\
+\midrule
+Satisfaction & $0,285^{**}\;\:$ & $0,004^{***}$ & $0,484$ \\
+Désillusion & $-0,364^{***}$ & $-0,005^{***}$ & $0,542$ \\
+Détresse & $-0,361^{***}$ & $-0,004^{**}\;\:$ & $0,506$ \\
+Perplexité & $-0,009\quad\,$ & $-0,002^{***}$ & $0,168$ \\
+Contestation & $-0,267^{***}$ & $-0,003^{***}$ & $0,481$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.85\textwidth}
+\footnotesize
+\textit{Note :} Les coefficients représentent l'effet estimé du début de la période étudiée. 
+L'effet immédiat correspond à la rupture de niveau au début de l'intervention ; 
+la variation post-crise correspond au changement de pente après l'intervention. 
+Erreurs standards HAC. 
+$^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.
+\end{minipage}
+
+\end{table}
+
+
+La figure~\ref{fig:ITS_2024} et la table~\ref{tab:ITS_2024} indiquent une rupture émotionnelle nettement différente de celle observée lors de la crise de 2022. Alors que l'événement de 2022 avait entraîné une augmentation des dimensions négatives et une baisse de la satisfaction, la période de mars à juillet 2024 est associée à une amélioration immédiate et durable de l'expérience exprimée par les usagers. La satisfaction augmente significativement dès le début de la période ($\beta=0,269$, $p<0,001$), tandis que la désillusion ($\beta=-0,310$, $p<0,001$), la détresse ($\beta=-0,363$, $p<0,001$) et la contestation ($\beta=-0,225$, $p<0,001$) diminuent simultanément. Cette évolution apparaît également dans la figure, où la diminution des émotions négatives accompagne la remontée de la satisfaction.
+
+La dynamique observée ne correspond toutefois pas uniquement à un retour ponctuel à la situation antérieure. Les variations de tendance après l'intervention demeurent significatives pour la satisfaction ($\beta=0,005$, $p<0,001$), la désillusion ($\beta=-0,006$, $p<0,001$), la détresse ($\beta=-0,005$, $p<0,001$) et la contestation ($\beta=-0,004$, $p<0,001$). Ces coefficients, bien que faibles de grandeur, indiquent une poursuite de l'amélioration au-delà de la rupture initiale. La perplexité constitue une exception : l'effet immédiat n'est pas significatif ($\beta=0,039$, $p=0,372$), bien qu'une diminution progressive de faible ampleur soit observée après la période étudiée ($\beta=-0,002$, $p<0,01$).
+
+Le profil émotionnel observé est cohérent avec une amélioration des conditions de réalisation de la démarche plutôt qu'avec une modification de sa compréhension par les usagers. La forte diminution de la détresse suggère une réduction des situations où l'obtention d'un titre représente une source de préoccupation immédiate, tandis que la baisse de la désillusion et de la contestation traduit une restauration progressive de la confiance dans la capacité de l'administration à répondre aux attentes des usagers. Contrairement à la crise de 2022, où l'insatisfaction résultait principalement d'une incapacité à accéder au service dans des délais compatibles avec les besoins des usagers, la période 2024 semble correspondre à une amélioration durable de la relation entre l'usager et le service.
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \caption{France Titres : évolution des dimensions émotionnelles en 2024}
+    \label{fig:ITS_2024}
+    \includegraphics[width=\textwidth]{ITS_FranceTitres_2024.pdf}
+\end{figure}
+
+
+\FloatBarrier
+
+\section{Conclusion}
+
+La relation entre l'administration et ses usagers est aujourd'hui évaluée dans un contexte où la qualité du service public est devenue un enjeu central de légitimité. Cette évolution a conduit au développement de nombreux dispositifs de mesure, parmi lesquels la satisfaction occupe une place dominante en raison de sa simplicité d'interprétation et de collecte. Toutefois, en résumant une expérience administrative complexe à un score unique de satisfaction, celle-ci masque la diversité des difficultés rencontrées par les usagers : une information inaccessible, un délai excessif, une procédure incomprise, un sentiment d'injustice ou une relation dégradée avec l'administration peuvent tous produire une même insatisfaction. Cette thèse propose donc d'explorer les émotions exprimées par les usagers comme une mesure complémentaire capable de distinguer les différents motifs d'insatisfaction. Le chapitre~\ref{ch:2} a fourni les raisons théoriques de s'attendre à ce que les émotions divergent en fonction des expériences ; encore fallait-il l'établir empiriquement.
+
+Le chapitre 4 répond à cette première question en montrant que l'expérience usager ne se réduit pas à une opposition entre satisfaction et insatisfaction. À partir des indicateurs émotionnels extraits des verbatims JDMA, l'analyse met en évidence une structure multidimensionnelle composée de cinq dimensions : la satisfaction, la contestation, la désillusion, la détresse et la perplexité. Cette structure montre notamment que les émotions négatives ne constituent pas un bloc homogène : l'indignation face à une situation jugée injuste, la détresse liée à une difficulté concrète ou la désillusion provoquée par une attente non réalisée correspondent à des expériences distinctes appelant potentiellement des réponses administratives différentes.
+
+La construction de cette échelle a suivi le paradigme proposé par \textcite{churchill79}. Les trente-sept indicateurs produits au chapitre~\ref{ch:3} ont d'abord été factorisés sur un échantillon de 70\,000 verbatims. La solution retenue a ensuite été soumise à trois épreuves complémentaires : l'évaluation de sa fiabilité et de sa validité discriminante, sa réestimation dans un modèle d'équations structurelles exploratoire, puis sa réplication sur les 86\,514 verbatims tenus en réserve, qui n'ont participé à aucune décision de sélection. Dans ce dernier échantillon indépendant, la structure obtenue se reproduit presque à l'identique : aucun indicateur ne change de dimension et les relations entre dimensions restent stables.
+
+Les cinq dimensions identifiées ne constituent toutefois pas des catégories exclusives : un même verbatim peut contribuer à plusieurs dimensions, et une expérience administrative doit être comprise comme un profil émotionnel plutôt que comme une appartenance unique. La structure obtenue ne correspond pas davantage à un simple axe allant du positif au négatif. La perplexité s'en distingue nettement : elle est pratiquement indépendante de la satisfaction (−0,04) comme de la contestation (0,06), tandis que, parmi les dimensions négatives elles-mêmes, l'indignation et la détresse ne recouvrent pas totalement la même expérience (corrélation de 0,24). Le cas France Titres l'a confirmé en dynamique : lors de la crise des délais de 2022, la détresse augmente immédiatement puis reflue avec la résolution des situations urgentes, tandis que la désillusion s'installe plus progressivement et persiste davantage ; dans le même temps, la perplexité reste stable. Les dimensions émotionnelles ne se déplacent donc pas ensemble : elles ont leur chronologie propre et c'est précisément cet écart qui permet d'identifier la nature de la défaillance administrative.
+
+
+L'asymétrie du modèle, avec une dimension positive unique face à plusieurs dimensions négatives, constitue également un résultat qui doit être interprété à la lumière du terrain étudié. La première explication tient à la nature même de JDMA. La plateforme recueille des retours d'expérience volontaires, dans lesquels plus des deux tiers des usagers expriment une expérience insatisfaisante. Le corpus contient donc davantage d'expériences négatives, offrant mécaniquement plus de matière pour distinguer différentes formes d'échec administratif. Cette différence porte également sur la richesse des données disponibles : les usagers satisfaits tendent souvent à signaler que la démarche s'est déroulée conformément à leurs attentes, en mentionnant l'absence de difficulté particulière. À l'inverse, les usagers insatisfaits identifient généralement un obstacle précis et en décrivent les conséquences, produisant des verbatims plus longs et plus détaillés.
+
+Cette asymétrie tient également à une différence plus fondamentale entre réussite et échec administratif. Une démarche réussie correspond généralement à l'atteinte de l'objectif attendu et peut donc être vécue de manière relativement homogène. Plusieurs émotions positives peuvent accompagner cette réussite, mais elles renvoient souvent à une même expérience générale de résolution de la démarche. À l'inverse, un échec administratif peut prendre plusieurs formes : incompréhension de la procédure, sentiment d'injustice, attente excessive ou effort disproportionné. Chacune de ces configurations peut produire un registre émotionnel différent. Cette asymétrie ne signifie pas que les émotions positives soient intrinsèquement moins diverses. Une solution exploratoire à huit dimensions montre d'ailleurs que le registre positif peut être distingué entre des émotions plus actives, comme la joie, l'enthousiasme ou la réjouissance, et des émotions davantage associées au soulagement ou à l'apaisement. Toutefois, dans JDMA, la diversité émotionnelle apparaît davantage du côté négatif parce que les expériences d'échec sont à la fois plus fréquentes, plus longues et plus hétérogènes.
+
+
+Ce modèle établit les différentes dimensions de l'expérience émotionnelle des usagers, mais il ne permet pas encore d'identifier ce qui conduit à l'expression d'un profil plutôt qu'un autre. Le chapitre 4 l'a mis à l'épreuve en suivant une administration dans le temps afin de vérifier sa sensibilité à des changements exogènes affectant l'expérience usager. Le chapitre suivant adopte une perspective complémentaire en inversant l'unité d'analyse : plutôt que d'observer l'évolution d'une même administration, il examine simultanément l'ensemble du corpus afin d'étudier la distribution des profils émotionnels entre services, territoires et démarches. L'enjeu n'est alors plus seulement de savoir si les émotions évoluent lorsque les conditions changent, mais de déterminer d'où provient leur variation.
+
+
+
+
+
+
+
+
+
+
+
+%
+%\subsection{De quarante-et-un labels à quatre dimensions}
+%\label{subsec:4.1.2}
+%
+%Les données se prêtent à la réduction factorielle : l'indice de Kaiser–Meyer–Olkin s'établit à 0,97 et le test de sphéricité de Bartlett est significatif, $\chi^2(820) = 4\,781\,321$, $p < 0{,}001$. Ces diagnostics écartent l'hypothèse que les données ne s'y prêtent pas ; ils ne valident pas la structure obtenue.
+%
+%L'analyse a été conduite sur un sous-échantillon aléatoire de 63\,524 commentaires, soit la moitié du corpus, la moitié complémentaire étant réservée à la validation croisée. C'est la précaution la plus importante de la procédure : une structure obtenue par élimination itérative s'ajuste nécessairement bien aux données qui l'ont produite. Les autres paramètres sont résumés au tableau~\ref{tab:ch4_efa_params}. La rotation oblique mérite un mot : imposer l'orthogonalité reviendrait à décréter qu'un usager en colère ne peut être simultanément inquiet, ce que les résultats démentent.
+%
+%\begin{table}[htbp]
+%\centering
+%\caption{Paramètres de l'analyse factorielle exploratoire}
+%\label{tab:ch4_efa_params}
+%\small
+%\begin{tabular}{p{3.2cm} p{2.8cm} p{7.5cm}}
+%\toprule
+%\textbf{Paramètre} & \textbf{Choix retenu} & \textbf{Justification} \\
+%\midrule
+%Matrice d'entrée & Corrélations de Spearman &
+%Les variables sont des scores bornés entre 0 et 1 dont les distributions sont fortement asymétriques ; Spearman est plus robuste que Pearson dans ce contexte. \\
+%\midrule
+%Méthode d'extraction & Minimum Residuals (MINRES) &
+%Adaptée aux grands échantillons et ne supposant pas la normalité multivariée, contrairement au maximum de vraisemblance \parencite{fabrigar99}. \\
+%\midrule
+%Rotation & Oblimin (oblique) &
+%Les dimensions émotionnelles sont corrélées ; une rotation oblique permet d'estimer ces corrélations au lieu de leur imposer une orthogonalité artificielle \parencite{barrett98, watson88}. \\
+%\midrule
+%Nombre de facteurs & Analyse parallèle &
+%Meilleure protection contre la surextraction que le critère de Kaiser ou le diagramme des valeurs propres \parencite{zwick86}. \\
+%\midrule
+%Taille d'échantillon & $n = 63\,524$ &
+%Moitié du corpus, la moitié complémentaire étant réservée à la validation croisée. \\
+%\bottomrule
+%\end{tabular}
+%\end{table}
+%
+%Les items ont été épurés selon la règle « 0,40–0,30–0,20 » de \textcite{howard16} : un item conservé présente un poids principal supérieur à 0,40, un poids secondaire inférieur à 0,30 et un écart d'au moins 0,20 entre les deux. À chaque itération, l'item le plus complexe ou au poids principal le plus faible est retiré, l'analyse est réestimée et le nombre de facteurs réévalué par analyse parallèle — cette réévaluation importe, le retrait d'un item pouvant faire disparaître un facteur qu'il soutenait seul. Quinze itérations ont été nécessaires ; vingt-quatre labels ont été éliminés, dix-sept conservés.
+%
+%Les labels écartés sont instructifs, à condition de rappeler qu'un item éliminé n'est pas une émotion absente du corpus mais un item sans signal spécifique relativement aux items conservés. \emph{Frustration}, \emph{impuissance}, \emph{lassitude}, \emph{résignation}, \emph{renoncement}, \emph{découragement} et \emph{sentiment d'abandon} en font partie, alors que le chapitre~\ref{ch:2} les désignait comme le registre attendu d'une relation sans possibilité de désengagement : ils sont présents, mais ne se distinguent pas les uns des autres. L'élimination de \emph{satisfaction} mérite d'être relevée à part : le terme par lequel l'administration mesure ordinairement l'expérience se comporte moins comme une émotion que comme un jugement d'ensemble et se distribue sur plusieurs dimensions à la fois.
+%
+%La solution retenue figure au tableau~\ref{tab:ch4_efa_results} : quatre facteurs, dix-sept items, 89~\% de la variance totale, complexité moyenne de 1,1. Les facteurs ont été nommés par interprétation de leurs items et consultation d'agents publics familiers de la plateforme, afin d'éviter des dénominations qui répéteraient l'item le plus saturé. Pour le deuxième facteur, les agents ont spontanément proposé l'adjectif \emph{écœuré} ; on retient \emph{révulsion morale} comme substantif correspondant. Le terme \emph{satisfaction} désigne ici un profil d'expression positive et non le construit évaluatif du chapitre~\ref{ch:1} ; la section~\ref{sec:4.2} montre que cette coïncidence n'est pas fortuite.
+%
+%\paragraph{Facteur 1 : satisfaction (33~\% de variance).} Six items de valence positive et d'intensité élevée : bonheur ($\lambda = 1{,}02$), réjouissance ($1{,}00$), enthousiasme ($0{,}96$), plaisir ($0{,}90$), gratitude ($0{,}86$), tranquillité ($0{,}76$). C'est le facteur le plus homogène et le moins différencié : la gratitude, émotion morale au sens de \textcite{haidt02}, s'y confond avec le simple plaisir.
+%
+%\paragraph{Facteur 2 : révulsion morale (30~\% de variance).} Indignation ($1{,}05$), colère ($0{,}99$), dégoût ($0{,}84$), sentiment d'injustice ($0{,}74$), dépit ($0{,}73$), insatisfaction ($0{,}72$). Le facteur associe une émotion de colère, une émotion de dégoût et un jugement de justice explicite : ce n'est pas un facteur de colère mais de colère fondée en droit, ce qui recoupe la distinction du chapitre~\ref{ch:2} entre ne pas obtenir ce que l'on voulait et ne pas obtenir ce qui était dû.
+%
+%\paragraph{Facteur 3 : détresse (16~\% de variance).} Anxiété ($1{,}01$), angoisse ($0{,}86$), inquiétude ($0{,}86$). Saturations élevées et homogènes. Le label \emph{détresse} figurait parmi les candidats et a été éliminé, ce qui écarte toute confusion entre le facteur et un item.
+%
+%\paragraph{Facteur 4 : désillusion (11~\% de variance).} Déception ($0{,}82$) et regret ($0{,}74$). Un facteur à deux items est fragile ; il est conservé pour ses saturations substantielles, sa cohérence interne, sa réplication dans la solution ESEM et sa correspondance avec le paradigme de la disconfirmation des attentes du chapitre~\ref{ch:1}.
+%
+%\begin{table}[htbp]
+%\centering
+%\caption{Analyse factorielle exploratoire}
+%\label{tab:ch4_efa_results}
+%\small
+%\begin{tabular}{lcccccc}
+%\toprule
+%\textbf{Item} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{$h^2$} & \textbf{com} \\
+%\midrule
+%\multicolumn{7}{l}{\textit{Facteur 1 : Satisfaction}} \\
+%Bonheur & 1,02 & & & & 0,97 & 1,0 \\
+%Réjouissance & 1,00 & & & & 0,96 & 1,0 \\
+%Enthousiasme & 0,96 & & & & 0,90 & 1,0 \\
+%Plaisir & 0,90 & & & & 0,93 & 1,1 \\
+%Gratitude & 0,86 & & & & 0,83 & 1,0 \\
+%Tranquillité & 0,76 & & & & 0,80 & 1,1 \\
+%\addlinespace
+%\multicolumn{7}{l}{\textit{Facteur 2 : Révulsion morale}} \\
+%Indignation & & 1,05 & & & 0,99 & 1,0 \\
+%Colère & & 0,99 & & & 0,96 & 1,0 \\
+%Dégoût & & 0,84 & & & 0,89 & 1,1 \\
+%Sentiment d'injustice & & 0,74 & & & 0,78 & 1,1 \\
+%Dépit & & 0,73 & & & 0,93 & 1,2 \\
+%Insatisfaction & & 0,72 & & & 0,90 & 1,3 \\
+%\addlinespace
+%\multicolumn{7}{l}{\textit{Facteur 3 : Détresse}} \\
+%Anxiété & & & 1,01 & & 0,94 & 1,0 \\
+%Angoisse & & & 0,86 & & 0,93 & 1,1 \\
+%Inquiétude & & & 0,86 & & 0,81 & 1,1 \\
+%\addlinespace
+%\multicolumn{7}{l}{\textit{Facteur 4 : Désillusion}} \\
+%Déception & & & & 0,82 & 0,90 & 1,1 \\
+%Regret & & & & 0,74 & 0,76 & 1,1 \\
+%\midrule
+%Somme des carrés des saturations & 5,55 & 5,03 & 2,74 & 1,85 & & \\
+%Proportion de variance & 0,33 & 0,30 & 0,16 & 0,11 & & \\
+%Variance cumulée & 0,33 & 0,62 & 0,78 & 0,89 & & \\
+%\bottomrule
+%\end{tabular}
+%\begin{tablenotes}
+%\small
+%\item \textit{Note.} AFE, $N = 63\,524$. Seules les saturations supérieures à 0,40 sont affichées. $h^2$ = communalité ; com = complexité. Complexité moyenne = 1,1. RMSR = 0,01 ; TLI = 0,889 ; RMSEA = 0,156 [0,155~; 0,157]. La rotation étant oblique, les coefficients sont des poids de configuration et peuvent excéder 1 en valeur absolue.
+%\end{tablenotes}
+%\end{table}
+%
+%Les indices d'ajustement sont contrastés. La racine carrée moyenne des résidus est excellente (RMSR = 0,01), le TLI (0,889) juste en deçà du seuil de 0,90, mais le RMSEA est élevé (0,156, IC~90~\% [0,155~; 0,157]). Le RMSEA dérive du $\chi^2$, dont la valeur croît mécaniquement avec la taille de l'échantillon : à $N = 63\,524$, un écart minime à l'ajustement exact est estimé avec une précision telle qu'il devient considérable \parencite{maccallum96} — la largeur de deux millièmes de l'intervalle de confiance le signale directement. Cette explication justifie de ne pas rejeter la solution sur ce seul indice, non de l'accepter. L'argument d'ajustement repose donc ailleurs : faible complexité des items, variance expliquée, réplication sur échantillon indépendant et ajustement du modèle ESEM.
+%
+%\subsection{Consolidation et validation croisée}
+%\label{subsec:4.1.3}
+%
+%La solution a d'abord été réestimée sur la moitié du corpus tenue en réserve, où elle se reproduit : même nombre de facteurs, même répartition des items, saturations d'ordre comparable. C'est la garantie la plus directe contre le risque propre à une épuration en quinze décisions prises au vu des mêmes données.
+%
+%La consolidation a ensuite été conduite par modélisation exploratoire par équations structurelles \parencite{asparouhov09} plutôt que par analyse confirmatoire. Cette dernière contraint chaque item à saturer sur un seul facteur, tous ses autres poids étant fixés à zéro. Imposée à tort — et elle l'est pour des construits émotionnels, où l'on attend des recouvrements partiels —, la contrainte ne fait pas disparaître la covariance : elle la réachemine vers les corrélations entre facteurs, qu'elle gonfle. Une analyse confirmatoire aurait rendu les quatre dimensions plus semblables qu'elles ne le sont, affaiblissant l'argument défendu ici. L'ESEM autorise les poids croisés tout en les estimant librement, et fournit des indices d'ajustement globaux.
+%
+%L'ajustement est acceptable : CFI = 0,938, SRMR = 0,025, TLI = 0,887. Le SRMR est l'indice le plus informatif ici car peu sensible à la taille de l'échantillon, et sa valeur est très en deçà du seuil de 0,08. Le modèle révèle en revanche une instabilité que l'AFE n'avait pas détectée : \emph{insatisfaction} sature sur trois facteurs à la fois (complexité $= 3{,}0$), négativement sur la satisfaction ($-0{,}38$), positivement sur la révulsion morale ($0{,}34$) et la désillusion ($0{,}35$). C'est le comportement attendu d'un jugement évaluatif global : l'insatisfaction se manifeste dans les trois profils négatifs parce qu'elle ne les distingue pas. Conservée, elle rapprocherait les trois dimensions négatives précisément là où l'instrument prétend les séparer ; elle a donc été retirée. L'échelle opérationnelle compte seize items (tableau~\ref{tab:ch4_esem}, figure~\ref{fig:ch4_path_esem}). Deux items s'affaiblissent nettement par rapport à l'AFE — le dégoût, dont le poids passe de 0,84 à 0,52 et la communalité tombe à 0,25, et l'inquiétude, de 0,86 à 0,54. Ils sont conservés parce qu'ils restent au-dessus de 0,40 et contribuent au contenu de leur dimension, le dégoût étant ce qui distingue la révulsion morale d'une colère ordinaire, mais leur apport à la mesure est modeste.
+%
+%\begin{table}[htbp]
+%\centering
+%\caption{Poids factoriels standardisés du modèle ESEM}
+%\label{tab:ch4_esem}
+%\small
+%\begin{tabular}{lcccccc}
+%\toprule
+%\textbf{Item} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{$h^2$} & \textbf{com} \\
+%\midrule
+%\multicolumn{7}{l}{\textit{Satisfaction}} \\
+%Bonheur & \textbf{1,00} & & & & 0,976 & 1,0 \\
+%Réjouissance & \textbf{0,93} & & & & 0,820 & 1,0 \\
+%Plaisir & \textbf{0,93} & & & & 0,926 & 1,0 \\
+%Gratitude & \textbf{0,85} & & & & 0,757 & 1,0 \\
+%Enthousiasme & \textbf{0,78} & & & & 0,563 & 1,0 \\
+%Tranquillité & \textbf{0,72} & & & & 0,608 & 1,1 \\
+%\addlinespace
+%\multicolumn{7}{l}{\textit{Révulsion morale}} \\
+%Colère & & \textbf{0,96} & & & 0,942 & 1,0 \\
+%Indignation & & \textbf{0,95} & & & 0,929 & 1,0 \\
+%Dépit & & \textbf{0,76} & & & 0,797 & 1,1 \\
+%Sentiment d'injustice & & \textbf{0,72} & & & 0,543 & 1,0 \\
+%Dégoût & & \textbf{0,52} & & & 0,252 & 1,0 \\
+%Insatisfaction\textsuperscript{a} & $-0{,}38$ & 0,34 & & 0,35 & 0,737 & 3,0 \\
+%\addlinespace
+%\multicolumn{7}{l}{\textit{Détresse}} \\
+%Angoisse & & & \textbf{0,98} & & 1,000 & 1,1 \\
+%Anxiété & & & \textbf{0,79} & & 0,610 & 1,0 \\
+%Inquiétude & & & \textbf{0,54} & & 0,500 & 1,3 \\
+%\addlinespace
+%\multicolumn{7}{l}{\textit{Désillusion}} \\
+%Déception & & & & \textbf{0,93} & 0,902 & 1,0 \\
+%Regret & & & & \textbf{0,71} & 0,513 & 1,0 \\
+%\midrule
+%Somme des carrés des saturations & 5,52 & 4,85 & 2,61 & 1,85 & & \\
+%Proportion de variance & 0,32 & 0,29 & 0,15 & 0,11 & & \\
+%Variance cumulée & 0,32 & 0,61 & 0,76 & 0,87 & & \\
+%\bottomrule
+%\end{tabular}
+%\begin{tablenotes}
+%\small
+%\item \textit{Note.} $N = 63\,524$. Seuls les poids supérieurs à $|0{,}30|$ sont affichés ; poids principaux en gras. $h^2$ = communalité ; com = complexité de Hofmann (1,0 = structure simple parfaite). Rotation geomin oblique, estimateur MLR. Les quatre facteurs expliquent 87~\% de la variance. CFI = 0,938 ; TLI = 0,887 ; SRMR = 0,025.
+%\item \textsuperscript{a} Item à forte complexité, retiré de l'échelle opérationnelle.
+%\end{tablenotes}
+%\end{table}
+%
+%\begin{figure}[htbp]
+%\caption{Diagramme de chemin de la solution ESEM à quatre facteurs ($|r| \geq 0{,}30$ uniquement, $N = 63\,524$)}
+%\label{fig:ch4_path_esem}
+%\centering
+%\resizebox{!}{0.85\textwidth}{%
+%\begin{tikzpicture}[
+%  factor/.style={
+%    draw, rectangle, rounded corners=4pt,
+%    text centered, align=center,
+%    minimum width=3.2cm, minimum height=0.9cm,
+%    font=\small\bfseries, line width=1.2pt
+%  },
+%  item/.style={
+%    draw, rectangle,
+%    fill=white, text centered, align=center,
+%    minimum width=3.5cm, minimum height=0.55cm,
+%    font=\footnotesize, line width=0.6pt
+%  },
+%  correlation/.style={
+%    <->, dashed, darkgray!80, line width=0.8pt
+%  }
+%]
+%
+%\node[factor, anchor=west] (F1) at (-2,  -0.2)  {F1\\Satisfaction};
+%\node[factor, anchor=west] (F2) at (-2,  -5.2)  {F2\\Révulsion morale};
+%\node[factor, anchor=west] (F3) at (-2,  -9.5)  {F3\\Détresse};
+%\node[factor, anchor=west] (F4) at (-2, -12.2)  {F4\\Désillusion};
+%
+%\node[item] (bonheur)      at (6,  0.0)  {Bonheur (1,00)};
+%\node[item] (rejouissance) at (6, -0.7)  {Réjouissance (0,93)};
+%\node[item] (plaisir)      at (6, -1.4)  {Plaisir (0,93)};
+%\node[item] (gratitude)    at (6, -2.1)  {Gratitude (0,85)};
+%\node[item] (enthousiasme) at (6, -2.8)  {Enthousiasme (0,78)};
+%\node[item] (tranquillite) at (6, -3.5)  {Tranquillité (0,72)};
+%
+%\draw[->, >=stealth, line width=3.0pt] (F1) -- (bonheur.west);
+%\draw[->, >=stealth, line width=2.8pt] (F1) -- (rejouissance.west);
+%\draw[->, >=stealth, line width=2.8pt] (F1) -- (plaisir.west);
+%\draw[->, >=stealth, line width=2.4pt] (F1) -- (gratitude.west);
+%\draw[->, >=stealth, line width=2.2pt] (F1) -- (enthousiasme.west);
+%\draw[->, >=stealth, line width=1.9pt] (F1) -- (tranquillite.west);
+%
+%\node[item] (colere)      at (6, -5.0)  {Colère (0,96)};
+%\node[item] (indignation) at (6, -5.7)  {Indignation (0,95)};
+%\node[item] (depit)       at (6, -6.4)  {Dépit (0,76)};
+%\node[item] (injustice)   at (6, -7.1)  {Sentiment d'injustice (0,72)};
+%\node[item] (degout)      at (6, -7.8)  {Dégoût (0,52)};
+%
+%\draw[->, >=stealth, line width=3.0pt] (F2) -- (colere.west);
+%\draw[->, >=stealth, line width=2.9pt] (F2) -- (indignation.west);
+%\draw[->, >=stealth, line width=2.2pt] (F2) -- (depit.west);
+%\draw[->, >=stealth, line width=2.1pt] (F2) -- (injustice.west);
+%\draw[->, >=stealth, line width=1.5pt] (F2) -- (degout.west);
+%
+%\node[item] (angoisse)   at (6,  -9.4) {Angoisse (0,98)};
+%\node[item] (anxiete)    at (6, -10.1) {Anxiété (0,79)};
+%\node[item] (inquietude) at (6, -10.8) {Inquiétude (0,54)};
+%
+%\draw[->, >=stealth, line width=3.0pt] (F3) -- (angoisse.west);
+%\draw[->, >=stealth, line width=2.3pt] (F3) -- (anxiete.west);
+%\draw[->, >=stealth, line width=1.6pt] (F3) -- (inquietude.west);
+%
+%\node[item] (deception) at (6, -12.2) {Déception (0,93)};
+%\node[item] (regret)    at (6, -12.9) {Regret (0,71)};
+%
+%\draw[->, >=stealth, line width=2.8pt] (F4) -- (deception.west);
+%\draw[->, >=stealth, line width=2.0pt] (F4) -- (regret.west);
+%
+%\draw[correlation, bend left=0]
+%  (F1.west) to node[right, font=\tiny\bfseries] {$-0{,}72$} (F2.west);
+%\draw[correlation, bend right=25]
+%  (F1.west) to node[left, font=\tiny\bfseries] {$-0{,}38$} (F3.west);
+%\draw[correlation, bend right=35]
+%  (F1.west) to node[left, font=\tiny\bfseries] {$-0{,}56$} (F4.west);
+%\draw[correlation, bend right=0]
+%  (F2.west) to node[right, font=\tiny\bfseries] {$0{,}41$} (F3.west);
+%\draw[correlation, bend right=25]
+%  (F2.west) to node[left, font=\tiny\bfseries] {$0{,}59$} (F4.west);
+%\draw[correlation, bend right=0]
+%  (F3.west) to node[right, font=\tiny\bfseries] {$0{,}52$} (F4.west);
+%
+%\end{tikzpicture}
+%}
+%\end{figure}
+%
+%\FloatBarrier
+%
+%\subsection{Fiabilité et structure interne}
+%\label{subsec:4.1.4}
+%
+%L'alpha de Cronbach s'échelonne de 0,79 à 0,95 (tableau~\ref{tab:ch4_reliability}). La satisfaction ($\alpha = 0{,}95$) et la révulsion morale ($\alpha = 0{,}91$) sont excellentes. La détresse ($\alpha = 0{,}79$) et la désillusion ($\alpha = 0{,}80$) reposent sur trois et deux items, ce qui pénalise mécaniquement l'alpha \parencite{cortina93} ; leurs corrélations inter-items moyennes ($\bar{r} = 0{,}64$ et $0{,}67$) sont ici les indices pertinents. L'étroitesse des intervalles de confiance ne traduit pas une fiabilité supérieure mais la précision d'estimation permise par la taille de l'échantillon.
+%
+%\begin{table}[htbp]
+%\centering
+%\caption{Indices de cohérence interne des quatre échelles}
+%\label{tab:ch4_reliability}
+%\begin{tabular}{lccccl}
+%\toprule
+%\textbf{Dimension} & \textbf{Items} & \textbf{$\alpha$} & \textbf{$\bar{r}$} & \textbf{IC 95~\%} & \textbf{Appréciation} \\
+%\midrule
+%F1 : Satisfaction     & 6 & 0,95 & 0,76 & [0,95~; 0,95] & Excellente \\
+%F2 : Révulsion morale & 6 & 0,91 & 0,62 & [0,91~; 0,91] & Excellente \\
+%F3 : Détresse         & 3 & 0,79 & 0,64 & [0,79~; 0,79] & Acceptable \\
+%F4 : Désillusion      & 2 & 0,80 & 0,67 & [0,80~; 0,80] & Bonne \\
+%\bottomrule
+%\end{tabular}
+%\begin{tablenotes}
+%\small
+%\item \textit{Note.} $N = 63\,524$. $\alpha$ = alpha de Cronbach ; $\bar{r}$ = corrélation inter-items moyenne ; IC = intervalle de confiance à 95~\% (méthode de Feldt). Critères : $\alpha \geq 0{,}90$ excellente ; $\alpha \geq 0{,}80$ bonne ; $\alpha \geq 0{,}70$ acceptable. Les indices de la révulsion morale portent sur la solution exploratoire à six items, avant retrait de l'insatisfaction.
+%\end{tablenotes}
+%\end{table}
+%
+%Le tableau~\ref{tab:ch4_correlations} rapporte les corrélations entre facteurs. La satisfaction est négativement corrélée à la révulsion morale ($r = -0{,}72$), à la désillusion ($-0{,}56$) et à la détresse ($-0{,}38$) ; les trois dimensions négatives sont positivement corrélées entre elles — révulsion morale et désillusion ($0{,}59$), détresse et désillusion ($0{,}52$), révulsion morale et détresse ($0{,}41$).
+%
+%\begin{table}[htbp]
+%\centering
+%\caption{Corrélations entre les quatre dimensions}
+%\label{tab:ch4_correlations}
+%\begin{tabular}{lcccc}
+%\toprule
+% & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} \\
+%\midrule
+%F1 : Satisfaction     & 1,00 & & & \\
+%F2 : Révulsion morale & $-0{,}72$ & 1,00 & & \\
+%F3 : Détresse         & $-0{,}38$ & 0,41 & 1,00 & \\
+%F4 : Désillusion      & $-0{,}56$ & 0,59 & 0,52 & 1,00 \\
+%\bottomrule
+%\end{tabular}
+%\end{table}
+%
+%Ce tableau porte l'argument central du chapitre et pourrait être invoqué en sens contraire : toutes les corrélations vont dans le sens d'un modèle de valence, d'où l'on conclurait qu'un axe unique suffit et que les quatre dimensions n'en sont que des découpages. Les ordres de grandeur l'interdisent. Si les trois dimensions négatives étaient les manifestations d'un même affect, elles seraient corrélées à un niveau proche de leur fiabilité, soit aux environs de 0,80. Le couple révulsion morale–détresse l'est à 0,41, soit 17~\% de variance partagée : plus de quatre cinquièmes de ce qui distingue un commentaire indigné d'un autre est étranger à ce qui distingue un commentaire angoissé d'un autre. Un indicateur de valence, en les agrégeant, ne perdrait pas une nuance mais l'essentiel de l'information. Du côté positif, la corrélation de $-0{,}72$ avec la révulsion morale correspond bien à un axe de valence, mais celle de $-0{,}38$ avec la détresse ne s'y ramène pas : l'absence de détresse n'est pas la satisfaction, et un usager peut être soulagé de l'issue de sa démarche et éprouvé par son déroulement. Il existe donc une structure de valence dans ces données, et elle ne suffit pas.
+%
+%Trois réserves accompagnent ces résultats. La désillusion, mesurée par deux items, est la dimension la plus fragile de l'échelle, alors que la section~\ref{sec:4.2} lui reconnaîtra un rôle interprétatif important. La cohérence interne mesure la convergence des items entre eux et non leur correspondance à quelque chose d'extérieur : un ensemble de labels sémantiquement voisins pour le modèle produirait des alphas élevés sans que rien n'y corresponde dans l'expérience des usagers, ce qui fait de ces indices une condition nécessaire et non une validation. Enfin, les paramètres estimés valent pour un dispositif de prise de parole non sollicitée où 72~\% des commentaires expriment un ressenti négatif, 22~\% un ressenti positif et 7~\% un ressenti neutre : la structure établie ici est celle de l'expression émotionnelle dans une réclamation, non celle de l'expérience administrative en général. Les corrélations rapportées restent par ailleurs statiques ; établir que les dimensions répondent à des déterminants distincts exige de les voir se désynchroniser dans le temps, ce qui est l'objet de la section~\ref{sec:4.3}.
+
+\end{document}

@@ -1,0 +1,549 @@
+\documentclass[../these.tex]{subfiles}
+\begin{document}
+
+
+Les chapitres précédents ont permis d'identifier les différentes dimensions émotionnelles à travers lesquelles les usagers décrivent leur expérience de l'administration. Reste cependant à comprendre pourquoi ces expériences diffèrent d'un usager à l'autre. Une interaction administrative ne se déroule jamais indépendamment de son contexte : elle concerne une administration particulière, s'inscrit dans un territoire et porte sur une démarche donnée. Chacune de ces dimensions est susceptible de contribuer à la manière dont l'interaction est vécue et, par conséquent, aux émotions exprimées par l'usager.
+
+Ce chapitre cherche ainsi à déterminer à quels niveaux se structurent les différences de ressenti observées dans JDMA. Trois sources de variation sont successivement étudiées. La première est l'administration concernée. Les administrations remplissent des fonctions différentes, disposent de pouvoirs différents, s'adressent à des publics différents et organisent leurs relations avec les usagers selon des modalités qui leur sont propres. La deuxième est le territoire de résidence de l'usager. Les conditions d'accès aux services publics, leur organisation locale ou encore la composition des publics peuvent varier d'un département à l'autre et produire une éventuelle structuration géographique des expériences. La troisième est la démarche elle-même. Demander un titre d'identité, déclarer ses revenus ou solliciter une prestation sociale ne mobilise ni les mêmes procédures, ni les mêmes attentes, ni les mêmes contraintes pour l'usager.
+
+Ces trois niveaux ne sont toutefois ni indépendants ni équivalents. Une démarche est généralement prise en charge par une administration déterminée, tandis que la composition des administrations et des démarches représentées peut varier selon les territoires. L'objectif n'est donc pas d'attribuer causalement les émotions à l'une ou l'autre de ces dimensions, mais d'identifier où se situe la variabilité des expériences et d'évaluer la capacité de chacun de ces niveaux à différencier les profils émotionnels observés. L'analyse procède ainsi du niveau institutionnel au niveau territorial, puis au contenu même de l'interaction administrative : l'administration, le département et enfin la démarche.
+
+\section{Rôle de l'administration}
+
+L'influence de l'administration est au cœur de la vie des citoyens. C'est elle qui régit le quotidien de ses administrés. Dans son essai fondateur, \textcite[198]{wilson1887} définit l'administration comme “ la partie la plus évidente du gouvernement, c'est le gouvernement en action; c'est l'exécutif, l'opérant, l'aspect du gouvernement le plus visible ”. Et en effet, l'administration applique les lois, pilote les différentes politiques publiques et s'évertue à réaliser la vision imaginée par les dirigeants. 
+
+
+Une fois une loi passée, c'est l'administration judiciaire qui arbitre si celle-ci a été enfreint et la police qui fait appliquer la loi. Autant d'administrations que de doigts au bout du bras administratif de l'État. Au fur et à mesure que le périmètre d'action de l'État s'agrandit, le nombre de doigts augmente. L'administration croit, elle se complexifie pour mieux gérer un nouvel aspect du quotidien des citoyens. Un périmètre d'action grandissant signifie le plus souvent une plus grande diversité de responsabilités et de rôles. L'administration selon le contexte peut prendre un rôle de régulateur, contrôleur, redistributeur, financeur... Par conséquent, l'administration n'est pas un bloc monolithique mais une agrégation de plusieurs administrations plus spécialisées.
+
+La définition d'une administration composant l'administration générale dépend souvent du contexte. Par exemple, peut-on considérer un commissariat de police spécifique comme une administration ? Ou bien est-ce que tous les commissariats représentent une administration parallèlement aux \textit{Directions départementales et interdépartementales de la police nationale} et ces deux administrations sont sous le contrôle de la police nationale ? Ou encore, est-ce que la police nationale est une administration qui gère des sous structures ? La réponse à ces questions dépend principalement du contexte d'utilisation du mot “administration”, à tel point que l'administration en son sein utilise d'autres référentiels. Dans le contexte de la DITP et JDMA, le référentiel utilisé est illustré dans la figure~\ref{fig:referentiel} en prenant l'exemple de la Caisse Nationale de l'Assurance Vieillesse. La CNAV, sous tutelle du ministère des solidarités, est considérée comme la tête de son réseau, nommé “ réseau CNAV ”. La CNAV est également une structure, dans l'organigramme des différentes administration elle est la structure racine, d'où sa position de tête de réseau. Il est remarquable que la tête du réseau CNAV ne soit pas le ministère en ayant la tutelle malgré être au-dessus hiérarchiquement. Cela s'explique par la politisation des différents ministères qui sont restructurés en fonction des besoins politiques actuels et sont donc moins stables que des structures établies au périmètre fixe, même si ces structures peuvent être amenées à changer aussi, cela est moins courant.
+
+\begin{figure}[ht]
+\centering
+\caption{Organigramme CNAV.}
+\label{fig:referentiel}
+\makebox[\textwidth][c]{%
+ \begin{adjustbox}{width=\dimexpr\paperwidth-2cm\relax}
+
+\begin{tikzpicture}[
+  font=\sffamily,
+  box/.style   ={draw=black, rectangle, align=center, fill=white,
+                 inner sep=3pt, minimum height=0.9cm},
+  small/.style ={box, minimum width=0.9cm},
+  struct/.style={box, text width=2cm, minimum height=1.5cm},
+  etiq/.style  ={draw=black, fill=white, minimum width=0.7cm,
+                 minimum height=2cm},
+  link/.style  ={line width=0.6pt}
+]
+
+% ===== Bandes de fond (3 niveaux de gris) =====
+\begin{scope}[on background layer]
+  \fill[gray!38] (-1.6, 7.0) rectangle (17.2,10.7); % Réseau (le plus foncé)
+  \fill[gray!20] (-1.6, 3.5) rectangle (17.2, 7.0); % Typologie
+  \fill[gray!8 ] (-1.6,-0.6) rectangle (17.2, 3.5); % Structure (le plus clair)
+\end{scope}
+
+% ===== Niveau 1 : Réseau =====
+\node[box, minimum width=1.8cm] (cnav) at (7.7,8.75) {CNAV};
+
+% ===== Niveau 2 : Typologie =====
+\node[box, text width=1.8cm, minimum height=1cm] (ag)  at (3.6,5.25) {Agence retraite};
+\node[box, minimum width=1.8cm]                  (car) at (11.8,5.25){CARSAT};
+\node[small]                                     (dt)  at (14.8,5.25){\dots};
+
+% ===== Niveau 3 : Structure =====
+\node[struct] (brive) at (0.0,1.3) {Agence retraite de Brive};
+\node[struct] (lens)  at (2.6,1.3) {Agence retraite de LENS};
+\node[struct] (sete)  at (5.2,1.3) {Agence retraite de SETE};
+\node[small, minimum height=1.5cm] (d1) at (7.2,1.3) {\dots};
+\node[struct] (aq)    at (9.4,1.3)  {CARSAT Aquitaine};
+\node[struct] (co)    at (12.0,1.3) {CARSAT Centre Ouest};
+\node[struct] (ne)    at (14.6,1.3) {CARSAT NORD EST};
+\node[small, minimum height=1.5cm] (d2) at (16.4,1.3) {\dots};
+
+% ===== Étiquettes verticales à droite =====
+\node[etiq]                     at (18.2,8.75){\rotatebox{-90}{Réseau}};
+\node[etiq]                     at (18.2,5.25){\rotatebox{-90}{Typologie}};
+\node[etiq, minimum height=2.4cm] at (18.2,1.3){\rotatebox{-90}{Structure}};
+
+% ===== Connecteurs orthogonaux =====
+\def\busA{7.0}  % bus horizontal CNAV -> typologies
+\def\busB{3.0}  % bus horizontal typologie -> structures
+
+% CNAV vers les typologies
+\draw[link] (cnav.south)  -- (7.7,\busA);
+\draw[link] (3.6,\busA)   -- (14.8,\busA);
+\draw[link] (3.6,\busA)   -- (ag.north);
+\draw[link] (11.8,\busA)  -- (car.north);
+\draw[link] (14.8,\busA)  -- (dt.north);
+
+% Agence retraite vers ses structures
+\draw[link] (ag.south)  -- (3.6,\busB);
+\draw[link] (0.0,\busB) -- (7.2,\busB);
+\draw[link] (0.0,\busB) -- (brive.north);
+\draw[link] (2.6,\busB) -- (lens.north);
+\draw[link] (5.2,\busB) -- (sete.north);
+\draw[link] (7.2,\busB) -- (d1.north);
+
+% CARSAT vers ses structures
+\draw[link] (car.south)  -- (11.8,\busB);
+\draw[link] (9.4,\busB)  -- (16.4,\busB);
+\draw[link] (9.4,\busB)  -- (aq.north);
+\draw[link] (12.0,\busB) -- (co.north);
+\draw[link] (14.6,\busB) -- (ne.north);
+\draw[link] (16.4,\busB) -- (d2.north);
+
+\end{tikzpicture}
+\end{adjustbox}}
+\end{figure}
+
+Chaque administration gère des procédures, des dossiers, des publics différents. Certaines distinctions sont faites au niveau du réseau, d'autres au niveau de la typologie. Par exemple, tout le réseau de la DGFIP est concerné par des prélèvements financiers mais la typologie Service des Impôts des Entreprises (SIE) n'interagit pas avec le même public que le Service des Impôts des Particuliers (SIP). En revanche, ces deux typologies n'ont pas de pouvoir coercitif. À l'inverse le Pôle de Recouvrement Spécialisé, une autre typologie du réseau DGFIP, a bien un pouvoir coercitif même s'il concerne les mêmes publics que les SIE et les SIP. L'agencement complexe des différentes administrations  entrave tout effort de catégoriser les différentes administrations selon leurs caractéristiques à cause des multiples chevauchements voués à arriver. 
+
+Le réseau est retenu comme niveau d’analyse principal pour des raisons de simplicité et de lisibilité. Le référentiel de la DITP n’ayant pas été conçu à des fins statistiques, aucun de ses différents niveaux ne constitue des unités analytiques homogènes. Il y a plus de trois cents typologies, utiliser cette granularité-là aurait conduit à une fragmentation excessive de l'échantillon. L'utilisation des cinquante-cinq réseaux a donc été retenue. Le réseau constitue en outre le découpage le plus couramment utilisé par la DITP pour distinguer les administrations. L'analyse procède en trois étapes : elle estime d'abord, à l'aide d'un modèle multiniveau nul, la part de variance de chaque dimension émotionnelle attribuable à l'administration pour vérifier l'existence d'un effet ; elle mesure ensuite les écarts propres à chaque réseau pour quantifier l'effet d'administration ; elle examine enfin si les administrations peuvent être regroupées selon des profils émotionnels similaires pour mieux comprendre cet effet. 
+
+Certaines expériences concernent plusieurs administrations, leur distribution se trouve dans le tableau~\ref{tab:multi_reseaux}
+
+
+\begin{table}[ht]
+\centering
+\caption{Distribution des expériences selon le nombre d'administrations associées}
+\label{tab:multi_reseaux}
+\small
+\begin{tabular}{crr}
+\toprule
+Nombre de réseaux & Nombre d'expériences & Part (\%) \\
+\midrule
+1 & 140\,306 & 93,64 \\
+2 & 9\,013 & 6,02 \\
+3 & 516 & 0,34 \\
+\midrule
+Total & 149\,835 & 100,00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{L'administration visée joue-t-elle un rôle ?}
+
+\begin{table}[ht]
+\centering
+\caption{Modèles nuls multiniveaux et corrélations intra-classe des dimensions émotionnelles}
+\label{tab:icc_reseaux}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Dimension & Variance inter & Variance intra & ICC \\
+\midrule
+Satisfaction      & 0,139 & 0,955 & 0,127 \\
+Perplexité        & 0,047 & 0,977 & 0,046 \\
+Désillusion       & 0,140 & 0,939 & 0,129 \\
+Contestation  & 0,105 & 0,958 & 0,099 \\
+Détresse          & 0,093 & 0,960 & 0,088 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.88\textwidth}
+\footnotesize
+\textit{Note :} Les modèles nuls sont estimés par maximum de vraisemblance
+restreint (REML) sur 140\,306 expériences réparties entre 55 réseaux
+administratifs, avec les expériences au niveau 1 et les réseaux au niveau 2.
+L'ICC correspond à la proportion de la variance totale située entre les
+réseaux administratifs.
+\end{minipage}
+\end{table}
+
+Les cinq dimensions présentent une variance inter-administrations non nulle. L'appartenance à un réseau administratif représente entre 5,0 \% et 13,0\% de la variance des scores émotionnels. Cette composante est particulièrement importante pour la satisfaction (12,7\%) et la désillusion (12,9\%), suivis de la contestation (9,9\%) et de la détresse (8,8\%). La perplexité apparaît en revanche sensiblement moins structurée par l'administration concernée (4,6\%).
+
+\subsubsection{Comment les administrations se distinguent-elles les unes des autres}
+
+Les résultats précédents montrent que le réseau administratif auquel se rapporte l'expérience est associé à une part non négligeable de la variance des scores émotionnels, comprise entre 4,6\% et 12,9\% selon les dimensions. L'étape suivante consiste à identifier les administrations à l'origine de ces différences. La figure~\ref{fig:ols} représente les coefficients d'une régression OLS de chaque administration sur chaque dimension émotionnelle.
+
+\begin{figure}[ht]
+\centering
+\caption{Écarts estimés des administrations à la moyenne selon les dimensions émotionnelles}
+\label{fig:ols}
+\includegraphics[width=\textwidth]{heatmap_coefficients_ols.pdf}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.92\textwidth}
+\centering
+\footnotesize
+\textit{Note :} Les erreurs-types sont robustes à l'hétéroscédasticité (HC3). \\
+$^{*}p<0{,}05$ ; $^{**}p<0{,}01$ ; $^{***}p<0{,}001$.
+\end{minipage}
+\end{figure}
+
+
+
+La figure~\ref{fig:ols} met d'abord en évidence des écarts importants entre administrations. Les réseaux situés en haut de la figure présentent généralement un profil nettement plus favorable que la moyenne. La Direction générale des douanes et droits indirects ($\beta=0,90$), la Direction du Service National et de la Jeunesse ($\beta=0,83$) et l'ANCT ($\beta=0,82$) se distinguent ainsi par des niveaux particulièrement élevés de satisfaction, accompagnés de coefficients fortement négatifs sur l'ensemble des émotions négatives. Le phénomène inverse apparaît parmi plusieurs administrations situées en bas de la figure. Le CNOUS ($\beta=-0,55$), le SGMAS ($\beta=-0,47$), l'ANAH ($\beta=-0,44$) ou encore la CCMSA ($\beta=-0,41$) présentent une satisfaction inférieure à la moyenne, généralement associé à des niveaux plus élevés de désillusion, de détresse ou de contestation. Une part importante des différences entre administrations semble donc s'organiser autour d'un gradient général opposant des expériences favorables à des expériences dégradées.
+
+Cette opposition ne suffit cependant pas à rendre compte de l'ensemble des résultats. Certaines administrations présentent des combinaisons émotionnelles beaucoup plus spécifiques. La DGCCRF constitue le cas le plus manifeste : malgré un coefficient de satisfaction très élevé ($\beta=0,71$), elle se caractérise également par une contestation nettement supérieure à la moyenne ($\beta=0,54$), alors que la désillusion et la détresse y sont plus faibles. À l'inverse, la DINUM présente une satisfaction fortement inférieure à la moyenne ($\beta=-0,43$), mais ne se caractérise ni par davantage de détresse ($\beta=-0,10$), ni par davantage de contestation ($\beta=-0,12$) ; son profil se distingue surtout par une perplexité plus élevée ($\beta=0,31$). La DGFIP présente une configuration comparable : sa satisfaction est légèrement inférieure à la moyenne ($\beta=-0,09$), tandis que la désillusion et la contestation sont également inférieures à la moyenne, mais que la perplexité est sensiblement plus élevée ($\beta=0,29$). À l'autre extrême, l'ANAH associe une faible satisfaction ($\beta=-0,44$) à une désillusion particulièrement forte ($\beta=0,67$), ainsi qu'à des niveaux élevés de détresse ($\beta=0,45$) et de contestation ($\beta=0,41$).
+
+Les différences entre réseaux ne correspondent donc pas uniquement à une opposition entre administrations suscitant des expériences positives et négatives. Elles portent également sur la nature des émotions négatives exprimées. Deux administrations présentant un niveau de satisfaction comparable peuvent ainsi se distinguer selon que l'expérience est davantage associée à la perplexité, à la désillusion, à la détresse ou à la contestation. Cette hétérogénéité justifie de dépasser l'examen séparé des coefficients pour rechercher des configurations récurrentes parmi les cinq dimensions. L'étape suivante consiste par conséquent à regrouper les administrations selon la similarité de leur signature émotionnelle.
+
+\FloatBarrier
+\subsubsection{Quels profils d'administration se dégagent ?}
+
+Les écarts mis en évidence entre réseaux montrent que les administrations ne se distinguent pas uniquement par le niveau moyen de satisfaction qu'elles suscitent, mais par des combinaisons différentes des cinq dimensions émotionnelles. L'étape suivante consiste donc à dépasser l'examen administration par administration pour rechercher des profils communs. L'objectif est d'identifier si certaines administrations présentent des signatures émotionnelles suffisamment proches pour être regroupées et, à partir de ces regroupements, de dégager des caractéristiques susceptibles d'expliquer l'effet d'administration observé. Pour cela, les administrations sont classées à partir de leurs coefficients estimés sur les cinq dimensions émotionnelles, de manière à rapprocher celles dont les expériences produisent des configurations de ressenti similaires.
+
+\begin{table}[ht]
+\centering
+\caption{Qualité des partitions selon le nombre de clusters}
+\label{tab:silhouette_clusters}
+\small
+\begin{tabular}{ccr}
+\toprule
+Nombre de clusters ($k$) & Coefficient de silhouette & Taille des clusters \\
+\midrule
+2 & 0,543 & 28 / 5 \\
+3 & 0,388 & 13 / 4 / 16 \\
+4 & 0,358 & 6 / 4 / 8 / 15 \\
+5 & 0,293 & 8 / 4 / 9 / 8 / 4 \\
+6 & 0,308 & 8 / 4 / 7 / 9 / 4 / 1 \\
+7 & 0,291 & 1 / 8 / 4 / 4 / 6 / 9 / 1 \\
+8 & 0,293 & 7 / 2 / 9 / 4 / 1 / 2 / 1 / 7 \\
+9 & 0,260 & 2 / 8 / 7 / 4 / 1 / 2 / 4 / 4 / 1 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.88\textwidth}
+\footnotesize
+\textit{Note :} Le coefficient de silhouette mesure la cohérence interne des clusters
+et leur séparation relative. Des valeurs élevées indiquent que les administrations
+sont plus proches des membres de leur propre cluster que des autres groupes.
+\end{minipage}
+\end{table}
+
+
+Le coefficient de silhouette conduit initialement à retenir une partition en deux groupes, qui présente la meilleure séparation statistique ($S=0,543$). Toutefois, cette solution ne fait qu'identifier l'influence de la valence des émotions exprimées. Une partition en deux groupes capture donc principalement un gradient entre expériences administratives favorables et défavorables, sans distinguer les formes spécifiques de ressenti associées aux administrations. Or, l'objectif du clustering est de mettre en évidence des configurations émotionnelles distinctes.
+
+Les solutions comportant davantage de groupes ont donc été examinées afin d'évaluer si elles permettaient de dépasser cette opposition générale de valence. La partition en trois groupes améliore la diversité descriptive, mais conserve une structure principalement organisée autour d'un axe favorable--défavorable : elle distingue essentiellement un groupe d'administrations associé à une expérience émotionnelle positive, un groupe intermédiaire et un groupe marqué par des émotions négatives. La partition en quatre groupes, malgré un coefficient de silhouette légèrement inférieur ($S=0,358$), offre une interprétation substantielle plus riche. Elle distingue quatre configurations émotionnelles : un groupe caractérisé par une expérience globalement favorable, un groupe présentant une accumulation d'émotions négatives, un groupe marqué principalement par la perplexité, et un groupe mitigé combinant un niveau de satisfaction supérieur à la moyenne avec certaines dimensions négatives spécifiques. Le tableau~\ref{tab:cluster} affiche les coefficients moyens de l'OLS pour chaque cluster et le tableau~\ref{tab:administrations_clusters} montre la liste des réseaux présents dans chaque cluster.
+
+
+%\begin{figure}[ht]
+%\centering
+%\caption{Profil émotionnel de chaque cluster}
+%\label{fig:cluster}
+%\includegraphics[width=\textwidth]{images/chap5/heatmap_cluster.pdf}
+%\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Profil émotionnel de chaque cluster d'administration}
+\label{tab:cluster}
+\small
+
+\begin{tabular}{p{4cm}rrrrr}
+\toprule
+Cluster & Satisfaction & Perplexité & Désillusion & Contestation & Détresse \\
+\midrule
+Perplexité forte ($n=6$)
+    & -0,01 & 0,17 & -0,12 & -0,20 & -0,23 \\
+
+Expérience favorable ($n=4$)
+    & 0,76 & -0,46 & -0,79 & -0,61 & -0,64 \\
+
+Mitigé ($n=8$)
+    & 0,22 & -0,11 & -0,14 & 0,07 & 0,00 \\
+
+Expérience défavorable ($n=15$)
+    & -0,31 & 0,11 & 0,34 & 0,20 & 0,26 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.9\textwidth}
+\footnotesize
+\textit{Note :} Les valeurs correspondent à l'écart à la moyenne des réseaux pour chacune des dimensions émotionnelles.
+\end{minipage}
+
+\end{table}
+
+
+
+
+
+\begin{table}[ht]
+\centering
+\caption{Administrations appartenant aux clusters émotionnels}
+\label{tab:administrations_clusters}
+\small
+
+\begin{tabular}{
+>{\raggedright\arraybackslash}p{0.22\textwidth}
+>{\raggedright\arraybackslash}p{0.22\textwidth}
+>{\raggedright\arraybackslash}p{0.22\textwidth}
+>{\raggedright\arraybackslash}p{0.22\textwidth}
+}
+\toprule
+\textbf{Perplexité} &
+\textbf{Favorable} &
+\textbf{Mitigé} &
+\textbf{Défavorable} \\
+\midrule
+
+DGFIP & ANCT & CNAM & AGIRC-ARRCO \\
+DILA & Casier judiciaire national & CNAV & ANAH \\
+Direction générale de l'INSEE & Direction du Service National et de la Jeunesse & DGCCRF & Agence de services et de paiement (ASP) \\
+Direction interministérielle du Numérique (DINUM) & Direction générale des douanes et droits indirects & DGGN & CAISSE NATIONALE DES ALLOCATIONS FAMILIALES \\
+MTE-MCTRCT && DIRECTION GENERALE-FRANCE TRAVAIL & CCMSA \\
+URSSAF CAISSE NATIONALE & & Direction des Français à l'étranger et de l'administration consulaire & CNOUS \\
+&&POLICE NATIONALE & Collectivités territoriales-Communes \\
+&&Universités et écoles & Direction des services judiciaires \\
+&&&France Titres-ANTS \\
+&&&INPI-Institut National de la Propriété Industrielle \\
+&&&MI-ATE-national \\
+&&&Préfecture de police de Paris \\
+&&&Relation usagers des ministères EN-ESRE-SJVA \\
+&&&SGMAS \\
+&&&Services numériques du ministère de l'Intérieur \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+La composition des clusters, affichée dans le tableau~\ref{tab:administrations_clusters}, ne fait tout d'abord apparaître aucune correspondance évidente avec les grandes fonctions de l'administration. Les administrations régaliennes sont réparties entre plusieurs profils : la Police nationale et la Gendarmerie nationale appartiennent au cluster \textit{mitigé}, tandis que les réseaux relevant de la justice se retrouvent aussi bien dans le profil \textit{favorable}, avec le Casier judiciaire national, que dans le profil \textit{défavorable}, avec la Direction des services judiciaires. La même absence de correspondance apparaît parmi les administrations à vocation redistributive, puisque la CNAM et la CNAF n'appartiennent pas au même cluster. Même des réseaux intervenant dans des domaines très proches peuvent présenter des signatures émotionnelles différentes. La CNAV et AGIRC-ARRCO concernent toutes deux la retraite mais sont séparées, de même que l'INPI et l'URSSAF alors que tous deux interviennent dans le parcours administratif des entreprises. Les clusters ne semblent donc pas reproduire directement les secteurs de politique publique, les grandes missions de l'État ou les publics auxquels les administrations s'adressent.
+
+Une lecture plus détaillée suggère en revanche que la manière dont l'usager interagit avec l'administration pourrait être plus importante que la fonction exercée par celle-ci. Le cluster caractérisé par la perplexité rassemble notamment des réseaux pour lesquels une part importante des interactions avec les usagers passe par des procédures fortement numérisées, voire entièrement réalisées en ligne. Dans ce type d'interaction, l'usager dispose de moins de possibilités d'obtenir immédiatement une explication lorsqu'il ne comprend pas une étape, une information demandée ou le fonctionnement de l'interface. Un dysfonctionnement ou une ambiguïté ne se traduit alors pas nécessairement par une forte détresse ou une forte contestation, mais peut avant tout laisser l'usager dans une situation d'incertitude sans interlocuteur à qui demander de l'aide. Cette caractéristique est cohérente avec le profil du cluster, dans lequel la perplexité est supérieure à la moyenne tandis que les autres dimensions négatives restent relativement faibles.
+
+Le cluster \textit{mitigé} semble relever d'une logique différente. Il comprend plusieurs réseaux associés à des services publics essentiels ou à des situations dont les conséquences sont cruciales pour la vie de l'usager, comme l'assurance maladie, la retraite, l'emploi, la police ou la gendarmerie. La hauteur des enjeux peut renforcer les deux versants du ressenti. Lorsque le service fonctionne correctement, la satisfaction peut être exprimé avec davantage d'intensité, notamment sous la forme de reconnaissance envers une administration qui répond efficacement à un besoin jugé essentiel. Le niveau de satisfaction supérieur à la moyenne du cluster pourrait ainsi refléter le fait que, pour la majorité des situations les plus courantes et standardisées, ces services remplissent correctement leur fonction.
+
+À l'inverse, leur caractère essentiel rend les dysfonctionnements particulièrement coûteux pour les usagers. Ces administrations peuvent être bien adaptées au traitement des dossiers ordinaires, mais rencontrer davantage de difficultés lorsque les situations deviennent atypiques, complexes ou sortent des procédures prévues. Dans ces cas, une difficulté concernant un remboursement de soins, une pension, un emploi ou une intervention de sécurité peut rapidement produire des conséquences importantes. La coexistence d'une satisfaction relativement élevé avec certaines émotions négatives pourrait donc traduire des services généralement efficaces dans les situations classiques, mais moins capables de s'adapter aux dossiers qui sortent des cadres habituels. Le profil mitigé ne correspondrait alors pas à une qualité moyenne du service, mais à une plus forte polarisation des expériences entre un fonctionnement satisfaisant dans la majorité des cas et des difficultés plus marquées lorsque la situation de l'usager devient moins standardisée.
+
+La contestation est la seule dimension négative surreprésentée dans ce cluster. Cette particularité pourrait tenir au caractère essentiel des services concernés, souvent considérés comme des droits. Lorsqu'un service dont l'usager estime pouvoir légitimement attendre le bon fonctionnement échoue, la difficulté rencontrée peut être interprétée moins comme une simple complication que comme une situation injuste ou inacceptable. Le dysfonctionnement d'un service essentiel serait alors susceptible de susciter plus spécifiquement de l'indignation ou un sentiment d'injustice, ce qui expliquerait la présence de contestation malgré un profil général relativement favorable.
+
+Pour le cluster \textit{favorable}, une première caractéristique tient au volume d'expériences disponibles. À l'exception de l'Agence de services et de paiement (ASP) et des universités et écoles, les réseaux qui composent le cluster \textit{favorable} figurent parmi ceux qui recueillent le moins d'avis au sein des réseaux retenus pour l'analyse. Cette faible exposition peut contribuer à la spécificité de leur profil, notamment parce que ces administrations sont en contact avec des publics plus restreints ou dans des situations plus circonscrites. Elle invite également à interpréter avec prudence l'ampleur des écarts observés, les moyennes reposant sur un nombre plus limité d'expériences.
+
+Au-delà de cette particularité quantitative, la lecture des expériences associées à ces réseaux fait apparaître une caractéristique commune plus substantielle. Les usagers décrivent fréquemment ces administrations comme particulièrement à l'écoute, réactives et efficaces. Le profil favorable pourrait ainsi moins tenir à la nature des missions exercées qu'à la qualité perçue de la relation avec l'usager : capacité à répondre rapidement, disponibilité des interlocuteurs et sentiment que la demande est effectivement prise en charge. Contrairement au cluster \textit{mitigé}, où l'importance du service semble produire des expériences plus contrastées, le cluster \textit{favorable} paraît ainsi davantage caractérisé par une relation administrative perçue comme fluide et attentive.
+
+Dans l'ensemble, ces regroupements suggèrent que les différences émotionnelles entre administrations s'expliquent moins par leur domaine d'intervention que par les caractéristiques concrètes de la relation qu'elles entretiennent avec leurs usagers. Le degré de numérisation de l'interaction, la possibilité d'obtenir l'aide d'un interlocuteur, l'importance des conséquences associées à la démarche ou encore la capacité de l'administration à traiter des situations atypiques semblent constituer des pistes d'interprétation plus pertinentes que les grandes catégories administratives traditionnelles. Ces résultats restent néanmoins exploratoires : le clustering met en évidence des régularités dans les profils émotionnels mais ne permet pas d'établir les mécanismes qui les produisent. Il indique toutefois que l'effet d'administration identifié précédemment pourrait dépendre moins de ce que fait formellement une administration que de la manière dont le service est concrètement délivré et vécu par l'usager.
+
+
+
+\FloatBarrier
+
+\section{Analyse par département}
+
+Au-delà de l'administration concernée, l'expérience des services publics peut également varier selon le territoire dans lequel se trouve l'usager. L'accessibilité des services, leur densité, leur organisation locale ou encore les caractéristiques socio-démographiques des populations peuvent différer d'un département à l'autre et contribuer à structurer le ressenti exprimé. L'analyse géographique cherche donc à déterminer si les cinq dimensions émotionnelles présentent une organisation territoriale identifiable. Une première lecture descriptive repose sur la cartographie des scores moyens par département, complétée par la distribution du volume d'expériences (figure~\ref{fig:cartes}). Cette exploration est ensuite prolongée par des modèles multiniveaux permettant d'estimer la part de variance attribuable au département de résidence et de vérifier dans quelle mesure celle-ci subsiste après prise en compte du réseau administratif concerné.
+
+
+
+\begin{figure}[ht]
+\centering
+\caption{Distribution des émotions par département}
+\label{fig:cartes}
+\vspace{-0.4cm}
+\includegraphics[width=0.8\textwidth]{cartes/legende_emotions.pdf}
+\includegraphics[width=0.49\textwidth]{cartes/carte_satisfaction.pdf}
+\includegraphics[width=0.49\textwidth]{cartes/carte_desillusion.pdf}\vspace{-1.31em}
+\includegraphics[width=0.49\textwidth]{cartes/carte_detresse.pdf}
+\includegraphics[width=0.49\textwidth]{cartes/carte_perplexite.pdf}\vspace{-1.31em}
+\includegraphics[width=0.49\textwidth]{cartes/carte_contestation.pdf}
+\includegraphics[width=0.49\textwidth]{cartes/carte_volume.pdf}
+\end{figure}
+
+
+
+
+\begin{table}[ht]
+\centering
+\caption{Variance émotionnelle attribuable au département de résidence avant et après contrôle du réseau administratif}
+\label{tab:ICC_departement}
+\small
+\begin{tabular}{lcc}
+\toprule
+Dimension émotionnelle 
+& ICC département 
+& ICC département contrôlé par le réseau \\
+\midrule
+Satisfaction 
+& $0.007^{***}$ 
+& $0.006^{***}$ \\
+
+Désillusion 
+& $0.010^{***}$ 
+& $0.008^{***}$ \\
+
+Détresse 
+& $0.010^{***}$ 
+& $0.007^{***}$ \\
+
+Perplexité 
+& $0.002$ 
+& $0.002$ \\
+
+Contestation 
+& $0.005^{***}$ 
+& $0.005^{***}$ \\
+\bottomrule
+\end{tabular}
+\vspace{0.2cm}
+
+\begin{minipage}{0.88\textwidth}
+\footnotesize
+\textit{Note :} Les étoiles indiquent si la variance entre départements est statistiquement différente de zéro.
+\end{minipage}
+\end{table}
+
+L'existence d'une dimension territoriale du ressenti est ensuite évaluée à travers des modèles multiniveaux intégrant le département de résidence de l'usager comme niveau d'effet aléatoire. Les résultats du modèle nul indiquent une variance inter-départementale statistiquement détectable pour quatre des cinq dimensions émotionnelles étudiées. Toutefois, l'ampleur de cette structuration territoriale demeure très limitée. Les coefficients de corrélation intraclasse (ICC) s'échelonnent entre 0,5\% pour la contestation et 1,0\% pour la détresse et la désillusion. La perplexité ne présente quant à elle aucune variance inter-départementale significative.
+
+Le contrôle de la composition administrative des territoires confirme cette faible contribution. L'introduction des réseaux administratifs comme effets fixes réduit la variance départementale résiduelle de 14\% à 30\% pour la satisfaction, la désillusion et la détresse sans changer ni les ICC pour la perplexité et la contestation ni l'ordre de grandeur des effets observés. L'ICC résiduel demeure inférieur à 1\% pour toutes les dimensions émotionnelles. Ainsi, contrairement aux différences observées entre administrations, les écarts entre territoires de résidence ne constituent qu'une source marginale de variation du ressenti exprimé.
+
+Ces résultats conduisent à ne pas approfondir davantage l'analyse géographique dans ce chapitre. Si l'existence d'un effet territorial ne peut être rejetée statistiquement, sa contribution substantielle à la variance émotionnelle est trop faible pour justifier une analyse spécifique des caractéristiques territoriales. Les différences observées dans les cartes départementales suggèrent une variation locale de composition des expériences plutôt qu'une véritable structuration géographique du ressenti. L'analyse se concentre ainsi sur le niveau administratif, qui présente une capacité explicative nettement supérieure.
+
+\FloatBarrier
+
+\section{Le rôle des démarches}
+
+Définir ce qu'est une démarche administrative est moins évident qu'il n'y paraît. Dans le langage courant, une démarche peut désigner aussi bien une procédure complète qu'une étape particulière de cette procédure, un formulaire, une demande adressée à une administration ou encore l'ensemble des interactions nécessaires pour obtenir un droit, un document ou une décision. Une même expérience peut ainsi être décrite à plusieurs niveaux : renouveler un passeport constitue une démarche, mais prendre rendez-vous, remplir une pré-demande ou fournir une pièce justificative peuvent également être considérés comme des démarches. À l'inverse, plusieurs opérations distinctes peuvent être regroupées sous une même appellation lorsqu'elles poursuivent une finalité commune.
+
+Cette ambiguïté se retrouve dans les référentiels administratifs. Les catégories utilisées pour décrire les démarches répondent d'abord à des besoins opérationnels et non à la construction d'unités statistiques parfaitement comparables. Leur niveau de granularité varie donc selon les administrations : certaines catégories renvoient à une procédure précise, d'autres à une famille de procédures ou à un motif plus général de contact avec le service public. Il n'existe ainsi pas de frontière objective permettant de déterminer où commence et où s'achève une démarche. Dans ce chapitre, l'effet de démarche ne doit donc pas être compris comme l'effet d'une unité administrative universellement définie, mais comme la variation des expressions émotionnelles associée aux catégories de démarches telles qu'elles sont enregistrées dans JDMA.
+
+Le renseignement de la démarche dans JDMA n'est pas obligatoire et dépend fortement du mode d'accès au questionnaire. Lorsqu'une démarche est réalisée en ligne, le champ correspondant est automatiquement renseigné et l'usager est invité à laisser un commentaire seulement une fois la procédure terminée. Les démarches numériques sont donc surreprésentées dans l'échantillon, tandis que les interactions administratives non numériques, plus longues ou répétées sont moins susceptibles d'être associées à une démarche précisément identifiée. Ce mode de collecte introduit également un biais de sélection : les usagers sollicités immédiatement après l'achèvement d'une procédure en ligne ont, par définition, atteint le terme de leur démarche. Les résultats présentés dans cette section décrivent donc principalement des interactions numériques, ponctuelles et achevées, et ne peuvent être généralisés à l'ensemble des démarches administratives.
+
+L'analyse des démarches repose sur une base plus restreinte que les analyses précédentes. Sur les 160~962 expériences disponibles, seules 14~266, soit 8,86\%, comportent une démarche renseignée. Cette faible couverture s'explique notamment par l'introduction progressive de ce champ dans JDMA. Après nettoyage et harmonisation des libellés, 213 démarches distinctes sont identifiées. Leur fréquence est cependant très inégale : afin d'éviter que les profils émotionnels moyens ne reposent sur un nombre trop faible d'observations, seules les démarches associées à au moins 100 expériences sont retenues pour l'analyse, soit 38 démarches. Les résultats doivent par conséquent être interprétés comme une analyse exploratoire des démarches suffisamment représentées dans JDMA, et non comme une description exhaustive de l'ensemble des démarches administratives. Lorsque la démarche n'est pas renseignée automatiquement, son identification repose en outre sur la déclaration de l'usager. Or, le découpage administratif des démarches ne correspond pas nécessairement à la manière dont celui-ci comprend ou catégorise son interaction avec l'administration. Une même expérience peut ainsi être associée à un intitulé approximatif, à une démarche voisine ou à un niveau de granularité différent de celui prévu par le référentiel. Par exemple, la démarche \textit{Demande d'aide financière} est officiellement une démarche associée à la Direction Générale de l'ONaCVG, le titre vague de la démarche laisse certains usagers penser qu'il s'agit de tout type d'aide financière. La variable comporte donc également une incertitude de classification qui renforce le caractère exploratoire de cette analyse.
+
+L'objectif n'est donc pas d'estimer un effet propre de la démarche, mais d'explorer si les démarches actuellement identifiables dans JDMA présentent des profils émotionnels suffisamment réguliers pour faire apparaître des différences interprétables. Le choix du nombre de clusters repose sur un compromis entre qualité statistique et intérêt interprétatif. La solution en deux groupes présente le meilleur coefficient de silhouette ($S=0{,}462$), mais elle oppose principalement les démarches selon un gradient général de valence entre expériences favorables et moins favorables. La solution en trois groupes, malgré une silhouette légèrement plus faible ($S=0{,}385$), permet de distinguer un profil très favorable, un profil favorable plus modéré et un profil légèrement dégradé, tout en conservant des groupes équilibrés (14, 10 et 14 démarches). Une partition en quatre groupes a également été examinée, mais elle n'introduit pas de configuration émotionnelle réellement nouvelle : elle isole surtout trois démarches présentant une version plus accentuée du profil très favorable, avec une silhouette encore plus faible ($S=0{,}369$) et des groupes davantage déséquilibrés. La solution en trois clusters est donc retenue comme le meilleur compromis entre séparation statistique, parcimonie et richesse interprétative.
+
+
+%\begin{figure}[ht]
+%\centering
+%\caption{Centres des clusters des démarches par dimension emotionnelle}
+%\label{tab:demarches_cluster}
+%\includegraphics[width=\textwidth]{Images/chap5/demarches_cluster.pdf}
+%\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Centres des clusters des démarches par dimension émotionnelle}
+\label{tab:demarches_cluster}
+\small
+
+\begin{tabular}{lrrrrr}
+\toprule
+Cluster & Satisfaction & Désillusion & Détresse & Perplexité & Contestation \\
+\midrule
+Démarches défavorables
+    & -0,06 & 0,15 & 0,09 & -0,01 & 0,18 \\
+
+Démarches favorables
+    & 0,66 & -0,72 & -0,60 & -0,33 & -0,51 \\
+
+Démarches polarisées
+    & 0,23 & -0,24 & -0,21 & -0,01 & -0,24 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+\begin{minipage}{0.9\textwidth}
+\footnotesize
+\textit{Note :} Les valeurs correspondent aux scores émotionnels moyens de chaque cluster.
+\end{minipage}
+
+\end{table}
+
+
+Le tableau~\ref{tab:demarches_cluster} représente le centre de chacun des trois clusters de démarches sur les cinq dimensions émotionnelles. Pour chaque démarche, le score moyen de satisfaction, de désillusion, de détresse, de perplexité et de contestation est d'abord calculé à partir de l'ensemble des expériences qui lui sont associées.  Les scores étant centrés autour de zéro, une valeur positive indique un niveau supérieur à la moyenne et une valeur négative un niveau inférieur. Le premier cluster présente un profil légèrement dégradé, avec une satisfaction proche de la moyenne ($-0{,}06$) et des niveaux légèrement supérieurs de désillusion ($0{,}15$), de détresse ($0{,}09$) et de contestation ($0{,}18$). Le deuxième se distingue au contraire par une expérience très favorable, caractérisée par une satisfaction élevée ($0{,}66$) et des niveaux fortement inférieurs de toutes les émotions négatives, notamment de désillusion ($-0{,}72$) et de détresse ($-0{,}60$). Le troisième correspond à un profil favorable mais plus modéré, avec une satisfaction supérieure à la moyenne ($0{,}23$) et des niveaux légèrement inférieurs de désillusion ($-0{,}24$), de détresse ($-0{,}21$) et de contestation ($-0{,}24$). La partition distingue donc principalement trois degrés de valence de l'expérience administrative plutôt que trois formes émotionnelles qualitativement différentes.
+
+
+
+
+\begin{longtable}{p{0.32\textwidth} p{0.61\textwidth}}
+\caption{Répartition des démarches selon les clusters émotionnels}
+\label{tab:clusters_demarche}\\
+\toprule
+Réseau & Démarche \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{c}{\textit{Suite du tableau \ref{tab:clusters_demarche}}}\\
+\toprule
+Réseau & Démarche \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\multicolumn{2}{l}{\textbf{Cluster défavorable}} \\
+\addlinespace[0.3em]
+
+France Titres-ANTS & Autres demandes concernant l’immatriculation de véhicule \\
+DG ONaCVG & Demande d'aide financière \\
+ANAH & Demande d'éligibilité à MaPrimeRenov' \\
+CNAV & Demande de pension de réversion \\
+France Titres-ANTS & Demande de permis de conduire après réussite à l'examen \\
+France Titres-ANTS & Demande de permis de conduire après suspension, invalidation et annulation dont AM après \\
+France Titres-ANTS & Demande de renouvellement du certificat d'immatriculation (carte grise) suite à perte, vol, détérioration \\
+Direction des Français à l'étranger et de l'administration consulaire & Demande de transcription d'un acte survenu à l'étranger \\
+Agence de services et de paiement (ASP) & Demande et Attribution du chèque énergie \\
+POLICE NATIONALE & Dépôt de plainte en ligne (police) \\
+INPI-Institut National de la Propriété Industrielle & Formalités des entreprises (création, modification, cessation) \\
+France Titres-ANTS & Inscription en ligne à l'examen du permis de conduire \\
+DGFIP & Paiement amendes (Amendes) \\
+CNAV & Suivi des demandes (de correction de mon relevé de carrière, retraite et réversion) \\
+
+\addlinespace
+
+\multicolumn{2}{l}{\textbf{Cluster favorable}} \\
+\addlinespace[0.3em]
+
+URSSAF CAISSE NATIONALE & CESU - Déclarer les heures des volets sociaux (Chèque Emploi Service Universel) \\
+Casier judiciaire national & Demande d'extrait de casier judiciaire \\
+MI-ATE-national & Demande d'inscription sur les listes électorales communales \\
+France Titres-ANTS & Demande de CNI/Passeport (ANTS) \\
+Direction des Français à l'étranger et de l'administration consulaire & Demande de carte nationale d'identité auprès des services consulaires \\
+France Titres-ANTS & Demande de renouvellement du permis de conduire après expiration du titre \\
+France Titres-ANTS & Demande de renouvellement du permis de conduire en cas de perte, vol, détérioration ou changement d'état-civil \\
+DIRECTION GENERALE-FRANCE TRAVAIL & Renouvellement mensuel de la situation de demandeur d’emploi (France Travail) \\
+MTE-MCTRCT & Utilisation du chèque énergie \\
+Direction des Français à l'étranger et de l'administration consulaire & Vote pour les Français de l’Etranger aux élections consulaires \\
+
+\addlinespace
+
+\multicolumn{2}{l}{\textbf{Cluster polarisé}} \\
+\addlinespace[0.3em]
+
+Direction des Français à l'étranger et de l'administration consulaire & Demande d'acte de naissance (à l'étranger) \\
+CAISSE NATIONALE DES ALLOCATIONS FAMILIALES & Demande d'aide au logement \\
+France Titres-ANTS & Demande de carte nationale d’identité \\
+France Titres-ANTS & Demande de certificat d'immatriculation d'un véhicule d'occasion immatriculé en France \\
+Direction des Français à l'étranger et de l'administration consulaire & Demande de copie ou d'extrait d'acte d'état civil par voie dématérialisée \\
+CNAV & Demande de retraite personnelle \\
+CNAM & Demander une carte vitale \\
+France Titres-ANTS & Déclaration de cession d'un véhicule \\
+France Titres-ANTS & Déclaration de changement d'adresse sur le certificat d'immatriculation \\
+DGFIP & Déclaration des revenus \\
+MI-ATE-national & Etablissement d'une procuration de vote (Maprocuration) \\
+Direction des Français à l'étranger et de l'administration consulaire & Inscription consulaire (registre des Français établis hors de France) \\
+CNAV & Obtenir mon âge de départ à la retraite \\
+Direction générale de l'INSEE & Recensement de la population \\
+
+\end{longtable}
+
+
+Le tableau~\ref{tab:clusters_demarche} montre que les profils émotionnels des démarches ne se confondent pas avec les réseaux administratifs auxquels elles appartiennent. Une même administration peut en effet voir ses démarches réparties entre plusieurs clusters. France Titres-ANTS en constitue l'exemple le plus net : certaines démarches liées à l'immatriculation ou au permis apparaissent dans le profil légèrement dégradé, tandis que d'autres, comme certaines demandes de titres ou de renouvellement, appartiennent aux profils favorable ou très favorable. La même logique se retrouve pour la CNAV, la DGFIP ou encore les services consulaires, dont les démarches ne sont pas regroupées dans un unique profil émotionnel. Ces résultats suggèrent donc que le ressenti exprimé par les usagers ne dépend pas uniquement de l'administration concernée, mais également de la procédure précise qu'ils réalisent. Autrement dit, deux interactions avec une même administration peuvent être vécues de manière sensiblement différente selon l'objet de la démarche, son déroulement ou les attentes qui lui sont associées. Cette hétérogénéité interne aux réseaux complète ainsi les résultats précédents sur l'effet d'administration : l'administration structure une partie du ressenti, mais elle ne suffit pas à expliquer à elle seule les différences émotionnelles entre expériences.
+
+
+\section{Conclusion}
+
+Ce chapitre cherchait à identifier à quels niveaux se structurent les différences de ressenti exprimées dans JDMA. Trois dimensions ont été examinées successivement : l'administration concernée, le département de résidence de l'usager et la démarche réalisée. Les résultats montrent que ces trois niveaux ne contribuent pas de la même manière aux variations émotionnelles observées.
+
+L'administration constitue le niveau le plus structurant parmi ceux étudiés. Selon la dimension émotionnelle considérée, entre 4,6\% et 12,9\% de la variance se situe entre réseaux administratifs, avec des différences particulièrement importantes pour la satisfaction et la désillusion. Ces écarts ne correspondent cependant pas uniquement à une opposition entre administrations associées à des expériences favorables et défavorables. Le regroupement des réseaux fait apparaître plusieurs signatures émotionnelles distinctes, dont l'interprétation ne semble pas suivre directement les grandes fonctions administratives. Des réseaux exerçant des missions proches peuvent appartenir à des clusters différents, tandis que des administrations relevant de secteurs très différents peuvent présenter des profils similaires.
+
+L'analyse qualitative de ces regroupements suggère plutôt que les différences entre administrations pourraient tenir aux caractéristiques concrètes de la relation avec l'usager. Le profil marqué par la \textit{perplexité} rassemble notamment des réseaux dans lesquels les interactions sont fortement numérisées, ce qui peut laisser davantage l'usager dans l'incertitude lorsqu'une difficulté survient et qu'aucun interlocuteur n'est immédiatement disponible. Le profil \textit{mitigé} regroupe quant à lui plusieurs services publics essentiels. Il associe une satisfaction supérieur à la moyenne à une surreprésentation de la contestation, tandis que les autres émotions négatives restent proches ou en dessous de la moyenne. Cette configuration pourrait traduire une forte attente normative à l'égard de ces services : lorsqu'ils fonctionnent correctement, leur importance pour l'usager peut renforcer la satisfaction et la reconnaissance exprimées ; lorsqu'ils dysfonctionnent, la défaillance d'un service considéré comme un droit peut être perçue comme particulièrement injuste ou inacceptable et susciter davantage d'indignation que de simple insatisfaction. Enfin, le profil \textit{favorable} rassemble, pour l'essentiel, des réseaux relativement peu représentés parmi ceux retenus pour l'analyse et fréquemment décrits dans les expériences comme réactifs, efficaces et à l'écoute. Ces résultats invitent ainsi à chercher l'origine de l'effet d'administration moins dans la nature formelle des missions exercées que dans les modalités concrètes de délivrance du service, les attentes que celui-ci suscite et la manière dont ses éventuelles défaillances sont interprétées par les usagers.
+
+À l'inverse, le territoire de résidence joue un rôle très limité. Bien qu'une variance inter-départementale soit statistiquement détectable pour quatre des cinq dimensions, elle ne représente jamais plus de 1\% de la variance totale et diminue encore pour plusieurs dimensions lorsque le réseau administratif est pris en compte. Les différences visibles entre départements ne traduisent donc pas une forte structuration géographique du ressenti. À l'échelle retenue ici, les émotions exprimées semblent davantage dépendre des caractéristiques de l'interaction administrative que du territoire dans lequel réside l'usager.
+
+L'analyse des démarches apporte enfin un éclairage complémentaire, mais nécessairement exploratoire compte tenu de la qualité encore inégale de cette variable. Les démarches suffisamment renseignées se répartissent principalement selon différents degrés de valence, allant d'expériences légèrement dégradées à des expériences très favorables. Surtout, les démarches d'une même administration peuvent appartenir à plusieurs profils émotionnels. Ce résultat renforce l'idée que le réseau administratif ne résume pas à lui seul l'expérience vécue : au sein d'une même organisation, la procédure réalisée peut être associée à des ressentis sensiblement différents. Cette interprétation doit toutefois rester prudente en raison de la surreprésentation des démarches numériques et achevées, du caractère encore facultatif du renseignement de la variable et des incertitudes liées à l'identification de la démarche par l'usager.
+
+Pris ensemble, ces résultats montrent que la variabilité émotionnelle des expériences JDMA se structure principalement autour de la nature et des modalités de l'interaction administrative plutôt que de sa localisation géographique. L'administration concernée constitue un premier niveau de différenciation important, mais les profils observés au sein des réseaux et les résultats exploratoires sur les démarches indiquent que cette échelle demeure trop générale pour rendre compte de toute l'hétérogénéité des expériences. Comprendre pourquoi une interaction administrative suscite de la satisfaction, de la perplexité, de la désillusion, de la contestation ou de la détresse suppose donc de dépasser les catégories institutionnelles pour s'intéresser à la manière dont le service est délivré, aux enjeux qu'il représente pour l'usager, aux attentes qu'il suscite et à la manière dont ses éventuels dysfonctionnements sont interprétés.
+
+
+\end{document}

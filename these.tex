@@ -30,28 +30,37 @@
 
 \frontmatter
 
-\begin{titlepage}
-\vspace*{3cm}
+%\begin{titlepage}
+%\vspace*{3cm}
+%
+%\begin{center}
+%\LARGE{\textbf{L'IA à l'écoute des émotions \\ Dans les mots des usagers, les maux de l'administration}}
+%\end{center}
+%
+%\vspace{3cm}
+%
+%\begin{center}
+%\hspace{3cm}
+%\textbf{BENJAMIN LEVY %\hfill BENAVENT CHRISTOPHE
+%} \hspace*{3cm} \\ \medskip
+%     \textbf{Dauphine Recherches en Management  (DRM),\\
+%      Université Paris Dauphine-PSL
+%}
+%\end{center}
+%
+%\vspace{1cm}
+%\end{titlepage}
+\pslfrontcover
 
-\begin{center}
-\LARGE{\textbf{L'IA à l'écoute des émotions \\ Dans les mots des usagers, les maux de l'administration}}
-\end{center}
+\cleardoublepage
 
-\vspace{3cm}
 
-\begin{center}
-\hspace{3cm}
-\textbf{BENJAMIN LEVY %\hfill BENAVENT CHRISTOPHE
-} \hspace*{3cm} \\ \medskip
-     \textbf{Dauphine Recherches en Management  (DRM),\\
-      Université Paris Dauphine-PSL
-}
-\end{center}
+\addcontentsline{toc}{chapter}{Remerciements}
+\subfile{01_Frontmatter/remerciements.tex}
 
-\vspace{1cm}
-\end{titlepage}
+\newpage 
 
-\subfile{00_frontmatter/remerciements.tex}
+\subfile{01_Frontmatter/declaration_ia.tex}
 
 \let\cleardoublepage\clearpage
 {
@@ -67,7 +76,7 @@
 
 \chapter*{Introduction générale}
 \addcontentsline{toc}{chapter}{Introduction générale}
-\subfile{Intro/Introduction.tex}
+\subfile{02_Introduction/Introduction.tex}
 
 
 \part{Cadres théoriques}
@@ -75,27 +84,19 @@
 \chapter{L'usager et l'administration}
 \label{ch:1}
 
-\subfile{01_cadres_theoriques/ch1_relation_usager/02_relation_usager.tex}
+\subfile{03_Chapitre1/relation_usager.tex}
 
-%\subfile{01_cadres_theoriques/satisfaction/satisfaction.tex}
 
-%\subfile{01_cadres_theoriques/satisfaction/emotion_as_measure.tex}
-
-%\chapter{Justice}
-
-%\subfile{01_cadres_theoriques/ch1_relation_usager/04_justice.tex}
-
-%
 \chapter{Les émotions}
 \label{ch:2}
 
-\subfile{01_cadres_theoriques/ch2_emotions/01_emotions.tex}
+\subfile{04_Chapitre2/emotions.tex}
 
 
 
 \chapter*{Conclusion de la première partie}
 \addcontentsline{toc}{chapter}{Conclusion de la première partie}
-\subfile{01_cadres_theoriques/conclusionI.tex}
+\subfile{05_Conclusion_partie_1/conclusionI.tex}
 
 \break
 
@@ -107,43 +108,34 @@
 %\chapter{L'analyse des émotions}
 
 \chapter{Méthodologie}
-\subfile{02_methodology/methodo.tex}
+\subfile{06_Chapitre3/methodo.tex}
 \label{ch:3}
 
 
 \chapter{Les émotions exprimées par les usagers}
 \label{ch:4}
-\subfile{03_analyses/chapitre4.tex}
-%Construction d'échelles
+\subfile{07_Chapitre4/chapitre4.tex}
 
-%Dimensions structurelles
-
-%Faire étude de cas longitudinale pour valider méthode Frances Titres
-%
-%
-%
-%\subfile{Thèse/JPART.tex}
-%\subfile{03_analyses/ch3_echelle_emotions/01_donnees_jdma.tex}
 
 \chapter{Variations émotionnelles selon le contexte administratif}
 \label{ch:5}
-\subfile{03_analyses/chapitre5.tex}
+\subfile{08_Chapitre5/chapitre5.tex}
 
 
 
 \chapter{Analyse des types de coûts administratifs}
 \label{ch:6}
-\subfile{03_analyses/chapitre6.tex}
+\subfile{09_Chapitre6/chapitre6.tex}
 
 \chapter{Discussion}
 \label{ch:7}
 
-\subfile{04_conclusion/Discussion.tex}
+\subfile{10_Discussion/Discussion.tex}
 
 \chapter*{Conclusion générale}
 \addcontentsline{toc}{chapter}{Conclusion générale}
 
-\subfile{04_conclusion/Conclusion_generale.tex}
+\subfile{11_Conclusion_generale/Conclusion_generale.tex}
 
 
 %
