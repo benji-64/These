@@ -1,9 +1,0 @@
-Iteration,Item,Charge1,Charge2,Ecart,Verdict
-1,Incertitude,0.416,0.415,0.001,R2
-2,Désespoir,0.326,0.321,0.005,R2
-3,Résignation,0.441,0.439,0.002,R2
-4,Incompréhension,0.404,0.377,0.028,R2
-5,Détresse,0.445,0.355,0.091,R2
-6,Doute,0.454,0.332,0.122,R2
-7,Appréhension,0.53,0.348,0.182,R2
-8,Satisfaction,0.546,0.353,0.194,R2
