@@ -34,3 +34,7 @@ Code/Analyse justice/~$*
 Code/Analyse couts/~$JDMA_couts_10000.xlsx
 Code/Analyse couts/~$annotation_couts.xlsx
 obsolete
+.venv/
+__pycache__/
+.DS_Store
+_to_delete/
