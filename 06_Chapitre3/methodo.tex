@@ -45,7 +45,7 @@ Un trait distinctif de JDMA par rapport aux dispositifs classiques de collecte d
 
 Cette publication a une dimension temporelle importante : un avis déposé sur la plateforme y demeure accessible même après que le dysfonctionnement qu'il signale a été corrigé. Contrairement aux remontées internes qui disparaissent une fois traitées, JDMA constitue ainsi une mémoire publique des défaillances passées du service public. Cette traçabilité impose à l'administration une forme de responsabilisation différée : elle ne peut pas simplement résoudre un problème et en effacer la trace, le problème et la réponse apportée demeure en ligne et consultable par chacun.
 
-JDMA est à ce titre la seule base publique de données verbatim permettant de comparer un large éventail de services publics les uns avec les autres sur des critères identiques. C'est son format unique et standardisé, les mêmes questions posées de la même façon, qui rend cette comparaison possible. Aucun autre dispositif d'écoute existant ne couvre une telle diversité de services dans un cadre méthodologique homogène. Cette propriété est décisive pour la recherche : elle permet d'analyser les variations d'expérience usager non pas au sein d'un seul service, mais à l'échelle transversale de l'administration française. Cette transparence des résultats est l'un des cinq piliers du programme Services Publics+ et représente un changement de posture notable : l'administration ne mesure plus sa performance seulement pour son propre usage interne, elle la rend aussi visible à l'ensemble des citoyens et comparable.
+JDMA est à ce titre la seule base publique de données verbatims permettant de comparer un large éventail de services publics les uns avec les autres sur des critères identiques. C'est son format unique et standardisé, les mêmes questions posées de la même façon, qui rend cette comparaison possible. Aucun autre dispositif d'écoute existant ne couvre une telle diversité de services dans un cadre méthodologique homogène. Cette propriété est décisive pour la recherche : elle permet d'analyser les variations d'expérience usager non pas au sein d'un seul service, mais à l'échelle transversale de l'administration française. Cette transparence des résultats est l'un des cinq piliers du programme Services Publics+ et représente un changement de posture notable : l'administration ne mesure plus sa performance seulement pour son propre usage interne, elle la rend aussi visible à l'ensemble des citoyens et comparable.
 
 
 
@@ -171,11 +171,40 @@ Cette section est consacrée à décrire ces trois étapes et à expliciter les 
 
 Les données analysées dans cette thèse proviennent de \emph{Je donne mon avis}\footnote{\href{https://www.plus.transformation.gouv.fr}{https://www.plus.transformation.gouv.fr}} (JDMA), dispositif public français de recueil des retours d'expérience des usagers des services publics, géré par la Direction interministérielle de la transformation publique (DITP). La plateforme a été conçue dans une logique d'amélioration continue de l'action publique : elle permet à un usager de rendre compte d'une démarche administrative qu'il vient d'accomplir, et à l'administration visée de lui répondre publiquement. Ce n'est donc pas un instrument d'enquête mais un dispositif de prise de parole au sens de \textcite{hirschman70}. Pour autant, ce n'est pas non plus un dispositif de réclamation : l'anonymat des usagers sur le site ne permet pas le traitement de dossiers personnels. 
 
+\begin{figure}[htbp]
+\caption{Page d'accueil du site JDMA}
+\label{fig:ch3_accueilJDMA}
+\centering
+\includegraphics[width=\linewidth]{../photo_site_jdma/accueil.png}
+\end{figure}
+
 La contribution d'un usager comporte cinq éléments : la démarche concernée\footnote{Cet élément est systématisé pour les démarches en ligne depuis février 2026 et optionnel autrement.}, la ou les structure visée, son département de résidence, un ressenti déclaré sur trois modalités (positif, neutre ou négatif) et un texte libre entre 100 et 2000 caractères décrivant l'expérience. Ce texte constitue le matériau de la thèse. Les contributions sont anonymes, c'est une condition de publication : toute expérience publiée, ainsi que la réponse de l'administration, devient visible par l'ensemble des visiteurs du site. L'usager écrit donc à destination d'un lecteur, et le chapitre~\ref{ch:2} a établi les conséquences de ce fait pour l'objet mesuré : ce qui est enregistré est une expression adressée, non un état intérieur.
+
+\begin{figure}[htbp]
+\caption{Exemple d'avis posté sur JDMA}
+\label{fig:ch3_xpJDMA}
+\centering
+\includegraphics[width=\linewidth]{../photo_site_jdma/bloc_xp.png}
+\end{figure}
 
 La publication est précédée d'une phase de modération assurée par des modérateurs externes, qui vérifient que la contribution décrit une expérience réelle avec l'administration, la structure visée correspond à l'expérience, ne comporte ni injure ni donnée personnelle et est rédigée en français. Une contribution peut être publiée telle quelle, publiée après acceptation par son auteur d'une suggestion de reformulation, ou rejetée ; les cas sensibles sont transmis à la DITP pour arbitrage. 
 
+\begin{figure}[htbp]
+\caption{Tags attribués par les modérateurs à l'avis de la figure~\ref{fig:ch3_xpJDMA}}
+\label{fig:ch3_tagJDMA}
+\centering
+\includegraphics[width=0.4\linewidth]{../photo_site_jdma/bloc_tag.png}
+\end{figure}
+
+
 Après publication, l'administration visée peut répondre à l'usager, qui évalue alors cette réponse comme utile ou non. Les visiteurs du site peuvent de leur côté déclarer avoir vécu une expérience similaire et évaluer eux aussi la réponse. La base comprend en conséquence, outre le texte et son titre, les dates d'écriture et de publication, le ressenti déclaré, la ou les structures visées et le réseau administratif de rattachement, le nombre de déclarations d'expérience similaire, la réponse de l'administration lorsqu'elle existe et les évaluations dont elle a fait l'objet. Cette structure autorise des exploitations que le seul texte ne permettrait pas : comparaison entre réseaux et entre démarches, suivi longitudinal d'une administration, mise en regard de l'expression de l'usager et de la réponse institutionnelle...
+
+\begin{figure}[htbp]
+\caption{Réponse de l'administration à l'avis illustré en figure~\ref{fig:ch3_xpJDMA}}
+\label{fig:ch3_reponseJDMA}
+\centering
+\includegraphics[width=\linewidth]{../photo_site_jdma/bloc_reponse.png}
+\end{figure}
 
 
 
@@ -276,12 +305,12 @@ La sous-section précédente a établi le principe de la mesure ; celle-ci en d�
 Le modèle retenu est \emph{deberta-v3-large-zeroshot-v2.0} \parencite{laurer23}, soit l'architecture DeBERTaV3 \parencite{he23} dans sa version large (435 millions de paramètres), affinée sur un ensemble de corpus d'inférence en langage naturel de manière à produire directement des scores d'implication sans exemple annoté. Deux autres modèles de zeroshot étaient disponibles au moment de l'analyse : un modèle Roberta et un modèle Camembert. Après comparaison des corrélations entre labels, DeBerta a été retenu car les corrélations étaient plus alignées avec la littérature. Les émotions positives n'étaient pas négativement corrélées avec les émotions négatives dans les autres modèles.
 
 
-Le prompt utilisé est « \emph{The emotions of this text are \{\}} », un prompt en français a également été testé et donné des résultats moins clairs. L'inférence est conduite en mode multi-label, c'est-à-dire que chaque label est évalué indépendamment des autres. Le modèle DeBerta est limité à 512 tokens soit environ 1700 caractères, au-delà de ça les commentaires sont tronqués. Les verbatim dépassant cette taille des analyses psychométriques ont été exclus pour ne prendre en compte que des textes étant entièrement analysés. 4 448 verbatim ont été exclus soit 2,76\% du corpus.
+Le prompt utilisé est «~\emph{The emotions of this text are \{\}}~», un prompt en français a également été testé et donné des résultats moins clairs. L'inférence est conduite en mode multi-label, c'est-à-dire que chaque label est évalué indépendamment des autres. Le modèle DeBerta est limité à 512 tokens soit environ 1700 caractères, au-delà de ça les commentaires sont tronqués. Les verbatims dépassant cette taille des analyses psychométriques ont été exclus pour ne prendre en compte que des textes étant entièrement analysés. 4 448 verbatims ont été exclus soit 2,76\% du corpus.
 
 
 \subsubsection{La construction du répertoire de labels}
 
-Le chapitre~\ref{ch:2} a posé que le répertoire devait être construit à partir du terrain plutôt qu'importé d'une taxonomie existante. Soixante-quatorze termes ont été retenus au départ, de trois provenances. La première rassemble des noms d'émotions issus de bases lexicales de référence, de manière à couvrir largement l'espace affectif sans présupposer sa structure. La deuxième introduit des termes désignant des caractéristiques de l'évaluation cognitive comme maîtrise et incertitude, afin de vérifier si les dimensions des approches dimensionnelles identifiées au chapitre~\ref{ch:2} apparaissent dans l'expression des usagers. La troisième est tiré de la littérature sur les fardeaux administratifs.
+Le chapitre~\ref{ch:2} a posé que le répertoire final devait être construit à partir du terrain plutôt qu'importé d'une taxonomie existante. Soixante-quatorze termes ont été réunis au départ, par l'union de trois provenances. La première rassemble des noms d'émotions recueillis par une recherche documentaire exploratoire (moteur de recherche Google, Wikipédia, dictionnaire du CNRTL), de manière à couvrir largement l'espace affectif sans présupposer sa structure. La deuxième introduit des termes désignant des caractéristiques de l'évaluation cognitive, comme «~maîtrise~» ou «~incertitude~», afin de vérifier si les dimensions identifiées au chapitre~\ref{ch:2} apparaissent dans l'expression des usagers. La troisième reprend des termes issus de la littérature sur les fardeaux administratifs, comme «~fatigue administrative~» ou «~sentiment d'injustice~», pour tenir compte des spécificités de ce terrain. Cette liste de soixante-quatorze termes réunit ainsi les trois sources sans exclusion : l'intention était de jeter un filet large pour ne pas trancher arbitrairement, puis de réduire la liste grâce aux filtres explicites présentés ci-dessous.
 
 Avant de commencer l'analyse, la liste des soixante-quatorze labels a été réduite via deux filtres successifs. Le premier filtre est de fréquence. Sont écartés les labels dont la probabilité dépasse 0,30 dans moins de 5~\% des commentaires : ces labels sont jugés trop peu fréquents pour être utilisés dans une tentative de représentation des échanges avec l'administration. Vingt-et-un labels tombent à ce titre. L'élimination de \emph{peur} confirme une attente théorique : l'incertitude administrative porte sur une menace indéfinie et différée, ce qui relève de l'anxiété et non de la peur, dont l'objet est déterminé.
 
@@ -385,7 +414,7 @@ Ces trois périodes correspondent chacune à une augmentation ou une diminution 
 
 
 
-\section{Méthodologie du chapitre 5}
+\section{Analyse de certains facteurs administratifs potentiellement contributifs aux différences émotionnelles}
 
 Une fois la structure émotionnelle de JDMA identifiée, le chapitre~\ref{ch:5} enquête sur les déterminants potentiels des variations émotionnelle d'une expérience à une autre. Les données permettent d'étudier trois aspects différents de l'expérience : \begin{itemize}
 \item L'administration, les différentes administrations gèrent des types de services, et des types de public très différents.
@@ -534,19 +563,19 @@ Les démarches sont enfin regroupées en fonction de leur signature sur les cinq
 La partition retenue est ensuite interprétée qualitativement à partir des démarches constituant chacun des groupes. Cette dernière étape permet de rechercher les caractéristiques communes aux procédures associées à des expériences particulièrement positives ou, au contraire, à différentes formes d'émotions négatives, et d'examiner notamment dans quelle mesure ces regroupements recoupent les réseaux administratifs auxquels appartiennent les démarches.
 
 
-\section{Méthodologie du chapitre 6}
+\section{Analyse des fardeaux administratifs et de leurs associations avec les dimensions émotionnelles}
 
 \subsection{Choix du modèle LLM pour annotation}
 
-
-
 Afin de sélectionner le modèle utilisé pour l'annotation automatique des coûts administratifs, quatre modèles de langage de taille comparable ont été évalués : Gemma 4 26B A4B, Mistral Small 3.2 24B Instruct, Qwen3 6 27B et EuroLLM 22B Instruct\footnote{Les paramètres de chaque modèle sont présentés en annexe~\ref{ann:modeles_llm}}. Chacun a été appliqué au même échantillon de 10 000 expériences et a produit, pour les trois dimensions de la typologie de \textcite{moynihan15} (coût d'apprentissage, coût de conformité et coût psychologique) un score ordinal allant de 0 à 3.
 
-Les trois dimensions ont été annotées séparément. Un prompt spécifique a été construit pour chacune d'elles afin de définir le coût considéré, préciser les critères associés aux quatre niveaux d'intensité et imposer un format de réponse structuré. Ainsi, le coût d'apprentissage est défini à partir des efforts cognitifs nécessaires pour rechercher, obtenir, comprendre ou interpréter l'information ; le coût de conformité renvoie aux efforts matériels, temporels et physiques nécessaires pour satisfaire les exigences administratives ; enfin, le coût psychologique correspond aux conséquences de la démarche sur le bien-être, la dignité, le sentiment de contrôle ou la capacité à faire face. Chaque LLM a traité ces trois prompts successivement et indépendamment : l'annotation d'une dimension ne dépend donc pas des scores attribués aux deux autres. Les prompts complets, comprenant également des exemples pour chaque niveau d'intensité, sont reproduits dans l'annexe~\ref{ann:prompts}.
+Les trois dimensions ont été annotées séparément. Un prompt spécifique a été construit pour chacune d'elles afin de définir le coût considéré, préciser les critères associés aux quatre niveaux d'intensité et imposer un format de réponse structuré. Ainsi, le coût d'apprentissage est défini à partir des efforts cognitifs nécessaires pour rechercher, obtenir, comprendre ou interpréter l'information ; le coût de conformité renvoie aux efforts matériels, temporels et physiques nécessaires pour satisfaire les exigences administratives ; enfin, le coût psychologique correspond aux conséquences de la démarche sur le bien-être, la dignité, le sentiment de contrôle ou la capacité à faire face. Chaque LLM a traité ces trois prompts successivement et indépendamment : l'annotation d'une dimension ne dépend donc pas des scores attribués aux deux autres. 
 
-L'évaluation des modèles repose sur un gold standard humain constitué de 506 expériences. Chaque observation a été codée indépendamment par deux annotateurs humains selon la même échelle ordinale de 0 à 3. En cas de désaccord entre les deux premières annotations, un troisième annotateur a procédé à un arbitrage afin d'établir le codage de référence. Cette procédure permet de limiter la dépendance du gold standard à l'appréciation d’un annotateur unique et de disposer d'une référence stabilisée pour comparer les performances des différents modèles.
+La génération des trois prompts utilisés (reproduits dans l'annexe~\ref{ann:prompts}), est passée par plusieurs tentatives. Chaque tentative a été testé sur un échantillon d'une dizaine d'expériences pour en vérifier la cohérence. La première évaluation a comparé la différence entre un seul prompt pour les trois types de coûts avec un prompt spécifique à chaque coût. Plus niveaux de détails et de longueur du prompt ont également été testés allant de très long et détaillé à une ou deux phrases. Enfin, le choix des exemples à également été évalué entre la présence ou non d'exemples, plusieurs exemples par niveau d'intensité ou un seul et des exemples différents. Les trois prompts utilisés ont donnés les résultats les plus cohérents avec la définition de chaque coût.
 
-La comparaison entre les annotations produites par les LLM et le gold standard a été conduite à partir de plusieurs indicateurs complémentaires. La corrélation de Spearman mesure la capacité des modèles à ordonner les observations selon l’intensité du coût. Le kappa de Cohen pondéré quadratiquement évalue quant à lui l’accord entre le score attribué par le modèle et le score humain, en tenant compte du caractère ordinal de l’échelle et en pénalisant davantage les désaccords importants que les écarts d’une seule catégorie. Enfin, l’erreur absolue moyenne (MAE) quantifie directement l’écart moyen entre le score produit par le LLM et le codage de référence. Le kappa pondéré constitue le principal critère de sélection, tandis que la corrélation de Spearman et la MAE sont mobilisées comme indicateurs complémentaires afin d’apprécier respectivement la capacité de classement et l’ampleur des erreurs de prédiction.
+L'évaluation des modèles repose sur un gold standard humain constitué de 506 expériences. Chaque observation a été codée indépendamment par deux annotateurs humains selon la même échelle ordinale de 0 à 3. En cas de désaccord entre les deux premières annotations, un troisième annotateur a procédé à un arbitrage afin d'établir le codage de référence. Cette procédure permet de limiter la dépendance du gold standard à l'appréciation d'un annotateur unique et de disposer d'une référence stabilisée pour comparer les performances des différents modèles.
+
+La comparaison entre les annotations produites par les LLM et le gold standard a été conduite à partir de plusieurs indicateurs complémentaires. La corrélation de Spearman mesure la capacité des modèles à ordonner les observations selon l'intensité du coût. Le kappa de Cohen pondéré quadratiquement évalue quant à lui l'accord entre le score attribué par le modèle et le score humain, en tenant compte du caractère ordinal de l'échelle et en pénalisant davantage les désaccords importants que les écarts d’une seule catégorie. Enfin, l'erreur absolue moyenne (MAE) quantifie directement l'écart moyen entre le score produit par le LLM et le codage de référence. Le kappa pondéré constitue le principal critère de sélection, tandis que la corrélation de Spearman et la MAE sont mobilisées comme indicateurs complémentaires afin d'apprécier respectivement la capacité de classement et l'ampleur des erreurs de prédiction.
 
 
 \begin{table}[ht]
